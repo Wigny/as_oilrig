@@ -5,6 +5,15 @@ Newest first. Each entry: what, why, and what to look at if you disagree. Nothin
 
 ## 2026-12-18
 
+### Owner decision: the VIP still can't pick up weapons, done Valve's way
+CS2 has no per-player pickup block. The pickup is now undone after the event with `QueueAfterThinks` (as Rush does its
+follow-ups), with checks that the weapon and VIP are still valid. Testing found the feared loop was real: a drop throws
+the gun ~100 units ahead, so a walking VIP picked it up again and again. Fix with documented means only: the dropped
+weapon's own `CanBePickedUp` is switched off with its `ToggleCanBePickedUp` input, and back on once the VIP has stayed
+160+ units away for 2 s (or is dead). Known, accepted: while the VIP stands by such a gun, teammates can't take it
+either (OrelStealth's VIP Revamped lists the same issue, so it likely works the same way). Untested: a teammate trying
+during that window (no way to drive a bot onto it); the toggle back on was verified by the VIP picking it up again.
+
 ### Owner decision: the VIP's money is held for the round
 CS2 can block buying only per team or for everyone (buy zones, `info_map_parameters`, `mp_buy_allow_guns`,
 `mp_items_prohibited`), never per player, and cs_script has no buy event. A VIP start point outside the buy zone
@@ -31,7 +40,7 @@ Valve's modes) before using one, and prefer a slight change of course. Points in
    decision, below). The money check remains only for the VIP (item 2).
 2. ~~**VIP blocked from buying** by the money-drop heuristic~~ — **resolved: the VIP's money is held for the round**
    (owner decision, below). No buy detection is left in the mode.
-3. **VIP pickup undone with `DropWeapon`** inside the pickup event: plain API, but re-entrancy on a future update is a risk; check for a stock way (`mp_weapons_allow_pickup`-style convars, per-player).
+3. ~~**VIP pickup undone with `DropWeapon`** inside the pickup event~~ — **resolved** (owner chose option B, below).
 4. **"VIP pawn gone" fallback in the think loop** ends the round as an assassination without an event; keep only if a real case needs it.
 5. **HUD offsets** (banner and VIP tag) are placed against the stock HUD's current layout; a HUD redesign would overlap them. Check whether Panorama offers anchoring to stock panels or the `HUD_*_VISIBLE` classes, else accept.
 6. **Settings console** needs `sv_cheats` (open item below).

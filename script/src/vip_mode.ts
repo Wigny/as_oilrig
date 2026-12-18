@@ -3,7 +3,7 @@
 // a roundOver guard, restart detection, and a custom HUD driven per player.
 import {
   Instance, Console, GameRules, Entities, CSPlayerController, CSPlayerPawn, CSRoundEndReason, CSTeamMoneyReason,
-  CSDamageTypes, CSRadarPoint, CSPrecache,
+  CSDamageTypes, CSRadarPoint, CSPrecache, CSWeaponBase, type Vector,
 } from 'cs_script/point_script';
 import { DEFAULT_CT_MODEL, ENT, TAG, TEAM_CT, TEAM_NONE, TEAM_T, THINK_SECONDS } from './constants';
 import { SCHEMA, SettingName, SettingsStore, parse } from './settings';
@@ -24,6 +24,12 @@ let pendingBanner: { title: string; body: string; team: number } | null = null;
 // The VIP can't buy (1.6 rule). CS2 has no per-player buy block, so the VIP's money is held for the round:
 // taken when the VIP is chosen, given back when the round ends (docs/review-log.md, problem 2).
 let heldMoney: { slot: number; amount: number } | null = null;
+// Weapons the VIP dropped, closed to pickup (the weapon's own CanBePickedUp, via ToggleCanBePickedUp) until the VIP
+// has stayed out of reach for a while (a drop throws the gun ~100 units ahead, right where the VIP is walking), so
+// walking on doesn't pick it up again and again. Teammates can't take it meanwhile. Value: game time the VIP left reach.
+const closedWeapons = new Map<CSWeaponBase, number | null>();
+const REACH = 160;
+const REOPEN_AFTER_SECONDS = 2;
 let modelPrecache: CSPrecache | undefined;
 
 // ---- helpers -------------------------------------------------------------------------------------------------------
@@ -218,6 +224,23 @@ Instance.OnRoundStart(() => {
   Instance.SetNextThink(Instance.GetGameTime() + THINK_SECONDS);
 });
 
+function reopenWeapons(): void {
+  if (closedWeapons.size === 0) return;
+  const vip = vipPawn();
+  const now = Instance.GetGameTime();
+  for (const [w, leftAt] of closedWeapons) {
+    if (!w.IsValid()) { closedWeapons.delete(w); continue; }
+    if (vip && distance(vip.GetAbsOrigin(), w.GetAbsOrigin()) < REACH) { closedWeapons.set(w, null); continue; }
+    if (vip && leftAt === null) { closedWeapons.set(w, now); continue; }
+    if (vip && now - (leftAt as number) < REOPEN_AFTER_SECONDS) continue;
+    Instance.EntFireAtTarget(w, 'ToggleCanBePickedUp');
+    closedWeapons.delete(w);
+    log(`reopened ${w.GetData().GetName()} at ${vip ? Math.round(distance(vip.GetAbsOrigin(), w.GetAbsOrigin())) : '-'} units from the VIP`);
+  }
+}
+
+function distance(a: Vector, b: Vector): number { return Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z); }
+
 Instance.OnRoundEnd(({ winningTeam, reason }) => {
   if (!roundOver) log(`round ended outside the mode: winner=${winningTeam} reason=${reason}`);
   roundOver = true;
@@ -256,9 +279,18 @@ Instance.OnWeaponPickup(({ weapon }) => {
   if (vipSlot === null || GameRules.IsWarmupPeriod() || S().vip_pickup_weapons) return;
   const owner = weapon.GetOwner();
   if (!owner || slotOfPawn(owner) !== vipSlot) return;
-  if (vipMayHold(weapon.GetData().GetName(), kit())) return;
-  owner.DropWeapon(weapon);
-  hud.notify(vipSlot, 'The VIP cannot pick up weapons');
+  const name = weapon.GetData().GetName();
+  if (vipMayHold(name, kit())) return;
+  const slot = vipSlot;
+  log(`VIP picked up ${name}: dropping it after this think`);
+  // Act after the event, not inside it (Valve's Rush does follow-up changes with QueueAfterThinks too).
+  Instance.QueueAfterThinks(() => {
+    if (!weapon.IsValid() || !owner.IsValid() || weapon.GetOwner() !== owner || slotOfPawn(owner) !== slot) return;
+    owner.DropWeapon(weapon);
+    if (!closedWeapons.has(weapon)) Instance.EntFireAtTarget(weapon, 'ToggleCanBePickedUp');
+    closedWeapons.set(weapon, null);
+    hud.notify(slot, 'The VIP cannot pick up weapons');
+  });
 });
 
 Instance.OnModifyPlayerDamage((e) => {
@@ -272,6 +304,7 @@ Instance.SetThink(() => {
     // A VIP that died without a kill event (e.g. removed) still ends the round.
     else if (vipSlot !== null && !vipPawn()) endRound('assassinated');
   }
+  reopenWeapons();
   Instance.SetNextThink(Instance.GetGameTime() + THINK_SECONDS);
 });
 

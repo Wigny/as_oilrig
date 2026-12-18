@@ -22,7 +22,9 @@
 | VIP escapes after hold | Stake back + $3500 + $2500 | ✅ ($10000) |
 | VIP dies after hold | Stake back, then loss bonus | ✅ ($4000 back, next round held $5900) |
 | `mp_restartgame` from round 0 with a hold | No extra money | ✅ (held $4000 again, not $8000) |
-| VIP is given an AK | Dropped at their feet, notice, no pickup loop | ✅ |
+| VIP is given an AK | Dropped after the event, notice | ✅ |
+| VIP walks through the dropped AK | No new pickup (it was re-picked repeatedly before the fix) | ✅ |
+| VIP leaves for 2 s, comes back | Gun reopened ("reopened … 440 units"), one pickup and drop | ✅ |
 | ~~T buys a P90 (`classic`)~~ | (team bans removed later the same day) | — |
 | T buys a P90, no team bans | Kept | ✅ ($16000 → $13650) |
 | Match restart | VIP rotation reset | ✅ ("match restart detected") |
