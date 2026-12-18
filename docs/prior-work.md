@@ -28,6 +28,19 @@ The only shipped round-based mode that replaces the stock win rules with a scrip
 - `mdlchange.js`: `Instance.Precache({ resources: [model] })`, then wait for `IsLoadedForAll()` before
   `SetModel`. The VIP model is precached the same way.
 
+## Stopping the VIP from buying: what prior work does (researched 2026-12-18)
+
+- **CS2 itself:** buying is controlled only per team or for everyone: `func_buyzone` (`TeamNum`, Enable/Disable),
+  `info_map_parameters.buying` (everyone / CT / T / nobody), `mp_buy_allow_guns`, `mp_items_prohibited`. Nothing per
+  player, no buy event in cs_script. Rush and Arms Race scripts don't touch buying or money.
+- **OrelStealth's VIP Revamped (CS2, cs_script, 7 maps):** the rules say the VIP "can't access buy menu", but the pages
+  give no method and no source code; the item page now shows a removal notice. Its known issue that players "close to
+  the VIP" may be unable to pick up some weapons suggests a zone around the VIP that interferes with weapons, i.e. a
+  workaround we don't want to copy. Studying its script needs a live copy of one of its maps (collection 3708594216).
+- **SourceMod / AMX Mod X (CS:GO, CS 1.6 plugins):** blocked VIP buys with a buy hook (`CS_OnBuyCommand`,
+  `CS_OnBuy`) that denies the purchase. cs_script has no equivalent hook.
+- **CS 1.6:** the game code itself denied the VIP's purchases.
+
 ## Still to study
 
 - The `ar_baggage` script (decompiled alongside Rush) for Arms Race weapon handling.
