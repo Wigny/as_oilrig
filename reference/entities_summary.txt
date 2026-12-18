@@ -1,0 +1,101 @@
+{"wad":"\\sierra\\half-life\\valve\\halflife.wad;\\sierra\\half-life\\valve\\xeno.wad;\\sierra\\half-life\\valve\\liquids.wad;\\sierra\\half-life\\valve\\tswad.wad","MaxRange":"4096","light":"0","skyname":"blue","sounds":"1","classname":"worldspawn"}
+light                  1200 -728 -208  
+info_player_deathmatch 812 -884 -96  angle=263
+light_environment      592 -640 344  pitch=-35 angle=78
+light                  480 -1272 -198  
+func_ladder            bbox 204,-516,-912 -> 208,-484,-656  
+func_ladder            bbox 44,-1768,-256 -> 76,-1764,200  
+func_water             bbox 112,-1184,-1108 -> 920,-144,-916  WaveHeight=3.2 skin=-3
+light                  500 -592 -844  
+func_water             bbox 920,-944,-1108 -> 1160,-384,-916  unlocked_sentence=0 locked_sentence=0 unlocked_sound=0 locked_sound=0 health=0 delay=0 dmg=0 lip=0 wait=4 stopsnd=0 movesnd=0 speed=100 WaveHeight=3.2 skin=-3
+func_water             bbox -128,-944,-1108 -> 112,-384,-916  WaveHeight=3.2 skin=-3
+ambient_generic        560 -1136 256  cspinup=0 lfomodvol=0 lfomodpitch=0 lforate=0 lfotype=0 spindown=0 spinup=0 pitchstart=100 fadeout=0 fadein=0 volstart=0 preset=0 health=10 message=ambience/wind2.wav pitch=-35 spawnflags=8 angle=71
+ambient_generic        572 -568 -716  cspinup=0 lfomodvol=0 lfomodpitch=0 lforate=0 lfotype=0 spindown=0 spinup=0 pitchstart=100 fadeout=0 fadein=0 volstart=10 preset=0 health=10 message=ambience/drips.wav pitch=-35 spawnflags=4 angle=71
+func_ladder            bbox 500,-1292,-352 -> 532,-1288,-224  
+func_ladder            bbox -94,260,-656 -> -62,264,-384  
+ambient_generic        -224 -1296 256  cspinup=0 lfomodvol=0 lfomodpitch=0 lforate=0 lfotype=0 spindown=0 spinup=0 pitchstart=100 fadeout=0 fadein=0 volstart=0 preset=0 health=10 message=ambience/wind2.wav pitch=-35 spawnflags=8 angle=71
+ambient_generic        -384 -96 256  cspinup=0 lfomodvol=0 lfomodpitch=0 lforate=0 lfotype=0 spindown=0 spinup=0 pitchstart=100 fadeout=0 fadein=0 volstart=0 preset=0 health=10 message=ambience/wind2.wav pitch=-35 spawnflags=8 angle=71
+func_ladder            bbox -108,-352,-272 -> -104,-320,-144  
+func_wall              bbox -189,-357,-144 -> -123,-291,-140  
+func_illusionary       bbox 814,-1152,-144 -> 912,-991,-143  skin=-1
+func_illusionary       bbox 541,-1360,-144 -> 640,-1198,-143  skin=-1
+func_wall              bbox 44,-1764,-256 -> 76,-1760,200  
+func_wall              bbox 728,-182,-144 -> 794,-116,-140  
+func_wall              bbox 640,-60,-39 -> 644,88,59  
+cycler_sprite          1760 -400 134  targetname=fly framerate=10 angle=90
+ambient_generic        1760 -448 156  cspinup=0 lfomodvol=0 lfomodpitch=0 lforate=0 lfotype=0 spindown=0 spinup=0 pitchstart=100 pitch=100 fadeout=0 fadein=0 volstart=0 preset=0 health=7 message=apache/ap_rotor4.wav targetname=flysound spawnflags=8
+func_wall              bbox -112,-352,-272 -> -108,-320,-144  
+func_wall              bbox 200,-516,-912 -> 204,-484,-656  
+func_wall              bbox -94,256,-656 -> -62,260,-384  
+func_wall              bbox 500,-1296,-352 -> 532,-1292,-224  
+func_wall              bbox 494,-1132,-368 -> 560,-1066,-364  
+ambient_generic        476 -945 -301  targetname=cranesound cspinup=0 lfomodvol=0 lfomodpitch=0 lforate=0 lfotype=0 spindown=0 spinup=0 pitchstart=100 fadeout=0 fadein=0 volstart=10 preset=0 health=10 message=ambience/rocket_groan1.wav pitch=-35 spawnflags=56 angle=71
+trigger_multiple       bbox 561,-1058,-343 -> 617,-994,-296  wait=10 delay=2 sounds=0 target=cranesound spawnflags=1
+ambient_generic        480 -928 -301  targetname=cranesound2 cspinup=0 lfomodvol=0 lfomodpitch=0 lforate=0 lfotype=0 spindown=0 spinup=0 pitchstart=100 fadeout=0 fadein=0 volstart=10 preset=0 health=10 message=ambience/rocket_groan2.wav pitch=-35 spawnflags=56 angle=71
+trigger_multiple       bbox 648,-992,-496 -> 704,-912,-449  wait=10 delay=2 sounds=0 target=cranesound2 spawnflags=1
+func_door              bbox -448,-1192,-152 -> -88,-848,-130  unlocked_sentence=0 locked_sentence=0 unlocked_sound=0 locked_sound=0 health=0 delay=0 dmg=200 lip=-485 wait=5 stopsnd=5 movesnd=7 speed=100 targetname=elevator spawnflags=1 angle=-2
+func_button            bbox -275,-1192,-612 -> -260,-1191,-589  unlocked_sentence=0 locked_sentence=0 unlocked_sound=0 locked_sound=0 lip=0 health=0 sounds=5 delay=3 target=elevator wait=10 speed=0 targetname=elvbtnl spawnflags=256 angle=270
+ambient_generic        479 -961 -301  targetname=cranesound3 cspinup=0 lfomodvol=0 lfomodpitch=0 lforate=0 lfotype=0 spindown=0 spinup=0 pitchstart=100 fadeout=0 fadein=0 volstart=10 preset=0 health=10 message=ambience/rocket_groan3.wav pitch=-35 spawnflags=56 angle=71
+trigger_multiple       bbox 73,-873,-654 -> 194,-755,-607  wait=10 delay=2 sounds=0 target=cranesound3 spawnflags=1
+func_wall              bbox 458,-294,-239 -> 502,-272,-201  
+func_wall              bbox 964,-1028,-656 -> 996,-1024,-512  
+info_player_deathmatch 110 -1758 240  angle=76
+func_wall              bbox 320,-90,-144 -> 384,-26,-142  
+func_wall              bbox 640,-208,-384 -> 644,-176,-272  
+func_ladder            bbox 644,-208,-384 -> 648,-176,-272  
+func_vip_safetyzone    bbox 1588,-492,-28 -> 1656,-365,68  
+info_vip_start         144 104 -344  
+info_player_deathmatch -184 -502 264  
+info_player_deathmatch 96 -38 32  angle=277
+info_player_deathmatch 598 14 32  angle=344
+info_player_deathmatch 174 -36 34  angle=275
+info_player_deathmatch 1224 -1000 -614  angle=115
+info_player_deathmatch 808 -696 52  angle=345
+info_player_deathmatch 747 -657 52  angle=25
+info_player_deathmatch -328 -1096 116  angle=346
+info_player_deathmatch -400 -1008 116  
+info_player_deathmatch -280 -920 116  angle=18
+info_player_deathmatch 408 -624 116  angle=252
+info_player_deathmatch 480 -712 116  angle=274
+info_player_deathmatch 528 -536 116  angle=262
+info_player_deathmatch -172 -378 264  angle=353
+info_player_deathmatch 714 -886 -96  angle=279
+info_player_deathmatch 146 -1654 240  angle=81
+info_player_deathmatch 16 -326 -234  angle=352
+info_player_deathmatch -176 -696 -104  angle=205
+info_player_start      -16 152 -344  angle=340
+info_player_start      160 232 -344  angle=259
+info_player_start      40 232 -344  angle=310
+info_player_start      0 40 -344  angle=28
+info_player_start      96 -32 -344  angle=66
+info_player_start      264 48 -344  angle=165
+info_player_start      256 168 -344  angle=189
+trigger_hurt           bbox 1408,-1376,-640 -> 2096,496,-624  damagetype=32 delay=0 dmg=500
+trigger_hurt           bbox 640,-112,-640 -> 1408,496,-624  damagetype=32 delay=0 dmg=500
+trigger_hurt           bbox -784,-576,-640 -> -128,496,-624  damagetype=32 delay=0 dmg=500
+trigger_hurt           bbox -784,-1920,-640 -> -592,-576,-624  damagetype=32 delay=0 dmg=500
+trigger_hurt           bbox -592,-1920,-640 -> 320,-1360,-624  damagetype=32 delay=0 dmg=500
+trigger_hurt           bbox 320,-1920,-640 -> 768,-1808,-624  damagetype=32 delay=0 dmg=500
+trigger_hurt           bbox 640,-1920,-640 -> 1056,-1376,-624  damagetype=32 delay=0 dmg=500
+trigger_hurt           bbox 912,-1376,-640 -> 1408,-1152,-624  damagetype=32 delay=0 dmg=500
+trigger_hurt           bbox 640,-1376,-640 -> 912,-1152,-624  damagetype=32 delay=0 dmg=500
+func_wall              bbox 540,-132,-772 -> 572,-128,-656  
+func_ladder            bbox 540,-136,-772 -> 572,-132,-656  
+info_player_deathmatch 368 -1264 -616  angle=69
+func_wall              bbox 263,-1104,-144 -> 351,-1016,-142  
+func_wall              bbox -296,-1280,-144 -> -232,-1216,-142  
+func_wall              bbox 454,-992,-368 -> 502,-948,-360  
+func_wall              bbox 406,-470,-646 -> 486,-468,-582  
+func_ladder            bbox 964,-1032,-656 -> 996,-1028,-512  
+func_wall              bbox 44,-1084,-412 -> 48,-956,-332  
+func_ladder            bbox 644,-472,-144 -> 648,-440,64  
+func_wall              bbox 640,-472,-144 -> 644,-440,64  
+trigger_hurt           bbox -128,400,-640 -> 640,496,-624  damagetype=32 delay=0 dmg=500
+info_player_start      200 -32 -344  angle=141
+info_player_start      160 176 -612  angle=270
+info_player_start      336 104 -612  angle=218
+info_player_start      272 -64 -612  angle=185
+info_player_start      88 112 -612  angle=270
+info_player_start      272 -168 -612  angle=182
+info_player_start      248 64 -612  angle=209
+info_player_start      272 176 -612  angle=240

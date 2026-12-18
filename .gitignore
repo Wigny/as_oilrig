@@ -1,0 +1,8 @@
+# Original CS 1.6 artwork by MacMan: kept locally as reference, not redistributed
+reference/*.bmp
+reference/*.png
+# Build outputs and local junk
+node_modules/
+*.log
+Thumbs.db
+.DS_Store

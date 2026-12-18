@@ -1,0 +1,8 @@
+CTSpawn > Basement > BackHall > Middle > Outside
+CTSpawn > Basement > LongHall > Middle > Outside
+CTSpawn > Basement > BackHall > Middle > Outside
+CTSpawn > Basement > LongHall > Middle > Outside
+CTSpawn > Basement > BackHall > Ramp > SideHall > Outside
+CTSpawn > Basement > BackHall > Ramp > SideHall > Outside
+CTSpawn > Basement > BackHall > Ramp > SideHall > Ducts > Outside
+CTSpawn > Basement > BackHall > Ramp > SideHall > Ducts > Outside
