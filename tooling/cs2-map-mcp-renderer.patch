@@ -1,0 +1,77 @@
+From 12c53c6d90ef663a7e86d7d6b38edf69c4fb2c5b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 18 Dec 2026 17:34:52 -0400
+Subject: [PATCH] Make the Workshop Tools renderer a setting (renderer:
+ raytracing|vulkan|dx11)
+
+-gpuraytracing was hard-coded; on Intel Iris Xe it times out the GPU and
+crashes with VK_ERROR_DEVICE_LOST.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/cs2map/config.py | 12 +++++++++++-
+ src/cs2map/game.py   |  4 ++--
+ 2 files changed, 13 insertions(+), 3 deletions(-)
+
+diff --git a/src/cs2map/config.py b/src/cs2map/config.py
+index dc20667..a8ea317 100644
+--- a/src/cs2map/config.py
++++ b/src/cs2map/config.py
+@@ -42,6 +42,12 @@ LIVE_KEYS = ('game_focus', 'build_priority', 'heavy_builds', 'restart_hung_cs2',
+              'restart_hung_cs2_user', 'panel', 'panel_port')
+ 
+ 
++# CS2 render path for Workshop Tools launches. raytracing = Valve's default (-gpuraytracing); integrated GPUs
++# such as Intel Iris Xe time out (TDR) and hit VK_ERROR_DEVICE_LOST with it, so they need vulkan or dx11.
++RENDERERS = ('raytracing', 'vulkan', 'dx11')
++RENDER_ARGS = {'raytracing': ['-gpuraytracing'], 'vulkan': ['-vulkan'], 'dx11': ['-dx11']}
++
++
+ @dataclass(frozen=True)
+ class Settings:
+     cs2_path: Path
+@@ -60,6 +66,7 @@ class Settings:
+     heavy_builds: str = 'allow'        # settings "heavy_builds": 'ask' = light bakes wait for the user's yes (panel)
+     panel: bool = False                # settings "panel": the server starts the local status page (panel.py)
+     panel_port: int = PANEL_PORT       # settings "panel_port": its port on 127.0.0.1
++    renderer: str = 'raytracing'       # settings "renderer": raytracing (-gpuraytracing, Vulkan), vulkan or dx11
+ 
+     # -- CS2 layout ----------------------------------------------------------
+     @property
+@@ -238,7 +245,10 @@ def load_settings(path: Path = SETTINGS_FILE) -> Settings:
+         raise ConfigError('settings "panel" must be true or false')
+     if isinstance(port, bool) or not isinstance(port, int) or not 1024 <= port <= 65535:
+         raise ConfigError('settings "panel_port" must be a port number 1024..65535')
+-    s = Settings(cs2_path=cs2, addon=addon, compile_threads=int(data.get('compile_threads', 0)),
++    renderer = data.get('renderer', 'raytracing')
++    if renderer not in RENDERERS:
++        raise ConfigError(f'settings "renderer" must be one of {", ".join(RENDERERS)}')
++    s = Settings(cs2_path=cs2, addon=addon, renderer=renderer, compile_threads=int(data.get('compile_threads', 0)),
+                  game_focus=game_focus, build_priority=build_priority, heavy_builds=heavy_builds,
+                  panel=panel, panel_port=port,
+                  blender=str(data.get('blender') or ''), limits=tuple(sorted(limits.items())),
+diff --git a/src/cs2map/game.py b/src/cs2map/game.py
+index 7fa344b..4dadea9 100644
+--- a/src/cs2map/game.py
++++ b/src/cs2map/game.py
+@@ -23,7 +23,7 @@ from pathlib import Path
+ import psutil
+ 
+ from . import system, vconsole
+-from .config import PROJECT_ROOT, Settings
++from .config import PROJECT_ROOT, RENDER_ARGS, Settings
+ 
+ STATE = PROJECT_ROOT / '.local' / 'state' / 'launched.json'
+ LOADED = PROJECT_ROOT / '.local' / 'state' / 'loaded_map.json'
+@@ -334,7 +334,7 @@ def launch(s: Settings, map_name: str | None = None, width: int = 1600, height:
+             raise GameError(f'CS2 is running in {o["mode"]} mode' + (f' with addon {o["addon"]}' if o['addon'] else '')
+                             + f'. Close it first (or start Workshop Tools with addon {s.addon}); '
+                               'this tool never closes a CS2 it did not start.')
+-        argv = [str(s.cs2_exe), '-addon', s.addon, '-tools', '-steam', '-retail', '-gpuraytracing', '-novid',
++        argv = [str(s.cs2_exe), '-addon', s.addon, '-tools', '-steam', '-retail', *RENDER_ARGS[s.renderer], '-novid',
+                 '+sv_steamauth_enforce', '0']
+         if hammer_map:
+             argv += ['-tool', 'hammer', '-asset', f'maps/{hammer_map}.vmap']
+-- 
+2.56.1.windows.2
+
