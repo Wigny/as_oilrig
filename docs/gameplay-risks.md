@@ -33,7 +33,7 @@ Timings come from the CZ nav mesh at 250 u/s running speed, with ladders at abou
 
 ### 1.5 Weapon restrictions made the map unpopular
 - The original was the only official map with restricted weapons, and that is the first reason the wiki gives for its unpopularity.
-- Status: you chose classic restrictions as the default, so they stay. `weapon_restrictions off` is one setting away for servers that want it. Flagged so you know this risk was considered.
+- Status (2026-12-18): **removed.** The owner decided against porting the bans; balance has to come from the layout, so the timing and cover targets in this document carry more weight.
 
 ## 2. Movement and collision (CS 1.6 to CS2)
 

@@ -5,14 +5,17 @@ Newest first. Each entry: what, why, and what to look at if you disagree. Nothin
 
 ## 2026-12-18
 
+### Owner decision: no team weapon bans
+The original's per-team bans (Ts: shotguns, MP5, P90, Scout, SG552, G3SG1, M249; CTs: Scout, AWP) are not ported. The
+owner sees no gameplay benefit in them; the wiki names them as the first reason the original was unpopular; and CS2 has
+no per-team buy ban, so porting them needed a fragile buy-detection trick. Balance comes from the map (routes, timings,
+cover) instead. Removed: the `weapon_restrictions` setting and its code. Verified: a T keeps a bought P90.
+
 ### To do first: fragile-point audit of the mode
 Rule from the owner: no fragile workarounds. Prove a thing can't be done cleanly (API, stock entities, stock convars,
 Valve's modes) before using one, and prefer a slight change of course. Points in the MVP to prove or replace:
-1. **Buy vs pickup told apart by the money drop** (`OnWeaponPickup`). Clean candidates checked so far:
-   `mp_items_prohibited` (definition indices, stock) and `mp_buy_allow_guns` (categories) exist but are global, not
-   per team. Still to check: per-team buy convars/entities, `IsBuyMenuOpen` with the real menu (only console `buy`
-   was tried), Rush/Arms Race handling. Course-change options if none: restrict only weapons banned for both teams via
-   `mp_items_prohibited`, or restrict per team by removal regardless of buy/pickup.
+1. ~~**Buy vs pickup told apart by the money drop** for team bans~~ — **resolved by removing team weapon bans** (owner
+   decision, below). The money check remains only for the VIP (item 2).
 2. **VIP blocked from buying** relies on the same heuristic (1.6's VIP simply couldn't buy). Candidates to check:
    a per-player buy block, or keeping the VIP outside every buyzone's team filter.
 3. **VIP pickup undone with `DropWeapon`** inside the pickup event: plain API, but re-entrancy on a future update is a risk; check for a stock way (`mp_weapons_allow_pickup`-style convars, per-player).
@@ -27,7 +30,7 @@ Decisions taken while building it:
   distinct silhouette (tanks, fins), still reads as CT, and fits a rig at sea. A CT who owns that agent is given the default
   CT model so the VIP stays unique. Setting `vip_model` changes it.
 - **No VIP in warmup**; warmup keeps the stock rules (as Rush does).
-- **Team restrictions apply to buying only**; picking up an enemy's restricted weapon is allowed, as in 1.6. A buy is told
+- ~~Team restrictions apply to buying only~~ (superseded: no team bans). A buy is told
   apart from a pickup by the money drop at that moment.
 - **The VIP can't pick up weapons**: the weapon is dropped back at their feet (not destroyed, so a teammate's AWP isn't lost).
 - **`vip_glow 1` (teammates only) isn't possible**: `Glow` shows to everyone. It acts as 0.

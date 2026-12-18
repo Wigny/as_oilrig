@@ -19,8 +19,8 @@
 | VIP switches team | T win | ✅ but labelled "assassinated" (the team change kills the pawn first) — text nit, logged |
 | VIP buys a FAMAS | Refunded, notice | ✅ |
 | VIP is given an AK | Dropped at their feet, notice, no pickup loop | ✅ |
-| T buys a P90 (`classic`) | Refunded, "P90 is restricted for your team on this map" | ✅ ($16000 kept) |
-| T buys an AK | Allowed | ✅ ($16000 → $13300) |
+| ~~T buys a P90 (`classic`)~~ | (team bans removed later the same day) | — |
+| T buys a P90, no team bans | Kept | ✅ ($16000 → $13650) |
 | Match restart | VIP rotation reset | ✅ ("match restart detected") |
 | `vip_set` / `vip_settings` / `vip_reset` | Validated, applied next round, saved | ✅ (needs `sv_cheats 1`) |
 | HUD layout | Banner under the stock win panel, VIP tag under the radar | ✅ after moving both (Panorama px are 1080p-based) |

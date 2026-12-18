@@ -22,7 +22,6 @@ export const SCHEMA = {
   vip_model:           { kind: 'string', def: 'agents/models/ctm_diver/ctm_diver_varianta.vmdl', help: 'VIP player model' },
   vip_escape_bonus:    { kind: 'int', def: 2500, min: 0, max: 16000, help: 'money for the VIP who escapes (1.6: 2500)' },
   win_money:           { kind: 'int', def: 3500, min: 0, max: 16000, help: 'team money for a round win' },
-  weapon_restrictions: { kind: 'enum', def: 'classic', values: ['off', 'classic', 'classic_strict'], help: 'team buy restrictions' },
   timeout_result:      { kind: 'enum', def: 't_win', values: ['t_win', 'draw', 'ct_win'], help: 'who wins when time runs out' },
   elimination_wins:    { kind: 'bool', def: true, help: 'wiping the other team wins the round' },
 } as const satisfies Record<string, Spec>;

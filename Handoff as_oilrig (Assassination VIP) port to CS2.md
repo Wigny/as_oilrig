@@ -158,6 +158,7 @@ Rules for the settings layer:
 - 2026-12-18: timeout\_result defaults to **T win**, as in CS 1.6.
 - 2026-12-18: elimination\_wins defaults to **on for both teams**. All Ts dead is a CT win, and all CTs dead is a T win.
 - 2026-12-18: **The map is a faithful remake, not a redesign.** This replaces the earlier "redesign the layout" direction. Keep the original layout, routes and every remarkable landmark so the map is recognisable as as\_oilrig, the way Inferno is recognisable by Banana. The new parts are CS2-native art, lighting, detail and fixes: the moon-pool trap, bot paths, and the scale and clipping changes CS2 movement needs. The user doesn't remember the map, so Claude builds the landmark inventory from the original files (`landmarks.md`) for the user to check.
+- 2026-12-18: **No team weapon bans.** The original's per-team bans are not ported; balance comes from the map. Supersedes the "Classic 1.6" weapon_restrictions default.
 
 ## Progress
 

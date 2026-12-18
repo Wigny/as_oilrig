@@ -7,7 +7,7 @@ import {
 } from 'cs_script/point_script';
 import { DEFAULT_CT_MODEL, ENT, TAG, TEAM_CT, TEAM_NONE, TEAM_T, THINK_SECONDS } from './constants';
 import { SCHEMA, SettingName, SettingsStore, parse } from './settings';
-import { isRestrictedForTeam, vipMayHold, type RestrictionMode, type VipKit } from './weapons';
+import { vipMayHold, type VipKit } from './weapons';
 import * as hud from './hud';
 
 const log = (msg: string): void => Instance.Msg(`${TAG} ${msg}`);
@@ -248,10 +248,6 @@ Instance.OnWeaponPickup(({ weapon }) => {
     if (!bought && !S().vip_pickup_weapons) { owner.DropWeapon(weapon); hud.notify(slot, 'The VIP cannot pick up weapons'); return; }
     if (!bought) return;
     return refund('The VIP cannot use that weapon');
-  }
-  // Team restrictions apply to buying only, as in 1.6: a picked-up enemy weapon is allowed.
-  if (bought && isRestrictedForTeam(name, ctrl.GetTeamNumber(), S().weapon_restrictions as RestrictionMode)) {
-    refund(`${name.replace('weapon_', '').toUpperCase()} is restricted for your team on this map`);
   }
 });
 

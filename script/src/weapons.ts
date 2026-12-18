@@ -1,18 +1,4 @@
-// Weapon rules: team buy restrictions (docs/mode-spec.md, "Weapon restrictions") and what the VIP may hold.
-import { TEAM_CT, TEAM_T } from './constants';
-
-const STRICT_T = ['weapon_nova', 'weapon_xm1014', 'weapon_mp5sd', 'weapon_p90', 'weapon_ssg08', 'weapon_sg556', 'weapon_g3sg1', 'weapon_m249'];
-const CLASSIC_EXTRA_T = ['weapon_sawedoff', 'weapon_mp7', 'weapon_negev'];
-const STRICT_CT = ['weapon_ssg08', 'weapon_awp'];
-
-export type RestrictionMode = 'off' | 'classic' | 'classic_strict';
-
-export function isRestrictedForTeam(weapon: string, team: number, mode: RestrictionMode): boolean {
-  if (mode === 'off') return false;
-  if (team === TEAM_T) return STRICT_T.includes(weapon) || (mode === 'classic' && CLASSIC_EXTRA_T.includes(weapon));
-  if (team === TEAM_CT) return STRICT_CT.includes(weapon);
-  return false;
-}
+// What the VIP may hold. There are no team weapon bans (owner decision 2026-12-18, docs/review-log.md).
 
 export function isKnife(weapon: string): boolean {
   return weapon.startsWith('weapon_knife') || weapon === 'weapon_bayonet';

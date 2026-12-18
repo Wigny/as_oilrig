@@ -59,7 +59,6 @@ The API exposes it: `GameRules.AddTeamMoney(team, CSTeamMoneyReason.NONE, amount
 | vip_fire_damage_mult | float | 1.0 | 0–5 |
 | vip_glow | int | 0 | 0 off, 1 teammates only (if possible), 2 everyone |
 | escape_mode | enum | fixed | fixed, random |
-| weapon_restrictions | enum | classic | off, classic, classic_strict |
 | timeout_result | enum | t_win | t_win, draw, ct_win |
 | elimination_wins | bool | 1 | |
 
@@ -67,27 +66,12 @@ Notes:
 - vip_armor 200 is above CS2's normal cap of 100. **Tested: `SetArmor(200)` holds** and absorbs damage normally ([api-probes.md](api-probes.md) row 1). It is lost at respawn, so the VIP kit is applied in `OnPlayerReset`.
 - The VIP's USP gets two spare magazines (24 reserve rounds). Sources differ between one and two; two is chosen. The API counts reserve ammo in magazines and can't go above the weapon's default (USP-S: 2), so `vip_reserve_mags` is an int 0–2, default 2.
 
-## Weapon restrictions: CS 1.6 to CS2
+## Weapon restrictions
 
-`classic_strict` maps the original list literally. `classic` (the default) also restricts CS2 weapons that fill the same roles, so the original's intent holds: Ts get no shotguns, heavy SMGs, snipers other than the AWP, or machine guns.
-
-| 1.6 weapon (restricted for) | CS2 class | In classic_strict | In classic |
-|---|---|---|---|
-| M3 (T) | weapon_nova | yes | yes |
-| XM1014 (T) | weapon_xm1014 | yes | yes |
-| — (T, shotgun role) | weapon_sawedoff | no | yes |
-| MP5 (T) | weapon_mp5sd | yes | yes |
-| — (T, shares the MP5 slot) | weapon_mp7 | no | yes |
-| P90 (T) | weapon_p90 | yes | yes |
-| Scout (T) | weapon_ssg08 | yes | yes |
-| SG552 (T) | weapon_sg556 | yes | yes |
-| G3SG1 (T) | weapon_g3sg1 | yes | yes |
-| M249 (T) | weapon_m249 | yes | yes |
-| — (T, machine-gun role) | weapon_negev | no | yes |
-| Scout (CT) | weapon_ssg08 | yes | yes |
-| AWP (CT) | weapon_awp | yes | yes |
-
-Ts keep the pistols, MAC-10, UMP-45, PP-Bizon, Galil AR, AK-47 and AWP. CTs keep everything else. Buying can't be blocked (there is no buy event), so a restricted weapon is destroyed and refunded in `OnWeaponPickup`, which fires for buys, pickups and the spawn loadout. Tested: works, loadout intact ([api-probes.md](api-probes.md) rows 6–7). The player sees a HUD notice.
+None. The original banned some guns per team (Ts: shotguns, MP5, P90, Scout, SG552, G3SG1, M249; CTs: Scout, AWP).
+The owner decided on 2026-12-18 not to port them: they don't help the gameplay, they were the main reason the original
+was unpopular, and CS2 can't ban buys per team without a fragile trick. Balance comes from the map instead
+([gameplay-risks.md](gameplay-risks.md)). The VIP's own limits (pistol only) are a separate rule, below.
 
 ## Console interface
 
