@@ -5,6 +5,21 @@ Newest first. Each entry: what, why, and what to look at if you disagree. Nothin
 
 ## 2026-12-18
 
+### To do first: fragile-point audit of the mode
+Rule from the owner: no fragile workarounds. Prove a thing can't be done cleanly (API, stock entities, stock convars,
+Valve's modes) before using one, and prefer a slight change of course. Points in the MVP to prove or replace:
+1. **Buy vs pickup told apart by the money drop** (`OnWeaponPickup`). Clean candidates checked so far:
+   `mp_items_prohibited` (definition indices, stock) and `mp_buy_allow_guns` (categories) exist but are global, not
+   per team. Still to check: per-team buy convars/entities, `IsBuyMenuOpen` with the real menu (only console `buy`
+   was tried), Rush/Arms Race handling. Course-change options if none: restrict only weapons banned for both teams via
+   `mp_items_prohibited`, or restrict per team by removal regardless of buy/pickup.
+2. **VIP blocked from buying** relies on the same heuristic (1.6's VIP simply couldn't buy). Candidates to check:
+   a per-player buy block, or keeping the VIP outside every buyzone's team filter.
+3. **VIP pickup undone with `DropWeapon`** inside the pickup event: plain API, but re-entrancy on a future update is a risk; check for a stock way (`mp_weapons_allow_pickup`-style convars, per-player).
+4. **"VIP pawn gone" fallback in the think loop** ends the round as an assassination without an event; keep only if a real case needs it.
+5. **HUD offsets** (banner and VIP tag) are placed against the stock HUD's current layout; a HUD redesign would overlap them. Check whether Panorama offers anchoring to stock panels or the `HUD_*_VISIBLE` classes, else accept.
+6. **Settings console** needs `sv_cheats` (open item below).
+
 ### Done: mode MVP works on the test map
 All round outcomes, the VIP kit, restrictions, money and the HUD pass on `vip_lab` ([playtest-log.md](playtest-log.md)).
 Decisions taken while building it:
