@@ -159,6 +159,10 @@ Rules for the settings layer:
 - 2026-12-18: elimination\_wins defaults to **on for both teams**. All Ts dead is a CT win, and all CTs dead is a T win.
 - 2026-12-18: **The map is a faithful remake, not a redesign.** This replaces the earlier "redesign the layout" direction. Keep the original layout, routes and every remarkable landmark so the map is recognisable as as\_oilrig, the way Inferno is recognisable by Banana. The new parts are CS2-native art, lighting, detail and fixes: the moon-pool trap, bot paths, and the scale and clipping changes CS2 movement needs. The user doesn't remember the map, so Claude builds the landmark inventory from the original files (`landmarks.md`) for the user to check.
 
+## Progress
+
+- **Milestone 1 done (2026-12-18).** The `as_oilrig` addon exists. The test map `vip_lab` (fast build, 3 CT + 3 T spawns, buyzones, a nav seed) runs the TypeScript cs_script bundle from `script/`, and CS2 printed its `OnRoundStart` and `OnPlayerReset` messages. Pipeline: `npm run all`, then MCP `script_write` + `add_script`, then `map_build fast`, then `game_launch`. Open risks are unchanged; milestone 3 tests them.
+
 ## Working agreement
 
 - Claude Code can write and edit the scripts, entity setups and behavior trees, and run compile steps through the MCP or CLI.

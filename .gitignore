@@ -6,3 +6,7 @@ node_modules/
 *.log
 Thumbs.db
 .DS_Store
+# cs_script build
+script/node_modules/
+script/dist/
+script/types/
