@@ -32,6 +32,10 @@ Review findings (source read, not only the README):
 - **Registration:** its setup registers Claude Code in *its own* folder's `.mcp.json`, plus Claude Desktop and Codex by default. We run it with `-Clients claude-code` only, and add the `cs2map` entry to this project's `.mcp.json` so it loads when working here.
 - **Settings for this project:** `addon: as_oilrig`, `renderer: dx11`, `game_focus: input_only`, `build_priority: low`, `restart_hung_cs2: true` (only for sessions it launched), `panel: false`.
 
+**Installed 2026-12-18.** Setup ran with `-Clients claude-code`. The patched settings load (`renderer dx11`), `status` reports CS2 and the Workshop Tools found and Source2Viewer-CLI present, and the server is registered in this project's `.mcp.json` (absolute paths, so other PCs need the same folders or an edit).
+
+**Hard limit found by `status`: this PC can't bake lighting.** CS2's light baker needs a GPU with hardware ray tracing, and the Iris Xe has none. On this PC we build with the `fast` and `nav` presets (no baked light), which covers the block-out, scripting, bots and gameplay tests. Final lighting (`map_build full/final`, `lighting_build`) needs one of: a PC with an RTX 20-series or newer, Radeon RX 6000 or newer, or Intel Arc. That's only needed in milestone 2's art pass, not before.
+
 ## Supporting tools
 
 | Tool | Status | Why |
