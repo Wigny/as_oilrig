@@ -15,7 +15,7 @@ export const SCHEMA = {
   vip_spawn_knife:     { kind: 'bool', def: true, help: 'VIP gets a knife' },
   vip_give_grenades:   { kind: 'bool', def: false, help: 'VIP may hold grenades' },
   vip_give_taser:      { kind: 'bool', def: false, help: 'VIP may hold a Zeus' },
-  vip_can_buy:         { kind: 'bool', def: false, help: 'VIP may buy (only what the kit allows)' },
+  vip_can_buy:         { kind: 'bool', def: false, help: 'VIP may buy (their money is not held)' },
   vip_pickup_weapons:  { kind: 'bool', def: false, help: 'VIP may pick up weapons' },
   vip_fire_damage_mult:{ kind: 'float', def: 1.0, min: 0, max: 5, help: 'fire damage multiplier on the VIP' },
   vip_glow:            { kind: 'int', def: 0, min: 0, max: 2, help: '0 off, 2 VIP outlined for everyone (1 = teammates only is not possible with the API, acts as 0)' },

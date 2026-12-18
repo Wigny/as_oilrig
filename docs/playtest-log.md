@@ -17,7 +17,11 @@
 | Timer reaches 0 | T win (timeout_result t_win); stock HUD also says "Ts won by TIME" | ✅ |
 | VIP leaves (bot kicked) | T win "VIP has left the rig" | ✅ |
 | VIP switches team | T win | ✅ but labelled "assassinated" (the team change kills the pawn first) — text nit, logged |
-| VIP buys a FAMAS | Refunded, notice | ✅ |
+| ~~VIP buys a FAMAS~~ | (buy detection removed the same day) | — |
+| VIP chosen with $4000 | Money held: $0 during the round, buys fail | ✅ ("holding 4000"; HUD $0) |
+| VIP escapes after hold | Stake back + $3500 + $2500 | ✅ ($10000) |
+| VIP dies after hold | Stake back, then loss bonus | ✅ ($4000 back, next round held $5900) |
+| `mp_restartgame` from round 0 with a hold | No extra money | ✅ (held $4000 again, not $8000) |
 | VIP is given an AK | Dropped at their feet, notice, no pickup loop | ✅ |
 | ~~T buys a P90 (`classic`)~~ | (team bans removed later the same day) | — |
 | T buys a P90, no team bans | Kept | ✅ ($16000 → $13650) |

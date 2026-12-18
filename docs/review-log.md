@@ -5,6 +5,19 @@ Newest first. Each entry: what, why, and what to look at if you disagree. Nothin
 
 ## 2026-12-18
 
+### Owner decision: the VIP's money is held for the round
+CS2 can block buying only per team or for everyone (buy zones, `info_map_parameters`, `mp_buy_allow_guns`,
+`mp_items_prohibited`), never per player, and cs_script has no buy event. A VIP start point outside the buy zone
+doesn't help either: the original's VIP start sits among the CT spawns. Prior work offers nothing cleaner
+([prior-work.md](prior-work.md)). So when a player becomes VIP, the script takes their money (`AddMoneySpendableNow`
+with a negative amount) and gives it back at round end; a match restart gives it back in `OnBeginRoundRestart`,
+before the engine's own money reset. Plain documented calls only. Known, accepted: money the VIP earns during the
+round is spendable during buy time. Verified in game (playtest log). The VIP can still be allowed to buy with
+`vip_can_buy` (no hold then).
+- Found while testing: Rush's restart detection (rounds played going down) misses a restart from round 0, which
+  would have handed the VIP their stake twice. `OnBeginRoundRestart` replaced it for the money; the VIP rotation
+  still uses the old check (worst case: last round's VIP may be picked again after a restart).
+
 ### Owner decision: no team weapon bans
 The original's per-team bans (Ts: shotguns, MP5, P90, Scout, SG552, G3SG1, M249; CTs: Scout, AWP) are not ported. The
 owner sees no gameplay benefit in them; the wiki names them as the first reason the original was unpopular; and CS2 has
@@ -16,8 +29,8 @@ Rule from the owner: no fragile workarounds. Prove a thing can't be done cleanly
 Valve's modes) before using one, and prefer a slight change of course. Points in the MVP to prove or replace:
 1. ~~**Buy vs pickup told apart by the money drop** for team bans~~ — **resolved by removing team weapon bans** (owner
    decision, below). The money check remains only for the VIP (item 2).
-2. **VIP blocked from buying** relies on the same heuristic (1.6's VIP simply couldn't buy). Candidates to check:
-   a per-player buy block, or keeping the VIP outside every buyzone's team filter.
+2. ~~**VIP blocked from buying** by the money-drop heuristic~~ — **resolved: the VIP's money is held for the round**
+   (owner decision, below). No buy detection is left in the mode.
 3. **VIP pickup undone with `DropWeapon`** inside the pickup event: plain API, but re-entrancy on a future update is a risk; check for a stock way (`mp_weapons_allow_pickup`-style convars, per-player).
 4. **"VIP pawn gone" fallback in the think loop** ends the round as an assassination without an event; keep only if a real case needs it.
 5. **HUD offsets** (banner and VIP tag) are placed against the stock HUD's current layout; a HUD redesign would overlap them. Check whether Panorama offers anchoring to stock panels or the `HUD_*_VISIBLE` classes, else accept.

@@ -66,6 +66,11 @@ Notes:
 - vip_armor 200 is above CS2's normal cap of 100. **Tested: `SetArmor(200)` holds** and absorbs damage normally ([api-probes.md](api-probes.md) row 1). It is lost at respawn, so the VIP kit is applied in `OnPlayerReset`.
 - The VIP's USP gets two spare magazines (24 reserve rounds). Sources differ between one and two; two is chosen. The API counts reserve ammo in magazines and can't go above the weapon's default (USP-S: 2), so `vip_reserve_mags` is an int 0–2, default 2.
 
+## The VIP can't buy
+
+CS2 has no per-player buy block, so the VIP's money is held: taken when the VIP is chosen, given back at round end
+(or in `OnBeginRoundRestart` on a match restart). `vip_can_buy 1` turns the hold off. Rationale in the review log.
+
 ## Weapon restrictions
 
 None. The original banned some guns per team (Ts: shotguns, MP5, P90, Scout, SG552, G3SG1, M249; CTs: Scout, AWP).

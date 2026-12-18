@@ -21,7 +21,9 @@ let roundOver = false;
 let lastRoundsPlayed = 0;
 let escapeOutput: number | undefined;
 let pendingBanner: { title: string; body: string; team: number } | null = null;
-const moneyBySlot = new Map<number, number>();  // last seen money, to tell a buy from a pickup
+// The VIP can't buy (1.6 rule). CS2 has no per-player buy block, so the VIP's money is held for the round:
+// taken when the VIP is chosen, given back when the round ends (docs/review-log.md, problem 2).
+let heldMoney: { slot: number; amount: number } | null = null;
 let modelPrecache: CSPrecache | undefined;
 
 // ---- helpers -------------------------------------------------------------------------------------------------------
@@ -126,10 +128,28 @@ function announceRoles(): void {
   const name = vip?.GetPlayerName() ?? '';
   for (const c of Instance.GetAllPlayerControllers()) {
     const slot = c.GetPlayerSlot();
-    if (slot === vipSlot) hud.notify(slot, 'You are the VIP. Reach the helicopter on the helipad.', 6);
+    if (slot === vipSlot) hud.notify(slot, heldMoney && heldMoney.amount > 0
+      ? `You are the VIP. Reach the helicopter. Your ${heldMoney.amount} is kept until the round ends.`
+      : 'You are the VIP. Reach the helicopter on the helipad.', 6);
     else if (c.GetTeamNumber() === TEAM_CT) hud.notify(slot, vip ? `Escort ${name} to the helicopter` : 'No VIP this round', 6);
     else if (c.GetTeamNumber() === TEAM_T) hud.notify(slot, vip ? `Assassinate the VIP, ${name}` : 'No VIP this round', 6);
   }
+}
+
+function holdVipMoney(c: CSPlayerController): void {
+  if (S().vip_can_buy) return;
+  const amount = c.GetMoneySpendableNow();
+  heldMoney = { slot: c.GetPlayerSlot(), amount };
+  if (amount > 0) c.AddMoneySpendableNow(-amount);
+  log(`holding ${amount} of the VIP's money; now ${c.GetMoneySpendableNow()}`);
+}
+
+function releaseVipMoney(): void {
+  if (!heldMoney) return;
+  const c = Instance.GetPlayerController(heldMoney.slot);
+  if (c && c.IsValid() && heldMoney.amount > 0) c.AddMoneySpendableNow(heldMoney.amount);
+  log(`gave back ${heldMoney.amount} to slot ${heldMoney.slot}; now ${c?.GetMoneySpendableNow()}`);
+  heldMoney = null;
 }
 
 // ---- escape zone ---------------------------------------------------------------------------------------------------
@@ -152,9 +172,17 @@ function connectEscape(): void {
 // ---- events --------------------------------------------------------------------------------------------------------
 Instance.OnActivate(() => { precacheModel(); log('vip_mode: activated'); });
 
+// A match restart (mp_restartgame) fires no round end. Give a held stake back before the engine's cleanup,
+// so the engine's own money reset applies to it like to everyone else.
+Instance.OnBeginRoundRestart(() => {
+  log(`begin round restart: held=${heldMoney?.amount ?? 'none'}`);
+  releaseVipMoney();
+});
+
 Instance.OnRoundStart(() => {
   const played = GameRules.GetRoundsPlayed();
-  if (played < lastRoundsPlayed) { previousVipSlot = null; log('match restart detected'); }
+  const restarted = played < lastRoundsPlayed;
+  if (restarted) { previousVipSlot = null; log('match restart detected'); }
   lastRoundsPlayed = played;
 
   const modelBefore = S().vip_model;
@@ -166,8 +194,6 @@ Instance.OnRoundStart(() => {
   hud.resetHud();
   if (vipSlot !== null) previousVipSlot = vipSlot;
   vipSlot = null;
-  for (const c of Instance.GetAllPlayerControllers()) moneyBySlot.set(c.GetPlayerSlot(), c.GetMoneySpendableNow());
-
   if (GameRules.IsWarmupPeriod()) {
     Console.SetConvar('mp_ignore_round_win_conditions', false);
     return;
@@ -182,6 +208,7 @@ Instance.OnRoundStart(() => {
     vipSlot = vip.GetPlayerSlot();
     const p = livingPawn(vip);
     if (p) equipVip(p);
+    holdVipMoney(vip);
     hud.setVipTag(vipSlot, true, 'Reach the helicopter on the helipad');
     log(`VIP is ${vip.GetPlayerName()} (slot ${vipSlot})`);
   } else {
@@ -194,6 +221,7 @@ Instance.OnRoundStart(() => {
 Instance.OnRoundEnd(({ winningTeam, reason }) => {
   if (!roundOver) log(`round ended outside the mode: winner=${winningTeam} reason=${reason}`);
   roundOver = true;
+  releaseVipMoney();
   const p = vipPawn();
   if (p) p.Unglow();
   if (vipSlot !== null) hud.setVipTag(vipSlot, false);
@@ -225,30 +253,12 @@ Instance.OnPlayerTeamChanged(({ player, oldTeam }) => {
 });
 
 Instance.OnWeaponPickup(({ weapon }) => {
+  if (vipSlot === null || GameRules.IsWarmupPeriod() || S().vip_pickup_weapons) return;
   const owner = weapon.GetOwner();
-  if (!owner) return;
-  const ctrl = owner.GetPlayerController();
-  if (!ctrl) return;
-  const slot = ctrl.GetPlayerSlot();
-  const name = weapon.GetData().GetName();
-  const price = weapon.GetData().GetPrice();
-  const now = ctrl.GetMoneySpendableNow();
-  const bought = price > 0 && (moneyBySlot.get(slot) ?? now) - now >= price;
-  moneyBySlot.set(slot, now);
-
-  const refund = (why: string) => {
-    if (bought) { ctrl.AddMoneySpendableNow(price); moneyBySlot.set(slot, ctrl.GetMoneySpendableNow()); }
-    owner.DestroyWeapon(weapon);
-    hud.notify(slot, why);
-  };
-
-  if (slot === vipSlot && !GameRules.IsWarmupPeriod()) {
-    if (vipMayHold(name, kit())) return;
-    if (bought && !S().vip_can_buy) return refund('The VIP cannot buy weapons');
-    if (!bought && !S().vip_pickup_weapons) { owner.DropWeapon(weapon); hud.notify(slot, 'The VIP cannot pick up weapons'); return; }
-    if (!bought) return;
-    return refund('The VIP cannot use that weapon');
-  }
+  if (!owner || slotOfPawn(owner) !== vipSlot) return;
+  if (vipMayHold(weapon.GetData().GetName(), kit())) return;
+  owner.DropWeapon(weapon);
+  hud.notify(vipSlot, 'The VIP cannot pick up weapons');
 });
 
 Instance.OnModifyPlayerDamage((e) => {
@@ -262,7 +272,6 @@ Instance.SetThink(() => {
     // A VIP that died without a kill event (e.g. removed) still ends the round.
     else if (vipSlot !== null && !vipPawn()) endRound('assassinated');
   }
-  for (const c of Instance.GetAllPlayerControllers()) moneyBySlot.set(c.GetPlayerSlot(), c.GetMoneySpendableNow());
   Instance.SetNextThink(Instance.GetGameTime() + THINK_SECONDS);
 });
 
