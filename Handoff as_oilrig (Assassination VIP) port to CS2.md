@@ -51,6 +51,7 @@ Design direction (updated 2026-12-18): a faithful remake. Keep the original layo
 
 - CS2 plus CS2 Workshop Tools (Hammer 5, Material Editor, ModelDoc). Launch tools mode with -tools.
 - Addon folder: Counter-Strike Global Offensive/content/csgo\_addons/\<addon>. Scripts live under maps/scripts.
+- **Launching the tools on this PC (Intel Iris Xe), verified 2026-12-18:** never use the Workshop Tools launcher's buttons. They add `-gpuraytracing`, which times out the GPU (Windows TDR 0x141) and crashes with VK\_ERROR\_DEVICE\_LOST, and they ignore Steam launch options. Use `scripts/launch-tools.ps1 -Addon <addon> [-Map <map>]` instead, which runs `cs2.exe -addon <addon> -tools -steam -retail -dx11`. GPU path-traced lighting previews are unavailable as a result. The Intel driver was updated to 32.0.101.7095 the same day (the old 2022 driver crashed in its Vulkan code).
 - Valve typings and demo: content/csgo\_addons/cs\_script\_demo/maps/scripts/point\_script.d.ts and cs\_script\_demo.vmap. Copy the d.ts and tsconfig.json next to the scripts.
 - TypeScript scaffolds: github.com/Nyx000/cs2-typescript-addon-template and github.com/Source2ZE/cs\_script\_boilerplate.
 - MCP options: github.com/Rmgs123/cs2-map-mcp (edits VMAP directly, compiles with resourcecompiler, in-game playtest with screenshots, packages for the workshop, F8 player marks) and github.com/EpicMorg/Hammer-MCP (live Hammer editing for Source 1, read-level support for Source 2). CS2 Map MCP is built for generating new maps, so importing a legacy map is untested.
