@@ -8,10 +8,10 @@
     opacity: 0;
 }
 
-/* Round-end reason, under the stock win panel (which only knows stock reasons). */
+/* Round-end reason, just under the stock win panel (which only knows stock reasons). Panorama px are 1080p-based. */
 #banner {
     horizontal-align: center;
-    margin-top: 200px;
+    margin-top: 290px;
     flow-children: down;
     padding: 10px 28px;
     background-color: #0b1620dd;
@@ -59,7 +59,7 @@
     horizontal-align: left;
     vertical-align: top;
     margin-left: 16px;
-    margin-top: 196px;
+    margin-top: 290px;
     flow-children: down;
     padding: 6px 12px;
     background-color: #f26a1bcc;

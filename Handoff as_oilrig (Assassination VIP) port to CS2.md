@@ -163,6 +163,8 @@ Rules for the settings layer:
 
 - **Milestone 1 done (2026-12-18).** The `as_oilrig` addon exists. The test map `vip_lab` (fast build, 3 CT + 3 T spawns, buyzones, a nav seed) runs the TypeScript cs_script bundle from `script/`, and CS2 printed its `OnRoundStart` and `OnPlayerReset` messages. Pipeline: `npm run all`, then MCP `script_write` + `add_script`, then `map_build fast`, then `game_launch`. Open risks are unchanged; milestone 3 tests them.
 
+- 2026-12-18: **API risks probed** ([docs/api-probes.md](docs/api-probes.md)) and **mode MVP working** on `vip_lab` ([docs/playtest-log.md](docs/playtest-log.md)): VIP selection and kit, escape, assassination, elimination, timeout, buy restrictions, money, custom HUD. Structure follows Valve's Rush script ([docs/prior-work.md](docs/prior-work.md)). Decisions to review: [docs/review-log.md](docs/review-log.md).
+
 ## Working agreement
 
 - Claude Code can write and edit the scripts, entity setups and behavior trees, and run compile steps through the MCP or CLI.

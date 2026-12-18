@@ -5,6 +5,20 @@ Newest first. Each entry: what, why, and what to look at if you disagree. Nothin
 
 ## 2026-12-18
 
+### Done: mode MVP works on the test map
+All round outcomes, the VIP kit, restrictions, money and the HUD pass on `vip_lab` ([playtest-log.md](playtest-log.md)).
+Decisions taken while building it:
+- **VIP model: `ctm_diver_varianta`** (SEAL frogman). No stock CT agent looks civilian like the 1.6 VIP; the diver has the most
+  distinct silhouette (tanks, fins), still reads as CT, and fits a rig at sea. A CT who owns that agent is given the default
+  CT model so the VIP stays unique. Setting `vip_model` changes it.
+- **No VIP in warmup**; warmup keeps the stock rules (as Rush does).
+- **Team restrictions apply to buying only**; picking up an enemy's restricted weapon is allowed, as in 1.6. A buy is told
+  apart from a pickup by the money drop at that moment.
+- **The VIP can't pick up weapons**: the weapon is dropped back at their feet (not destroyed, so a teammate's AWP isn't lost).
+- **`vip_glow 1` (teammates only) isn't possible**: `Glow` shows to everyone. It acts as 0.
+- **Money**: team win $3500, the escaped VIP $2500 personally, loss bonus from the engine.
+- Nit: a VIP who switches team is reported as "assassinated" (still a T win, as in 1.6).
+
 ### Decision: the mode follows Valve's Rush script structure
 Rush (decompiled from the game files) is the only shipped mode that replaces the stock win rules with a script. The VIP
 mode copies its structure: win rules off only in live rounds, own elimination check, one think loop for timeout, a

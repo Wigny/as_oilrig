@@ -1,0 +1,15 @@
+export const TAG = 'AS_OILRIG';
+export const TEAM_NONE = 0;
+export const TEAM_SPECTATOR = 1;
+export const TEAM_T = 2;
+export const TEAM_CT = 3;
+
+/** Map entity names the script relies on (see docs/mode-spec.md, "Escape zone entities"). */
+export const ENT = {
+  hud: 'as_oilrig_hud',          // custom_hud_layout -> panorama/layout/custom_game/as_oilrig_hud.vxml
+  escape: 'vip_escape',          // trigger_multiple on the helipad
+  escapeRadar: 'vip_escape_radar', // radar_element over the escape zone
+} as const;
+
+export const THINK_SECONDS = 0.1;
+export const DEFAULT_CT_MODEL = 'agents/models/ctm_sas/ctm_sas.vmdl';
