@@ -1,0 +1,79 @@
+/* as_oilrig VIP mode HUD. Colours follow docs/art-direction.md: CT blue, T ochre, VIP rescue orange. */
+.Root {
+    width: 100%;
+    height: 100%;
+}
+
+.Hidden {
+    opacity: 0;
+}
+
+/* Round-end reason, under the stock win panel (which only knows stock reasons). */
+#banner {
+    horizontal-align: center;
+    margin-top: 200px;
+    flow-children: down;
+    padding: 10px 28px;
+    background-color: #0b1620dd;
+    border-top: 2px solid #f26a1b;
+    transition-property: opacity;
+    transition-duration: .2s;
+    opacity: 1;
+    &.Hidden { opacity: 0; }
+    &.CT { border-top: 2px solid #5d8fd8; }
+    &.T { border-top: 2px solid #d8a23a; }
+}
+.BannerTitle {
+    horizontal-align: center;
+    font-size: 30px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    color: #ffffff;
+    text-transform: uppercase;
+}
+.BannerBody {
+    horizontal-align: center;
+    font-size: 18px;
+    color: #d6dde4;
+}
+
+/* Short notices: restricted weapon, VIP chosen, ... */
+#notice {
+    horizontal-align: center;
+    vertical-align: bottom;
+    margin-bottom: 180px;
+    padding: 6px 16px;
+    background-color: #000000aa;
+    transition-property: opacity;
+    transition-duration: .2s;
+    opacity: 1;
+    &.Hidden { opacity: 0; }
+}
+.NoticeText {
+    font-size: 18px;
+    color: #ffffff;
+}
+
+/* Shown only to the VIP, under the radar (the bottom-left corner belongs to chat and money). */
+#vip_tag {
+    horizontal-align: left;
+    vertical-align: top;
+    margin-left: 16px;
+    margin-top: 196px;
+    flow-children: down;
+    padding: 6px 12px;
+    background-color: #f26a1bcc;
+    transition-property: opacity;
+    transition-duration: .2s;
+    opacity: 1;
+    &.Hidden { opacity: 0; }
+}
+.VipTitle {
+    font-size: 26px;
+    font-weight: bold;
+    color: #ffffff;
+}
+.VipHint {
+    font-size: 15px;
+    color: #ffffff;
+}

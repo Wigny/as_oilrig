@@ -6,8 +6,9 @@
   "scripts": {
     "typings": "node tools/copy-typings.mjs",
     "check": "tsc --noEmit",
-    "build": "esbuild src/vip_mode.ts --bundle --format=esm --platform=neutral --target=es2022 --external:cs_script/point_script --outfile=dist/vip_mode.js",
-    "all": "npm run typings && npm run check && npm run build"
+    "build": "esbuild src/vip_mode.ts src/probe.ts --bundle --format=esm --platform=neutral --target=es2022 --external:cs_script/point_script --outdir=dist",
+    "all": "npm run typings && npm run check && npm run build && npm run deploy",
+    "deploy": "node tools/deploy.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.25.0",

@@ -17,7 +17,8 @@ warmup ──► round start (OnRoundStart)
              │  ── all CTs dead (elimination_wins) ─────► T win
              │  ── timer hits 0 ────────────────────────► timeout_result (default T win)
              ▼
-           round end: GameRules.AddTeamScore + TerminateRound(reason, delay); chat/HUD message
+           round end: GameRules.AddTeamScore + TerminateRound(reason, mp_round_restart_delay); HUD banner
+           (the stock win panel only knows stock reasons, so the real reason is our custom_hud_layout banner)
 ```
 
 Edge cases:
@@ -34,7 +35,7 @@ Edge cases:
 | VIP escapes | CT team win bonus. In 1.6 the VIP also got $2500 personally. |
 | VIP assassinated | T team win bonus |
 
-Implement money only if the API exposes it. Otherwise use the engine's standard round-win money for CTS_WIN / TERRORISTS_WIN.
+The API exposes it: `GameRules.AddTeamMoney(team, CSTeamMoneyReason.NONE, amount)` shows a neutral "+$N to the team" line, and `AddMoneySpendableNow` pays one player (the VIP's $2500). Stock reasons print stock text ("for rescuing a hostage"), so they are not used. Amounts: win 3500 (CS2's elimination win), VIP escape bonus 2500 to the VIP, loss bonus left to the engine (to check in the MVP).
 
 ## Settings schema (defaults = classic)
 
@@ -54,6 +55,7 @@ Implement money only if the API exposes it. Otherwise use the engine's standard 
 | vip_buy_grenades | bool | 0 | only applies if vip_can_buy |
 | vip_buy_taser | bool | 0 | only applies if vip_can_buy |
 | vip_pickup_weapons | bool | 0 | |
+| vip_reserve_mags | int | 2 | 0–2 (API limit, see below) |
 | vip_fire_damage_mult | float | 1.0 | 0–5 |
 | vip_glow | int | 0 | 0 off, 1 teammates only (if possible), 2 everyone |
 | escape_mode | enum | fixed | fixed, random |
@@ -62,8 +64,8 @@ Implement money only if the API exposes it. Otherwise use the engine's standard 
 | elimination_wins | bool | 1 | |
 
 Notes:
-- vip_armor 200 is above CS2's normal cap of 100. Test whether `SetArmor(200)` holds. If it clamps, use 100 armor plus a damage multiplier on the VIP (OnModifyPlayerDamage), so the VIP takes as much damage as 200 armor would allow.
-- The VIP's USP gets two spare magazines (24 reserve rounds). Sources differ between one and two; two is chosen.
+- vip_armor 200 is above CS2's normal cap of 100. **Tested: `SetArmor(200)` holds** and absorbs damage normally ([api-probes.md](api-probes.md) row 1). It is lost at respawn, so the VIP kit is applied in `OnPlayerReset`.
+- The VIP's USP gets two spare magazines (24 reserve rounds). Sources differ between one and two; two is chosen. The API counts reserve ammo in magazines and can't go above the weapon's default (USP-S: 2), so `vip_reserve_mags` is an int 0–2, default 2.
 
 ## Weapon restrictions: CS 1.6 to CS2
 
@@ -85,10 +87,11 @@ Notes:
 | Scout (CT) | weapon_ssg08 | yes | yes |
 | AWP (CT) | weapon_awp | yes | yes |
 
-Ts keep the pistols, MAC-10, UMP-45, PP-Bizon, Galil AR, AK-47 and AWP. CTs keep everything else. If buying can't be blocked, a restricted weapon is removed and refunded when it is picked up or bought. Whether a refund is possible depends on the API; test this in the MVP.
+Ts keep the pistols, MAC-10, UMP-45, PP-Bizon, Galil AR, AK-47 and AWP. CTs keep everything else. Buying can't be blocked (there is no buy event), so a restricted weapon is destroyed and refunded in `OnWeaponPickup`, which fires for buys, pickups and the spawn loadout. Tested: works, loadout intact ([api-probes.md](api-probes.md) rows 6–7). The player sees a HUD notice.
 
 ## Console interface
 
+- **Open (milestone 4):** `RegisterCheatCommand` commands only run with `sv_cheats 1`, and the API can't create convars, so this interface works for testing but not on a normal server. Alternatives logged in the review log.
 - `vip_settings` prints every setting with its value and default. `vip_get <name>`, `vip_set <name> <value>`, `vip_reset [name]` and `vip_help` complete the set. These are registered cheat commands.
 - Chat: `!vip <name> <value>` for the listen-server host only. How to identify the host is unconfirmed.
 - Changes are queued and applied at the next round start. They persist through SetSaveData.
