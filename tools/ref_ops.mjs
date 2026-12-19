@@ -28,17 +28,37 @@ const FAMILY = [
   [/^tscprflr|^tsoily/, 'ref_rust'],
   [/^tsroof|^tsrfgrvl/, 'ref_roof'],
   [/^tsmoss|^tssptsmss/, 'ref_moss'],
-  [/^tscrte|^crete/, 'ref_crate'],
+  [/^tscrte/, 'ref_crate'],
+  [/^crete/, 'ref_concrete'],
   [/^duct|^babtech_ceil/, 'ref_duct'],
   [/light/, 'ref_light'],
   [/^glass/, 'ref_glass'],
   [/^!water/, 'ref_water'],
 ];
+// The remake's first look: each family takes the stock CS2 material picked in docs/asset-survey.md.
+// The reference copy keeps the flat colours (prefix "world"), so the two can be told apart.
+const STOCK = {
+  ref_hull_light: 'materials/metal/metalhull003a.vmat',
+  ref_hull_dark: 'materials/de_overpass/metal/rusty_metal_1.vmat',
+  ref_deck: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_treadplate_01.vmat',
+  ref_grate: 'materials/de_nuke/nuke_metalfloor_01.vmat',
+  ref_caution: 'materials/props/hazardstrip001a.vmat',
+  ref_beam: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_beams_rusted_01.vmat',
+  ref_red: 'materials/shared_base/metal/metal_rust_001.vmat',
+  ref_rust: 'materials/de_overpass/metal/steel_ground_plate_1.vmat',
+  ref_roof: 'materials/de_overpass/buildings/roof_metal_painted_1.vmat',
+  ref_moss: 'materials/de_overpass/metal/rusty_metal_1.vmat',
+  ref_concrete: 'materials/de_train/train_cement_floor_01.vmat',
+  ref_duct: 'materials/metal/metalwall031a.vmat',
+};
+const textured = prefix !== 'world';
 const material = (tex) => {
   if (tex === 'nodraw' || tex === 'aaatrigger') return 'materials/tools/toolsnodraw.vmat';
   if (tex === 'sky') return 'materials/tools/toolsskybox.vmat';
   const fam = FAMILY.find(([re]) => re.test(tex));
   const name = fam ? fam[1] : 'ref_tech';
+  if (textured && STOCK[name]) return STOCK[name];
+  if (name === 'ref_concrete') return 'materials/mcp/ref_roof/ref_roof.vmat';
   return `materials/mcp/${name}/${name}.vmat`;
 };
 
@@ -66,13 +86,16 @@ for (const g of cellModels) {
         if (ring[ring.length - 1] !== id) ring.push(id);
       }
       if (ring.length > 1 && ring[0] === ring[ring.length - 1]) ring.pop();
-      if (ring.length >= 3) faces.push({ vertices: ring, material: material(f.tex) });
+      // Water: every face of the volume carries a stock water material, which makes it real water in CS2
+      // (falls survived, as in 1.6); a lone water face would only render (docs/remake-plan.md, Water).
+      const mat = g.kind === 'water' ? 'materials/liquids/nuke_water.vmat' : material(f.tex);
+      if (ring.length >= 3) faces.push({ vertices: ring, material: mat, ...(textured ? { uv: { mode: 'world', scale: 'auto' } } : {}) });
     }
     if (faces.length < 4) { skipped++; return; }
     const centre = [0, 1, 2].map((k) => vertices.reduce((a, v) => a + v[k], 0) / vertices.length);
     if (replaced.some((r) => [0, 1, 2].every((k) => centre[k] >= r.mins[k] && centre[k] <= r.maxs[k]))) { carved++; return; }
     const op = { op: 'add_mesh', name: `ref ${g.classname} ${g.model}.${i}`, shape: { shape: 'mesh', solid: true, vertices, faces } };
-    if (g.kind !== 'solid') op.options = { physicsType: 'none' };
+    if (g.kind === 'visual') op.options = { physicsType: 'none' };
     ops.push(op);
   });
 }

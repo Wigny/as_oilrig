@@ -58,10 +58,12 @@ Rules for every area:
 
 ## 4. Open technical questions
 
-- **Water:** CS2 water is a mesh face with a `materials/liquids/` water material. Valve: "Ensure players are able to
-  walk out of the water volume. If the water level is too tall this will disable jumping" (CS2 Workshop Tools wiki,
-  Adding Water). So there is no real swimming: the moon pool needs a walkable way out (a stair from the water up to
-  the ledge, next to the original ladder). To test in step 2: does landing in water cancel fall damage, and at
-  what depth?
+- **Water (tested 2026-12-19 on vip_lab):** a **closed mesh volume** whose faces carry a `materials/liquids/`
+  water material is real water: a player dropped from 800 units above it fell through the surface to the floor
+  368 units down and kept 100 HP. A single open water face (what Valve's wiki describes, and what the MCP's
+  `add_water_body` makes) only renders: the same drop killed. Valve's wiki adds that deep water stops jumping, so
+  "Ensure players are able to walk out". **Moon pool decision:** a closed water volume at the original's level
+  (surface −916, bottom −1108), so a fall from the deck is survived as in 1.6, plus a stair from the water up to the
+  ledge next to the original ladder, so nobody is trapped (the old "bots drown" problem).
 - **Helicopter:** CS2 has no stock helicopter that fits; a custom model needs Blender (environment item).
 - **Elevator sound:** the original plays it even when idle; the remake ties the sound to movement.

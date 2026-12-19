@@ -40,3 +40,5 @@
 
 Not covered yet (needs the real map or more players): several CTs (VIP rotation avoiding last round's VIP,
 CT elimination while the VIP lives), bots playing the objective, fire damage multiplier on the VIP, glow.
+| 2026-12-19 | vip_lab | Water: 800-unit drop into an open water face (overpasswater) vs a closed water box, both 368 deep | Open face: died on the pool floor. Closed box: passed through the surface, landed with 100 HP. Water must be a closed volume. |
+| 2026-12-19 | oilrig_ref / as_oilrig | 1:1 copy of the original from its BSP, with the mode | Builds with nav (1675 areas), loads, VIP chosen in CT spawn with kit and HUD. 3 ladder ends lack nav links (moon pool ladder into water, 516,-1292). |
