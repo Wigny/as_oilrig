@@ -22,9 +22,15 @@ Measured from the original map: `reference/texture_colours.txt` (colour and shar
 | **Yellow/black caution stripes** | tscaution | #6a3c15 | under 1%, but iconic |
 
 **Light.**
-- **The sky is a storm at sunset** (owner's 1.6/CZ screenshot, 2026-12-19): dark purple-blue storm clouds filling
-  the sky, the sun sitting on the horizon behind a red-orange band, and a bright glitter path on a dark teal sea.
-  The `skyname "blue"` key is the sky's name, not its look.
+- **The sky is a storm at sunset.** Confirmed in the game files: worldspawn `skyname "blue"` =
+  `Half-Life/cstrike/gfx/env/blue{up,dn,lf,ft,rt,bk}.tga` (ships with CS 1.6; CZ has no own as_oilrig, it uses
+  cstrike's). Local sheet: `reference/sky_blue_sheet.png` (gitignored). Six 256×256 faces: dark purple-blue storm
+  clouds all round; the sun on the horizon in **ft** with a red-orange band that continues on the right of **rt**;
+  a purple glow in **lf**; **bk** darkest; sea painted into the lower half of every face and the whole **dn** face
+  (sun glitter below the sun). Matches the owner's in-game screenshot (2026-12-19).
+  Too low-resolution to reuse: a reference for the look only.
+  **Open:** which world direction **ft** faces (where the sun is). Check in 1.6 by looking at the sun with
+  `cl_showpos 1` before placing the CS2 sun.
 - The 1.6 sun light (255 249 128, brightness 200, ~35° high, yaw 78) doesn't match that sky; GoldSrc often
   mismatched them. In CS2 the sun light follows the sky: a **low warm-orange sun** (aim ~10–15° high, the lowest that
   still lights the decks well), from the sky's sun direction, giving long shadows.
