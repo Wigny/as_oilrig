@@ -209,6 +209,9 @@ inventory) is switched to the default CT model at spawn, so only the VIP looks l
 agent on this map. OrelStealth uses the same diver agent. Alternatives: a custom VIP model (needs Blender and art
 work; truest to 1.6's civilian VIP), or a stock model no player can own (none fits found yet). **Decision for now:**
 keep it; revisit in the art pass when Blender is installed.
+Owner asked (2026-12-19) whether the VIP will be in a black suit. Checked: CS2 has no stock player model in a suit;
+the only civilian, `models/hostage/hostage.vmdl`, is a hostage rig, not a player character (untested as a player
+model, likely won't animate). A suited VIP means a custom player model on CS2's player skeleton (Blender).
 
 ### Owner decision: fixed 1.6 rules, no runtime settings (problem 6)
 Scripts can't create convars and script commands need `sv_cheats`, so server-side settings would need a workaround
