@@ -79,6 +79,7 @@ Valve's modes) before using one, and prefer a slight change of course. Points in
 4. ~~**"VIP pawn gone" fallback in the think loop**~~ — **removed** (decision below).
 5. ~~**HUD offsets**~~ — **rebuilt** on CS2's own translated text, stock styles and free screen regions (below).
 6. ~~**Settings console** needs `sv_cheats`~~ — **removed: fixed 1.6 rules** (owner decision, below).
+7. **VIP look kept unique by switching a CT who owns the diver agent to the default CT model** — decided, to discuss (below).
 
 ### Done: mode MVP works on the test map
 All round outcomes, the VIP kit, restrictions, money and the HUD pass on `vip_lab` ([playtest-log.md](playtest-log.md)).
@@ -98,6 +99,14 @@ Decisions taken while building it:
 Rush (decompiled from the game files) is the only shipped mode that replaces the stock win rules with a script. The VIP
 mode copies its structure: win rules off only in live rounds, own elimination check, one think loop for timeout, a
 `roundOver` guard, restart detection, custom HUD driven per player. Details in [prior-work.md](prior-work.md).
+
+### To discuss: how the VIP's look stays unique (problem 7)
+Now: the VIP wears the stock diver agent (`ctm_diver_varianta`); any other CT wearing that same agent (from their
+inventory) is switched to the default CT model at spawn, so only the VIP looks like that. Uses documented calls
+(`GetModelName`, `SetModel`) and nothing else, so it isn't fragile; the cost is that a player loses their equipped
+agent on this map. OrelStealth uses the same diver agent. Alternatives: a custom VIP model (needs Blender and art
+work; truest to 1.6's civilian VIP), or a stock model no player can own (none fits found yet). **Decision for now:**
+keep it; revisit in the art pass when Blender is installed.
 
 ### Owner decision: fixed 1.6 rules, no runtime settings (problem 6)
 Scripts can't create convars and script commands need `sv_cheats`, so server-side settings would need a workaround

@@ -95,6 +95,8 @@ Caveat: none of these MCPs was tested here. Generation quality for a map as comp
 
 ## Configurable behavior (console settings)
 
+> **Superseded 2026-12-19:** the mode has fixed Classic 1.6 rules and no runtime settings (Decisions log). Scripts can't create convars and script commands need `sv_cheats`, so settings would need workarounds. Kept below as history.
+
 Requirement: the mode’s rules must be adjustable at runtime, with defaults set to the rule set chosen with the user. No rule is hard-coded: every rule below is one named setting in a single settings object in the script.
 
 How settings can be exposed (checked against the API docs):
@@ -150,7 +152,7 @@ Rules for the settings layer:
 
 * The map is a new CS2-native design (own layout, art and lighting) that keeps the as\_ identity, not a copy of the CS 1.6 layout.
 
-- Every setting in the Configurable behavior section works through the chosen interface, takes effect at the next round, and passes a test for each value.
+- ~~Every setting in the Configurable behavior section works~~ (superseded: fixed rules).
 
 ## Decisions log
 
@@ -159,12 +161,20 @@ Rules for the settings layer:
 - 2026-12-18: elimination\_wins defaults to **on for both teams**. All Ts dead is a CT win, and all CTs dead is a T win.
 - 2026-12-18: **The map is a faithful remake, not a redesign.** This replaces the earlier "redesign the layout" direction. Keep the original layout, routes and every remarkable landmark so the map is recognisable as as\_oilrig, the way Inferno is recognisable by Banana. The new parts are CS2-native art, lighting, detail and fixes: the moon-pool trap, bot paths, and the scale and clipping changes CS2 movement needs. The user doesn't remember the map, so Claude builds the landmark inventory from the original files (`landmarks.md`) for the user to check.
 - 2026-12-18: **No team weapon bans.** The original's per-team bans are not ported; balance comes from the map. Supersedes the "Classic 1.6" weapon_restrictions default.
+- 2026-12-18: **The VIP's money is held for the round** (CS2 has no per-player buy block).
+- 2026-12-19: **The VIP still can't pick up weapons**; a dropped gun stays closed to pickup until the VIP walks away.
+- 2026-12-19: **No "VIP disappeared" fallback**; the game's events end every round (bot takeover included).
+- 2026-12-19: **HUD uses only CS2's own translated VIP strings** (addons can't ship translations), stock styles, free screen regions.
+- 2026-12-19: **Fixed Classic 1.6 rules, no runtime settings.** Supersedes the Configurable behavior section and milestone 4's settings layer.
+- 2026-12-19: **The sky is CS 1.6's stormy sunset (`gfx/env/blue*`)**, rebuilt in CS2 quality; the sun light follows it.
 
 ## Progress
 
 - **Milestone 1 done (2026-12-18).** The `as_oilrig` addon exists. The test map `vip_lab` (fast build, 3 CT + 3 T spawns, buyzones, a nav seed) runs the TypeScript cs_script bundle from `script/`, and CS2 printed its `OnRoundStart` and `OnPlayerReset` messages. Pipeline: `npm run all`, then MCP `script_write` + `add_script`, then `map_build fast`, then `game_launch`. Open risks are unchanged; milestone 3 tests them.
 
 - 2026-12-18: **API risks probed** ([docs/api-probes.md](docs/api-probes.md)) and **mode MVP working** on `vip_lab` ([docs/playtest-log.md](docs/playtest-log.md)): VIP selection and kit, escape, assassination, elimination, timeout, buy restrictions, money, custom HUD. Structure follows Valve's Rush script ([docs/prior-work.md](docs/prior-work.md)). Decisions to review: [docs/review-log.md](docs/review-log.md).
+
+- 2026-12-19: **Fragile-point review with the owner, problems 1–6 resolved** (review log): no team bans, money hold, deferred pickup drop with reopen, events-only round end, HUD on CS2's translated strings, fixed rules. OrelStealth's VIP Revamped studied ([docs/prior-work.md](docs/prior-work.md)). Next: milestone 2, the rig.
 
 ## Working agreement
 
