@@ -109,10 +109,15 @@ function equipVip(p: CSPlayerPawn): void {
   p.SetModel(RULES.vipModel);
 }
 
-/** Random CT, avoiding last round's VIP when someone else can take the role. */
+/**
+ * Random CT, avoiding last round's VIP when someone else can take the role. Humans come first: bots can't be taught
+ * to escort-and-wait without replacing the whole bot AI (docs/review-log.md), so a bot is VIP only when no human CT is.
+ */
 function pickVip(): CSPlayerController | undefined {
-  const cts = controllersOf(TEAM_CT).filter((c) => livingPawn(c));
-  if (cts.length === 0) return undefined;
+  const alive = controllersOf(TEAM_CT).filter((c) => livingPawn(c));
+  if (alive.length === 0) return undefined;
+  const humans = alive.filter((c) => !c.IsBot());
+  const cts = humans.length > 0 ? humans : alive;
   const fresh = cts.filter((c) => c.GetPlayerSlot() !== previousVipSlot);
   const pool = fresh.length > 0 ? fresh : cts;
   return pool[Math.floor(Math.random() * pool.length)];

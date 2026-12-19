@@ -66,7 +66,7 @@ box('helicopter wheels (stand-in)', [1716, -560, -36], [1804, -540, -30], M.dev)
 box('helicopter wheels rear (stand-in)', [1716, -300, -36], [1804, -280, -30], M.dev);
 ops.push({ op: 'add_entity', classname: 'point_nav_walkable', origin: [1640, -700, -35] });
 
-const [, , outDir] = process.argv;
+const outDir = process.argv[1] && process.argv[1].endsWith('area_helipad.mjs') ? process.argv[2] : null;
 if (outDir) {
   fs.writeFileSync(path.join(outDir, 'args_helipad.json'), JSON.stringify({ package: 'helipad', needs: [], operations: ops }));
   console.log(`helipad: ${ops.length} ops; region ${JSON.stringify(REGION)}`);

@@ -100,6 +100,18 @@ Rush (decompiled from the game files) is the only shipped mode that replaces the
 mode copies its structure: win rules off only in live rounds, own elimination check, one think loop for timeout, a
 `roundOver` guard, restart detection, custom HUD driven per player. Details in [prior-work.md](prior-work.md).
 
+### Owner decision: no custom VIP bot behaviour; humans are VIP first
+Asked: a bot VIP that waits for its team, never leads, waits for areas to be cleared, then goes to the helicopter,
+and behaves differently when it is the last CT. Researched what CS2 offers:
+- cs_script has no bot control (only `IsBot`, takeover events).
+- The official hook is the `mp_bot_ai_bt` convar (Rush, Retakes and the Dust II training set it in their mode cfg).
+  It swaps in one behaviour tree for **every** bot on both teams, so making only the VIP different means
+  re-authoring all bot behaviour (buying, fighting, hunting). The tree format (`scripts/ai/**/bt_*.kv3`, nodes such as
+  `action_move_to`, `condition_distance_less`, `decorator_bot_service`) is undocumented and changes with updates.
+Owner: not worth it if it adds too much complexity, and it does, so it's not done. Instead the VIP is chosen among
+human CTs first; a bot becomes VIP only when no human is on CT (the bot then plays as a normal CT). Revisit only if
+Valve documents per-bot trees or exposes bot goals to cs_script.
+
 ### Decision: the helipad is the first area rebuilt (risk 1.2)
 `tools/area_helipad.mjs` rebuilds the helipad from the original's measured footprint and heights (pad with chamfered
 corners, top −36; the wide grated ramp from the west; two diagonal I-beam struts; 44-unit hazard rails) and replaces
