@@ -3,16 +3,14 @@
 // a roundOver guard, restart detection, and a custom HUD driven per player.
 import {
   Instance, Console, GameRules, Entities, CSPlayerController, CSPlayerPawn, CSRoundEndReason, CSTeamMoneyReason,
-  CSDamageTypes, CSRadarPoint, CSPrecache, CSWeaponBase, type Vector,
+  CSRadarPoint, CSPrecache, CSWeaponBase, type Vector,
 } from 'cs_script/point_script';
-import { DEFAULT_CT_MODEL, ENT, TAG, TEAM_CT, TEAM_NONE, TEAM_T, THINK_SECONDS } from './constants';
-import { SCHEMA, SettingName, SettingsStore, parse } from './settings';
-import { vipMayHold, type VipKit } from './weapons';
+import { DEFAULT_CT_MODEL, ENT, TAG, TEAM_CT, TEAM_T, THINK_SECONDS } from './constants';
+import { RULES } from './rules';
+import { vipMayHold } from './weapons';
 import * as hud from './hud';
 
 const log = (msg: string): void => Instance.Msg(`${TAG} ${msg}`);
-const settings = new SettingsStore();
-const S = () => settings.active;
 
 // ---- round state ---------------------------------------------------------------------------------------------------
 let vipSlot: number | null = null;       // controller slot of this round's VIP
@@ -74,9 +72,8 @@ function endRound(outcome: Outcome): void {
   let winner: number;
   let text: { title: string; body: string; team: number };
   if (outcome === 'timeout') {
-    const r = S().timeout_result;
-    winner = r === 't_win' ? TEAM_T : r === 'ct_win' ? TEAM_CT : TEAM_NONE;
-    text = { title: hud.TOKEN.vipNotEscaped, body: winner === TEAM_T ? hud.TOKEN.tsWin : winner === TEAM_CT ? hud.TOKEN.ctsWin : hud.TOKEN.draw, team: winner };
+    winner = TEAM_T;   // 1.6: the VIP not escaping in time is a T win
+    text = { title: hud.TOKEN.vipNotEscaped, body: hud.TOKEN.tsWin, team: winner };
   } else {
     text = OUTCOME_TEXT[outcome];
     winner = text.team;
@@ -85,41 +82,31 @@ function endRound(outcome: Outcome): void {
   pendingBanner = text.title ? text : null;
   log(`round end: ${outcome} winner=${winner}`);
 
-  const reason = winner === TEAM_CT ? CSRoundEndReason.CTS_WIN : winner === TEAM_T ? CSRoundEndReason.TERRORISTS_WIN : CSRoundEndReason.DRAW;
-  if (winner !== TEAM_NONE) {
-    GameRules.AddTeamScore(winner, 1);
-    if (S().win_money > 0) GameRules.AddTeamMoney(winner, CSTeamMoneyReason.NONE, S().win_money);
-  }
-  if (outcome === 'escaped' && S().vip_escape_bonus > 0) vipController()?.AddMoneySpendableNow(S().vip_escape_bonus);
+  const reason = winner === TEAM_CT ? CSRoundEndReason.CTS_WIN : CSRoundEndReason.TERRORISTS_WIN;
+  GameRules.AddTeamScore(winner, 1);
+  GameRules.AddTeamMoney(winner, CSTeamMoneyReason.NONE, RULES.winMoney);
+  if (outcome === 'escaped') vipController()?.AddMoneySpendableNow(RULES.vipEscapeBonus);
   GameRules.TerminateRound(reason, Console.GetConvarNumber('mp_round_restart_delay') ?? 7);
   if (pendingBanner) hud.showBanner(text.title, text.body, text.team);
 }
 
 // ---- the VIP -------------------------------------------------------------------------------------------------------
-function kit(): VipKit {
-  return { primary: S().vip_primary, secondary: S().vip_secondary, knife: S().vip_spawn_knife, grenades: S().vip_give_grenades, taser: S().vip_give_taser };
-}
-
 function precacheModel(): void {
   modelPrecache?.Release();
-  modelPrecache = Instance.Precache({ resources: [S().vip_model] });
+  modelPrecache = Instance.Precache({ resources: [RULES.vipModel] });
 }
 
 function equipVip(p: CSPlayerPawn): void {
-  const s = S();
   p.DestroyWeapons();
-  if (s.vip_spawn_knife) p.GiveNamedItem('weapon_knife', false);
-  if (s.vip_primary) p.GiveNamedItem(s.vip_primary, false);
-  p.GiveNamedItem(s.vip_secondary, true);
-  if (s.vip_give_taser) p.GiveNamedItem('weapon_taser', false);
-  const pistol = p.FindWeapon(s.vip_secondary);
-  if (pistol) pistol.SetReserveAmmo(Math.min(s.vip_reserve_mags, pistol.GetReserveAmmo()));
-  p.SetMaxHealth(s.vip_health);
-  p.SetHealth(s.vip_health);
-  p.SetArmor(s.vip_armor);
-  p.SetHasHelmet(s.vip_helmet);
-  if (s.vip_model) p.SetModel(s.vip_model);
-  if (s.vip_glow === 2) p.Glow({ r: 242, g: 106, b: 27 }); else p.Unglow();
+  p.GiveNamedItem('weapon_knife', false);
+  p.GiveNamedItem(RULES.vipPistol, true);
+  const pistol = p.FindWeapon(RULES.vipPistol);
+  if (pistol) pistol.SetReserveAmmo(Math.min(RULES.vipReserveMags, pistol.GetReserveAmmo()));
+  p.SetMaxHealth(RULES.vipHealth);
+  p.SetHealth(RULES.vipHealth);
+  p.SetArmor(RULES.vipArmor);
+  p.SetHasHelmet(RULES.vipHelmet);
+  p.SetModel(RULES.vipModel);
 }
 
 /** Random CT, avoiding last round's VIP when someone else can take the role. */
@@ -137,7 +124,6 @@ function announceRoles(): void {
 }
 
 function holdVipMoney(c: CSPlayerController): void {
-  if (S().vip_can_buy) return;
   const amount = c.GetMoneySpendableNow();
   heldMoney = { slot: c.GetPlayerSlot(), amount };
   if (amount > 0) c.AddMoneySpendableNow(-amount);
@@ -193,10 +179,6 @@ Instance.OnRoundStart(() => {
   if (restarted) { previousVipSlot = null; log('match restart detected'); }
   lastRoundsPlayed = played;
 
-  const modelBefore = S().vip_model;
-  settings.applyPending();
-  if (S().vip_model !== modelBefore) precacheModel();
-
   roundOver = false;
   pendingBanner = null;
   hud.resetHud();
@@ -206,8 +188,7 @@ Instance.OnRoundStart(() => {
     return;
   }
   Console.SetConvar('mp_ignore_round_win_conditions', true);
-  const tr = S().timeout_result;
-  Console.SetConvar('mp_default_team_winner_no_objective', tr === 't_win' ? TEAM_T : tr === 'ct_win' ? TEAM_CT : -1);
+  Console.SetConvar('mp_default_team_winner_no_objective', TEAM_T);
 
   connectEscape();
   const vip = pickVip();
@@ -256,13 +237,12 @@ Instance.OnPlayerReset(({ player }) => {
   if (slot === undefined) return;
   if (slot === vipSlot && player.GetTeamNumber() === TEAM_CT) { equipVip(player); return; }
   // Keep the VIP look unique: a CT who owns the VIP agent gets the default CT model.
-  if (player.GetTeamNumber() === TEAM_CT && S().vip_model && player.GetModelName() === S().vip_model) player.SetModel(DEFAULT_CT_MODEL);
+  if (player.GetTeamNumber() === TEAM_CT && player.GetModelName() === RULES.vipModel) player.SetModel(DEFAULT_CT_MODEL);
 });
 
 Instance.OnPlayerKill(({ player }) => {
   if (!isLive()) return;
   if (slotOfPawn(player) === vipSlot) { endRound('assassinated'); return; }
-  if (!S().elimination_wins) return;
   if (isTeamEliminated(TEAM_CT)) endRound('ct_eliminated');
   else if (isTeamEliminated(TEAM_T)) endRound('t_eliminated');
 });
@@ -276,11 +256,11 @@ Instance.OnPlayerTeamChanged(({ player, oldTeam }) => {
 });
 
 Instance.OnWeaponPickup(({ weapon }) => {
-  if (vipSlot === null || !isLive() || S().vip_pickup_weapons) return;
+  if (vipSlot === null || !isLive()) return;
   const owner = weapon.GetOwner();
   if (!owner || slotOfPawn(owner) !== vipSlot) return;
   const name = weapon.GetData().GetName();
-  if (vipMayHold(name, kit())) return;
+  if (vipMayHold(name)) return;
   const slot = vipSlot;
   log(`VIP picked up ${name}: dropping it after this think`);
   // Act after the event, not inside it (Valve's Rush does follow-up changes with QueueAfterThinks too).
@@ -292,11 +272,6 @@ Instance.OnWeaponPickup(({ weapon }) => {
   });
 });
 
-Instance.OnModifyPlayerDamage((e) => {
-  if (slotOfPawn(e.player) !== vipSlot || S().vip_fire_damage_mult === 1) return;
-  if ((e.damageTypes & CSDamageTypes.BURN) !== 0) return { damage: e.damage * S().vip_fire_damage_mult };
-});
-
 Instance.SetThink(() => {
   if (isLive() && !GameRules.IsFreezePeriod()) {
     if (GameRules.GetRoundRemainingTime() <= 0) endRound('timeout');
@@ -306,26 +281,6 @@ Instance.SetThink(() => {
 });
 
 // ---- console (test servers: cheat commands need sv_cheats 1, see docs/review-log.md) -------------------------------
-Console.RegisterCheatCommand('vip_settings', () => {
-  for (const k of Object.keys(SCHEMA) as SettingName[]) {
-    const pending = settings.pendingValue(k);
-    log(`${k} = ${String(S()[k])}${pending !== undefined ? ` (next round: ${String(pending)})` : ''}  [default ${String(SCHEMA[k].def)}] ${SCHEMA[k].help}`);
-  }
-});
-Console.RegisterCheatCommand('vip_set', (args) => {
-  const [name, ...rest] = args.trim().split(/\s+/);
-  if (!name || !(name in SCHEMA)) { log(`vip_set: unknown setting "${name ?? ''}"; see vip_settings`); return; }
-  const r = parse(name as SettingName, rest.join(' '));
-  if ('error' in r) { log(`vip_set: ${r.error}`); return; }
-  settings.queue(name as SettingName, r.value);
-  log(`vip_set: ${name} = ${String(r.value)} from the next round`);
-});
-Console.RegisterCheatCommand('vip_reset', (args) => {
-  const name = args.trim();
-  if (name && !(name in SCHEMA)) { log(`vip_reset: unknown setting "${name}"`); return; }
-  settings.reset(name ? (name as SettingName) : undefined);
-  log(`vip_reset: ${name || 'all settings'} back to default from the next round`);
-});
 Console.RegisterCheatCommand('vip_status', () => {
   log(`live=${isLive()} roundOver=${roundOver} vip=${vipController()?.GetPlayerName() ?? 'none'} slot=${vipSlot} ` +
       `remaining=${GameRules.GetRoundRemainingTime().toFixed(1)} escape_zones=${Entities.FindByName(ENT.escape).length}` +

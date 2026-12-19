@@ -1,12 +1,12 @@
 # VIP mode spec (cs_script)
 
-The behaviour the `point_script` must implement. Defaults follow the decisions in the handoff's Decisions log (Classic 1.6). Every rule is one entry in the settings schema below.
+The behaviour the `point_script` must implement. The rules are fixed Classic 1.6 rules, in `script/src/rules.ts` (no runtime settings: owner decision 2026-12-19,
+review log problem 6). Stock rules (round time, freeze time, friendly fire, ...) stay the server's own convars.
 
 ## Round flow
 
 ```
 warmup ──► round start (OnRoundStart)
-             │ read pending settings → active settings
              │ mp_ignore_round_win_conditions 1
              │ pick VIP: random alive CT (not the previous round's VIP, if another CT exists)
              │ equip VIP (also re-applied in OnPlayerReset)
@@ -37,39 +37,28 @@ Edge cases:
 
 The API exposes it: `GameRules.AddTeamMoney(team, CSTeamMoneyReason.NONE, amount)` shows a neutral "+$N to the team" line, and `AddMoneySpendableNow` pays one player (the VIP's $2500). Stock reasons print stock text ("for rescuing a hostage"), so they are not used. Amounts: win 3500 (CS2's elimination win), VIP escape bonus 2500 to the VIP, loss bonus left to the engine (to check in the MVP).
 
-## Settings schema (defaults = classic)
+## Rules (fixed, Classic 1.6)
 
-| Name | Type | Default | Range / values |
-|---|---|---|---|
-| vip_count | int | 1 | 1–4 |
-| vip_health | int | 100 | 1–500 |
-| vip_armor | int | 200 | 0–255 |
-| vip_helmet | bool | 1 | |
-| vip_primary | string | "" | weapon class or "" |
-| vip_secondary | string | weapon_usp_silencer | weapon class |
-| vip_spawn_knife | bool | 1 | |
-| vip_healthshot | bool | 0 | |
-| vip_give_grenades | bool | 0 | |
-| vip_give_taser | bool | 0 | |
-| vip_can_buy | bool | 0 | |
-| vip_buy_grenades | bool | 0 | only applies if vip_can_buy |
-| vip_buy_taser | bool | 0 | only applies if vip_can_buy |
-| vip_pickup_weapons | bool | 0 | |
-| vip_reserve_mags | int | 2 | 0–2 (API limit, see below) |
-| vip_fire_damage_mult | float | 1.0 | 0–5 |
-| vip_glow | int | 0 | 0 off, 1 teammates only (if possible), 2 everyone |
-| escape_mode | enum | fixed | fixed, random |
-| timeout_result | enum | t_win | t_win, draw, ct_win |
-| elimination_wins | bool | 1 | |
+| Rule | Value |
+|---|---|
+| VIPs per round | 1, a random living CT (not last round's VIP when another CT can take it) |
+| VIP health | 100 |
+| VIP armor | 200 with helmet |
+| VIP weapons | knife and USP-S with 2 spare magazines; nothing else (no buying, no pickups) |
+| VIP model | `ctm_diver_varianta` |
+| Escape zone | fixed, on the helipad (as in 1.6) |
+| Time runs out | Terrorists win |
+| Elimination | wiping the other team wins the round |
+| Money | team win $3500, the escaped VIP $2500; loss bonus from the engine |
 
 Notes:
 - vip_armor 200 is above CS2's normal cap of 100. **Tested: `SetArmor(200)` holds** and absorbs damage normally ([api-probes.md](api-probes.md) row 1). It is lost at respawn, so the VIP kit is applied in `OnPlayerReset`.
-- The VIP's USP gets two spare magazines (24 reserve rounds). Sources differ between one and two; two is chosen. The API counts reserve ammo in magazines and can't go above the weapon's default (USP-S: 2), so `vip_reserve_mags` is an int 0–2, default 2.
+- The VIP's USP gets two spare magazines (24 reserve rounds). Sources differ between one and two; two is chosen. The API counts reserve ammo in magazines and can't go above the weapon's default (USP-S: 2), so the rule is 2 magazines.
 
 ## The VIP can't buy
 
 CS2 has no per-player buy block, so the VIP's money is held: taken when the VIP is chosen, given back at round end
-(or in `OnBeginRoundRestart` on a match restart). `vip_can_buy 1` turns the hold off. Rationale in the review log.
+(or in `OnBeginRoundRestart` on a match restart). Rationale in the review log.
 
 ## Weapon restrictions
 
@@ -80,10 +69,8 @@ was unpopular, and CS2 can't ban buys per team without a fragile trick. Balance 
 
 ## Console interface
 
-- **Open (milestone 4):** `RegisterCheatCommand` commands only run with `sv_cheats 1`, and the API can't create convars, so this interface works for testing but not on a normal server. Alternatives logged in the review log.
-- `vip_settings` prints every setting with its value and default. `vip_get <name>`, `vip_set <name> <value>`, `vip_reset [name]` and `vip_help` complete the set. These are registered cheat commands.
-- Chat: `!vip <name> <value>` for the listen-server host only. How to identify the host is unconfirmed.
-- Changes are queued and applied at the next round start. They persist through SetSaveData.
+None for players or server owners. `vip_status` (a cheat command, test servers only) prints the mode's state for
+development.
 
 ## Escape zone entities (Hammer)
 

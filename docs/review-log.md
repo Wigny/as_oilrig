@@ -78,7 +78,7 @@ Valve's modes) before using one, and prefer a slight change of course. Points in
 3. ~~**VIP pickup undone with `DropWeapon`** inside the pickup event~~ — **resolved** (owner chose option B, below).
 4. ~~**"VIP pawn gone" fallback in the think loop**~~ — **removed** (decision below).
 5. ~~**HUD offsets**~~ — **rebuilt** on CS2's own translated text, stock styles and free screen regions (below).
-6. **Settings console** needs `sv_cheats` (open item below).
+6. ~~**Settings console** needs `sv_cheats`~~ — **removed: fixed 1.6 rules** (owner decision, below).
 
 ### Done: mode MVP works on the test map
 All round outcomes, the VIP kit, restrictions, money and the HUD pass on `vip_lab` ([playtest-log.md](playtest-log.md)).
@@ -99,13 +99,16 @@ Rush (decompiled from the game files) is the only shipped mode that replaces the
 mode copies its structure: win rules off only in live rounds, own elimination check, one think loop for timeout, a
 `roundOver` guard, restart detection, custom HUD driven per player. Details in [prior-work.md](prior-work.md).
 
-### Open: how server owners change settings
-Cheat commands need `sv_cheats 1` and scripts can't create convars, so the planned `vip_set` console commands only
-work on a test server. Options for milestone 4, my current pick first:
-1. **Chat commands** (`OnPlayerChat`, no cheats needed) limited to the listen-server host (slot 0) and, on dedicated
-   servers, to SteamIDs listed in a stock string convar the owner sets in server.cfg (to find one that is free).
-2. Map variants with baked-in presets (e.g. a "classic" and a "modern" version of the map).
-Defaults are classic, so the map is fully playable without any of this.
+### Owner decision: fixed 1.6 rules, no runtime settings (problem 6)
+Scripts can't create convars and script commands need `sv_cheats`, so server-side settings would need a workaround
+(e.g. borrowing an unrelated stock convar for an admin list). The settings layer was my addition beyond 1.6, so it's
+gone: the rules are fixed constants in `script/src/rules.ts` (VIP 100 HP, 200 armor + helmet, knife + USP-S with 2 spare
+magazines, no buying or pickups, diver model, T win on timeout, eliminations win, $3500 team win, $2500 escape
+bonus). Removed with it: `vip_set`/`vip_reset`/`vip_settings`, the save data, and the optional variants (buying VIP,
+pickups, fire-damage multiplier, glow, other timeout results). Owner: a map config (`cfg/maps/<map>.cfg` via
+`addoninfo.txt`, as OrelStealth does) only if it's simple; not added, since the script already sets the two stock
+convars the mode needs. If variants are wanted later, map variants with presets add no fragile parts.
+Verified in game: VIP kit and money hold unchanged.
 
 ### Found: cs_script API risk probes (vip_lab)
 Full results in [api-probes.md](api-probes.md). Short version, and what it changes:
