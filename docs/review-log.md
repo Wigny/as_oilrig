@@ -5,6 +5,15 @@ Newest first. Each entry: what, why, and what to look at if you disagree. Nothin
 
 ## 2026-12-18
 
+### Decision (delegated by owner): no "VIP gone" fallback, events only
+The think-loop check that ended the round when the VIP's pawn vanished guessed from a symptom; Rush has no such net.
+Removed after proving the events cover every case in game: enemy kill, suicide (`kill`), fall, world damage
+(`hurtme`), `bot_kill`, kick, team change, and bot takeover (a dead CT taking over a VIP bot: the pawn stays found,
+escape and death while controlled both end the round correctly; the escape bonus goes to the bot, the VIP).
+- Found while testing: the VIP role lasted until the next `OnRoundStart`, but respawns come before it, so last
+  round's VIP was re-equipped with the VIP kit and had the spawn pistol dropped as a normal CT. The role now ends in
+  `OnBeginRoundRestart` (fires before every round's cleanup and respawns), and the pickup rule only runs in live rounds.
+
 ### Owner decision: the VIP still can't pick up weapons, done Valve's way
 CS2 has no per-player pickup block. The pickup is now undone after the event with `QueueAfterThinks` (as Rush does its
 follow-ups), with checks that the weapon and VIP are still valid. Testing found the feared loop was real: a drop throws
@@ -41,7 +50,7 @@ Valve's modes) before using one, and prefer a slight change of course. Points in
 2. ~~**VIP blocked from buying** by the money-drop heuristic~~ — **resolved: the VIP's money is held for the round**
    (owner decision, below). No buy detection is left in the mode.
 3. ~~**VIP pickup undone with `DropWeapon`** inside the pickup event~~ — **resolved** (owner chose option B, below).
-4. **"VIP pawn gone" fallback in the think loop** ends the round as an assassination without an event; keep only if a real case needs it.
+4. ~~**"VIP pawn gone" fallback in the think loop**~~ — **removed** (decision below).
 5. **HUD offsets** (banner and VIP tag) are placed against the stock HUD's current layout; a HUD redesign would overlap them. Check whether Panorama offers anchoring to stock panels or the `HUD_*_VISIBLE` classes, else accept.
 6. **Settings console** needs `sv_cheats` (open item below).
 

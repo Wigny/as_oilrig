@@ -178,11 +178,13 @@ function connectEscape(): void {
 // ---- events --------------------------------------------------------------------------------------------------------
 Instance.OnActivate(() => { precacheModel(); log('vip_mode: activated'); });
 
-// A match restart (mp_restartgame) fires no round end. Give a held stake back before the engine's cleanup,
-// so the engine's own money reset applies to it like to everyone else.
+// Fires before every round's cleanup and respawns (also on mp_restartgame, which has no round end).
+// The VIP role ends here, so last round's VIP respawns as a normal CT (not re-equipped, spawn pistol kept),
+// and a held stake goes back before the engine's own money reset.
 Instance.OnBeginRoundRestart(() => {
-  log(`begin round restart: held=${heldMoney?.amount ?? 'none'}`);
   releaseVipMoney();
+  if (vipSlot !== null) previousVipSlot = vipSlot;
+  vipSlot = null;
 });
 
 Instance.OnRoundStart(() => {
@@ -198,8 +200,6 @@ Instance.OnRoundStart(() => {
   roundOver = false;
   pendingBanner = null;
   hud.resetHud();
-  if (vipSlot !== null) previousVipSlot = vipSlot;
-  vipSlot = null;
   if (GameRules.IsWarmupPeriod()) {
     Console.SetConvar('mp_ignore_round_win_conditions', false);
     return;
@@ -276,7 +276,7 @@ Instance.OnPlayerTeamChanged(({ player, oldTeam }) => {
 });
 
 Instance.OnWeaponPickup(({ weapon }) => {
-  if (vipSlot === null || GameRules.IsWarmupPeriod() || S().vip_pickup_weapons) return;
+  if (vipSlot === null || !isLive() || S().vip_pickup_weapons) return;
   const owner = weapon.GetOwner();
   if (!owner || slotOfPawn(owner) !== vipSlot) return;
   const name = weapon.GetData().GetName();
@@ -301,8 +301,6 @@ Instance.OnModifyPlayerDamage((e) => {
 Instance.SetThink(() => {
   if (isLive() && !GameRules.IsFreezePeriod()) {
     if (GameRules.GetRoundRemainingTime() <= 0) endRound('timeout');
-    // A VIP that died without a kill event (e.g. removed) still ends the round.
-    else if (vipSlot !== null && !vipPawn()) endRound('assassinated');
   }
   reopenWeapons();
   Instance.SetNextThink(Instance.GetGameTime() + THINK_SECONDS);
@@ -331,7 +329,8 @@ Console.RegisterCheatCommand('vip_reset', (args) => {
 });
 Console.RegisterCheatCommand('vip_status', () => {
   log(`live=${isLive()} roundOver=${roundOver} vip=${vipController()?.GetPlayerName() ?? 'none'} slot=${vipSlot} ` +
-      `remaining=${GameRules.GetRoundRemainingTime().toFixed(1)} escape_zones=${Entities.FindByName(ENT.escape).length}`);
+      `remaining=${GameRules.GetRoundRemainingTime().toFixed(1)} escape_zones=${Entities.FindByName(ENT.escape).length}` +
+      (vipPawn() ? ` vip_pos=${[vipPawn()!.GetAbsOrigin().x, vipPawn()!.GetAbsOrigin().y, vipPawn()!.GetAbsOrigin().z].map(Math.round).join(' ')}` : ''));
 });
 
 log('vip_mode: loaded');

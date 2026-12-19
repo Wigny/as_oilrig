@@ -24,6 +24,10 @@
 | `mp_restartgame` from round 0 with a hold | No extra money | ✅ (held $4000 again, not $8000) |
 | VIP is given an AK | Dropped after the event, notice | ✅ |
 | VIP walks through the dropped AK | No new pickup (it was re-picked repeatedly before the fix) | ✅ |
+| Deaths: enemy kill, fall, `hurtme`, `kill` | Kill event ends the round (no fallback) | ✅ |
+| Dead CT takes over the VIP bot, escapes | Escape, bonus to the VIP bot | ✅ |
+| Dead CT takes over the VIP bot, dies | Assassinated | ✅ |
+| Last round's VIP respawns | Normal CT: P2000, no VIP kit or tag | ✅ (was re-equipped as VIP before the fix) |
 | VIP leaves for 2 s, comes back | Gun reopened ("reopened … 440 units"), one pickup and drop | ✅ |
 | ~~T buys a P90 (`classic`)~~ | (team bans removed later the same day) | — |
 | T buys a P90, no team bans | Kept | ✅ ($16000 → $13650) |
