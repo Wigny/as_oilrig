@@ -18,9 +18,9 @@ Superseded decisions are removed (git history has them).
 
 ## Open for the owner
 
-1. **VIP look.** The diver agent, kept unique by switching any other CT wearing it to the default CT model (costs that
-   player their agent on this map). CS2 has no stock player model in a suit (the hostage model isn't a player
-   character); a suited VIP needs our own player model on CS2's skeleton (Blender).
+1. **VIP look.** Target: the 1.6 VIP redone in CS2's style, our own player model on CS2's skeleton (Blender). Until
+   then the diver agent, kept unique by switching any other CT wearing it to the default CT model (costs that player
+   their agent on this map).
 2. **Helipad**: the deck colour (green; real helidecks are green or grey); whether the net should let players fall (1.6
    had rails on two sides); whether the second way up (the stair) changes the feel too much (easy to move).
 3. **Outside silhouettes**: roof overhangs and chamfers after an in-game look (they change roof standing areas).
@@ -42,8 +42,11 @@ sloping hull at the north end of the gallery, not a passage; it goes with the Ba
 - **Repo reorganised** (owner): folders by purpose, one README and four docs that don't disagree.
 - **Side upper duct mouth** (Claude): the 32-unit ledge into it (a crouch-jump in 1.6) gets a 16-unit step, so it's
   walk up and crouch in (no step over 18 on a route).
-- **VIP reference** (owner asked about GameBanana mod 228741, "CS 1.6 Improved VIP"): not used. It's a CS 1.6 player
-  model with no licence stated, and a 1.6 model wouldn't look like CS2's. A suited VIP stays our own model.
+- **VIP look reference** (Claude, owner asked): the 1.6 VIP (`models/player/vip/vip.mdl`), not a suit: short-haired
+  man, light grey long-sleeved shirt, black armour vest with pouches, dark olive cargo trousers with a bandaged thigh,
+  black gloves, boots. GameBanana mod 228741 ("CS 1.6 Improved VIP") is the same design at higher resolution, a good
+  picture of the details; nothing is taken from it (no licence stated). Our model keeps that outfit and silhouette,
+  modelled and textured like CS2's agents.
 - **Helicopter** (owner): don't spend time placing the stock news helicopter if it will be replaced; the stand-in stays
   until our own model. Checked: the stock `hybridphysx/news_helicoptor_map1_intro_v1` (the red-and-blue "TRS-TV" one
   seen in a community VIP map; Agency itself isn't in CS2) renders with a spinning rotor, but it's an intro-cinematic
