@@ -3,11 +3,16 @@
 // Geometry: the convex solid cells from bsp_cells.mjs, one closed mesh each, every face with a flat-colour
 // material for its texture family. Entities (from bsp_extract.mjs): spawns, ladders, elevator, sea kill zone,
 // escape trigger, buy zones, the mode's script and HUD.
-// Usage: node tools/ref_ops.mjs <faces.json> <cells.json> <out dir>
+// The remake (as_oilrig) starts from the same cells; an area rebuilt in CS2 lists its box in <replaced.json>
+// ([{name, mins, maxs}]) and the original cells whose centre lies in it are left out.
+// [spawn_fixes.json] (data/) moves T spawns for the remake (gameplay-risks.md 1.1).
+// Usage: node tools/ref_ops.mjs <faces.json> <cells.json> <out dir> [replaced.json] [package prefix] [spawn_fixes.json]
 import fs from 'node:fs';
 import path from 'node:path';
 
-const [, , facesPath, cellsPath, outDir] = process.argv;
+const [, , facesPath, cellsPath, outDir, replacedPath, prefix = 'world', spawnFixPath] = process.argv;
+const spawnFix = spawnFixPath ? JSON.parse(fs.readFileSync(spawnFixPath, 'utf8')) : { remove_t: [], add_t: [] };
+const replaced = replacedPath ? JSON.parse(fs.readFileSync(replacedPath, 'utf8')) : [];
 const data = JSON.parse(fs.readFileSync(facesPath, 'utf8'));
 const cellModels = JSON.parse(fs.readFileSync(cellsPath, 'utf8'));
 const OPS_PER_PACKAGE = 1500;
@@ -45,6 +50,7 @@ for (const e of ents) if (e.model?.startsWith('*')) modelEnt[+e.model.slice(1)] 
 // ---- geometry: one closed mesh per convex cell ----
 const ops = [];
 let skipped = 0;
+let carved = 0;
 for (const g of cellModels) {
   g.cells.forEach((cell, i) => {
     const vertices = [];
@@ -63,6 +69,8 @@ for (const g of cellModels) {
       if (ring.length >= 3) faces.push({ vertices: ring, material: material(f.tex) });
     }
     if (faces.length < 4) { skipped++; return; }
+    const centre = [0, 1, 2].map((k) => vertices.reduce((a, v) => a + v[k], 0) / vertices.length);
+    if (replaced.some((r) => [0, 1, 2].every((k) => centre[k] >= r.mins[k] && centre[k] <= r.maxs[k]))) { carved++; return; }
     const op = { op: 'add_mesh', name: `ref ${g.classname} ${g.model}.${i}`, shape: { shape: 'mesh', solid: true, vertices, faces } };
     if (g.kind !== 'solid') op.options = { physicsType: 'none' };
     ops.push(op);
@@ -71,7 +79,7 @@ for (const g of cellModels) {
 fs.mkdirSync(outDir, { recursive: true });
 const packages = [];
 for (let i = 0; i * OPS_PER_PACKAGE < ops.length; i++) {
-  const name = `world${i}`;
+  const name = `${prefix}${i}`;
   fs.writeFileSync(path.join(outDir, `args_${name}.json`), JSON.stringify({ package: name, needs: [], operations: ops.slice(i * OPS_PER_PACKAGE, (i + 1) * OPS_PER_PACKAGE) }));
   packages.push(name);
 }
@@ -83,6 +91,7 @@ const origin = (e, dz = 0) => e.origin.split(' ').map(Number).map((v, i) => (i =
 
 for (const e of ents) {
   if (e.classname === 'info_player_start') eops.push({ op: 'add_entity', classname: 'info_player_counterterrorist', origin: origin(e, -36 + 8), angles: [0, 270, 0] });
+  if (e.classname === 'info_player_deathmatch' && spawnFix.remove_t.some((r) => Math.hypot(...origin(e, -36).map((v, i) => v - r.at[i])) < 4)) continue;
   if (e.classname === 'info_player_deathmatch') eops.push({ op: 'add_entity', classname: 'info_player_terrorist', origin: origin(e, -36 + 8), angles: [0, 90, 0] });
 }
 for (const [mi, e] of Object.entries(modelEnt)) {
@@ -116,6 +125,7 @@ for (const [mi, e] of Object.entries(modelEnt)) {
     eops.push({ op: 'add_button', targetname: 'elvbtnl', mins: b.mins, maxs: b.maxs, targets: [{ name: 'elevator', input: 'Open', delay: 3 }, { name: 'elevator', input: 'Close', delay: 3 + 507 / 100 + 5 }], wait: 10 });
   }
 }
+for (const a of spawnFix.add_t) eops.push({ op: 'add_entity', classname: 'info_player_terrorist', origin: [a.at[0], a.at[1], a.at[2] + 8], angles: [0, a.yaw, 0] });
 // Buy zones: 1.6 gives one around each team's spawns when the map has none.
 const spawnBox = (cls) => eops.filter((o) => o.classname === cls).map((o) => o.origin);
 const ct = spawnBox('info_player_counterterrorist');
@@ -134,4 +144,4 @@ eops.push({ op: 'add_entity', classname: 'custom_hud_layout', origin: [160, 104,
 // Nav seeds on each main level.
 for (const p of [[200, 0, -655], [150, 100, -383], [700, -700, -143], [1700, -500, -35], [400, -600, 65]]) eops.push({ op: 'add_entity', classname: 'point_nav_walkable', origin: p });
 fs.writeFileSync(path.join(outDir, 'args_entities.json'), JSON.stringify({ package: 'entities', needs: [], operations: eops }));
-console.log(`world: ${meshCount} cells (${skipped} degenerate skipped) in ${packages.join(', ')}; entities: ${eops.length} ops`);
+console.log(`${prefix}: ${meshCount} cells (${skipped} degenerate, ${carved} replaced) in ${packages.join(', ')}; entities: ${eops.length} ops`);
