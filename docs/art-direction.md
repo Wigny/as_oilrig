@@ -22,8 +22,15 @@ Measured from the original map: `reference/texture_colours.txt` (colour and shar
 | **Yellow/black caution stripes** | tscaution | #6a3c15 | under 1%, but iconic |
 
 **Light.**
-- A strong warm sun: colour 255 249 128 at brightness 200, about 35° above the horizon.
-- A deep-blue sky ambient (38 56 130). The warm-sun / blue-shadow contrast is the map's mood.
+- **The sky is a storm at sunset** (owner's 1.6/CZ screenshot, 2026-12-19): dark purple-blue storm clouds filling
+  the sky, the sun sitting on the horizon behind a red-orange band, and a bright glitter path on a dark teal sea.
+  The `skyname "blue"` key is the sky's name, not its look.
+- The 1.6 sun light (255 249 128, brightness 200, ~35° high, yaw 78) doesn't match that sky; GoldSrc often
+  mismatched them. In CS2 the sun light follows the sky: a **low warm-orange sun** (aim ~10–15° high, the lowest that
+  still lights the decks well), from the sky's sun direction, giving long shadows.
+- A deep blue-purple sky ambient (1.6: 38 56 130). The warm-sun / cold-shadow contrast is the map's mood.
+- Gameplay checks for the low sun: no main sightline looks straight into it, and players stay readable against
+  the bright horizon (silhouettes) and in the long shadows.
 - Below deck it's dark, with one **cyan-blue light (0 153 244) in the moon pool** and warm work lights elsewhere.
 
 **Signature details** (each is small, but they make it *as_oilrig*):
@@ -44,7 +51,7 @@ Measured from the original map: `reference/texture_colours.txt` (colour and shar
 | Rust-red slabs | Red-oxide primer and painted steel on structural beams, the derrick and the CT block. |
 | Caution texture | Clean yellow/black hazard paint at edges, ladders, the elevator and stairs. CS2 uses it for wayfinding. |
 | Grates | Modelled grating. It's see-through, so the floors must keep players readable from below (see section 4). |
-| Blue sky texture | Open-ocean daytime sky: high warm sun, scattered clouds, horizon haze. |
+| "blue" sky texture | A high-quality stormy sunset sky in the same mood: heavy dark clouds, sun on the horizon, red-orange horizon band, sun glitter on the sea. From CS2's own skies if one fits, else built from a CC0 photo sky. |
 | Flat water | CS2 sea water with waves and foam at the legs. Darker, calmer water in the moon pool, lit blue from below. |
 | Apache, then Wessex | An orange-and-white SAR helicopter with spinning rotors. It is the escape zone's beacon. |
 | Simple brush rig | Real rig anatomy: a derrick (the Tower), pipe racks, cranes, lifeboats, flare boom, legs going into the sea, and the moon pool under the derrick. |
