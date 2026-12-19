@@ -18,12 +18,11 @@ Superseded decisions are removed (git history has them).
 
 ## Open for the owner
 
-1. **VIP look.** Proposed: a visitor dressed the way people really fly to and from a rig: an orange helicopter
-   transit survival suit, with the 1.6 VIP's black armour vest over it (his armour, and his one signature piece).
-   Fits the place and the helicopter escape, and no CS2 agent is orange. Watch: orange against the yellow rig paint.
-   Alternatives: the 1.6 outfit as it is (shirt, vest, cargo trousers), or a black suit (reads as VIP, makes no sense on
-   a rig). Our own model on CS2's skeleton (Blender); until then the diver agent, kept unique by switching any other CT
-   wearing it to the default CT model.
+1. **VIP look.** The 1.6 VIP's outfit (shirt, black armour vest, cargo trousers, gloves) redone in CS2's style. Not
+   dressed for the rig: CS2's characters aren't map-based (players pick their agents), and the 1.6 VIP was the same
+   on every as_ map, so the VIP is one generic character that could serve any VIP map. Our own model on CS2's
+   skeleton (Blender); until then the diver agent, kept unique by switching any other CT wearing it to the default CT
+   model. Open only to confirm.
 2. **Helipad**: the deck colour (green; real helidecks are green or grey); whether the net should let players fall (1.6
    had rails on two sides); whether the second way up (the stair) changes the feel too much (easy to move).
 3. **Outside silhouettes**: roof overhangs and chamfers after an in-game look (they change roof standing areas).
