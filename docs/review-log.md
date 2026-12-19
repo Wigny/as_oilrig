@@ -55,6 +55,20 @@ rotors turning, the map's signature), as a model of our own built in Blender, wh
 CS2 news helicopter (`hybridphysx/news_helicoptor_map1_intro_v1`) is an intro-cinematic model with a far-off origin
 and no collision, so it's only a fallback. Until then, the block-out stand-in stays.
 
+### Found: the stock news helicopter works in game (the one the owner saw in a VIP map)
+Owner's screenshot: a CS2 VIP map with the red-and-blue "TRS-TV" news helicopter. That is CS2's stock
+`models/hybridphysx/news_helicoptor_map1_intro_v1.vmdl` (Agency itself isn't in CS2; only its map token is). Tested
+in our map on 2026-12-19: it renders with its own textures and a blurred spinning rotor. It's an intro-cinematic
+model, so its mesh sits about 6,000 units from its origin and its rest pose is a flying, tilted pose; placing it needs
+an origin offset and a rotation (two tries didn't land it on the pad; mechanical, to finish). No collision: a clip box
+does that. It can't be recoloured without the source mesh, so it would be a red/blue news helicopter, not 1.6's
+orange SAR one. **Decision:** it becomes the stand-in's replacement as soon as it's placed (real model, real rotor,
+no Blender needed); our own SAR helicopter with landing/take-off animation stays the goal for the art pass.
+
+### Walk tests in game (2026-12-19, frames back)
+Passed: main deck → new steel stair → pad → escape zone (4.5 s of movement); main deck → ramp foot → ramp → landing
+→ pad → escape zone (8.1 s). Still to run: the duct crouch passages, the two ladders, the CT-spawn boost.
+
 ### To test in game: helipad walk, duct crouch, two ladders
 CS2 stopped presenting frames while the screen was locked, so the walks are untested: ramp → landing → pad →
 escape zone; main deck north strip → new stair → pad; the four duct/window crouch passages at 59–64 headroom;

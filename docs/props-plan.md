@@ -37,3 +37,11 @@ Status: **placed** = in the map now; **planned** = next passes; **needs model** 
 4. Models that need Blender: helicopter, windsock, life rings, skybox ship and rig.
 
 Every stock prop still needs a look before it is placed (`prop_preview` needs Blender), or an in-game look.
+
+## Free models from outside
+
+Where stock has nothing (helicopter, windsock, life rings, lifeboat, supply ship), free models count before making our
+own: CC0 first (Poly Haven, Kenney, ambientCG for materials, CC0 models on Sketchfab), then CC-BY with credit in a
+`CREDITS.md`. Every one is checked for its licence (Workshop use allows redistribution only under those), polygon
+count and look before use, and comes in through ModelDoc (FBX/OBJ). Nothing is ripped from other games or Workshop
+maps. Each download is asked of the owner first (file, source, size, licence).
