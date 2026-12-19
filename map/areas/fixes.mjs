@@ -45,6 +45,9 @@ lift('upper duct wall n', [[352, -1240, -228], [484, -1236, -172]], [[352, -1240
 lift('upper duct wall n2', [[484, -1240, -290], [548, -1236, -172]], [[484, -1240, -290], [548, -1236, -160]]);
 lift('upper duct exit wall w', [[320, -1368, -256], [356, -1344, -176]], [[320, -1368, -256], [356, -1344, -160]]);
 lift('upper duct exit wall e', [[404, -1368, -256], [632, -1344, -176]], [[404, -1368, -256], [632, -1344, -160]]);
+// The duct's south mouth (x 356..404) sits on a 32-unit ledge above the room (-256 → -224): a crouch-jump in 1.6 and
+// CS2. A 16-unit step in front makes it walk up, crouch in (no step over 18 on a route).
+ops.push({ op: 'add_mesh', name: 'upper duct mouth step', shape: { shape: 'box', mins: [356, -1384, -256], maxs: [404, -1368, -240] }, material: M.stair });
 // 2b. Side lower duct (floor -352, ceiling plate -294 → 58): the plate rises 6, its side walls follow.
 lift('lower duct ceiling', [[484, -1240, -294], [544, -1136, -290]], [[484, -1240, -288], [544, -1136, -284]]);
 lift('lower duct wall e', [[544, -1240, -352], [548, -1136, -290]], [[544, -1240, -352], [548, -1136, -284]]);

@@ -94,7 +94,7 @@ Timings below are from the CZ nav at 250 u/s (`reference/timings.txt`), to re-me
 | **One zone Ts reach first**: VIP 34 s, nearest T 6.6 s, 7 T spawns within 9 s | Wider zone (a 120 × 300 strip beside the helicopter); a second way up so one angle can't hold it; cover on the pad; tune `mp_roundtime` (start at 2:30) | Wider zone and a steel stair from the north strip done (both walked in game); cover and round time: playtests |
 | **Ts hold all the high ground**: Tower to zone about 2000 units, one AWP covers the finish | Keep the Tower; cover on the helipad and approach so it sees part of the route; give CTs a way up to at least one roof; every T spawn reachable by CTs | To do with the roof pass |
 | **Too dark, camping nooks** | CS2 lighting readability: no pitch-black corners, lights at corners and ladder tops; cut dead-end nooks or give them a second way in | Lighting pass (needs a ray-tracing GPU) |
-| **Vents built for 1.6's 36-unit crouch** | Rebuild at 64 headroom, same routes | Four passages lifted to 64 (`map/areas/fixes.mjs`); in-game crouch test pending |
+| **Vents built for 1.6's 36-unit crouch** | Rebuild at 64 headroom, same routes | Four passages lifted to 64 and a step into the upper duct (`map/areas/fixes.mjs`); all walked crouched in game |
 | **Nine ladders** (slow, kill spots) | Keep the Tower and one moon-pool ladder; stairs beside or instead of the ones on main routes | Basement ladder stair added; the rest come with their area rebuilds |
 | **Snagging** on rails, grates, pipes | Smooth clip over thin geometry; no step over 18 on a route; catwalks at least 96 wide, main routes 128 | Railings have one smooth clip each; ongoing |
 | **Jumps and boosts differ in CS2** | Clip roofs not meant to be reached; check every intended jump | CT-spawn ceiling boost can't happen with CS2 mesh collision (to confirm in multiplayer) |
@@ -103,7 +103,7 @@ Timings below are from the CZ nav at 250 u/s (`reference/timings.txt`), to re-me
 | **Spawns that need a boost to leave** | Every spawn reachable and leavable on foot | To do with the roof pass |
 | **The elevator**: crushes, sound plays when idle | Keep it; warning light and sound only while moving; no crushing | Mover and button in place; light, sound and no-crush to do |
 | **Pink texture on the tower roof** (1.6 bug) | Fix, don't copy | Done |
-| Ts stuck at the top of the roof ladder by the zone (644, −456) | Stair with the area rebuild | Pending test |
+| Ts stuck at the top of the roof ladder by the zone (644, −456) | Check; stair with the area rebuild | Up, off and down work in CS2 |
 
 Targets for the block-out, checked in game: VIP to zone 30–40 s by the fastest route; no T at the CT spawn exits
 within 12 s; helipad approaches within 25 % of each other; 45–55 % CT wins over bot matches.
@@ -254,7 +254,7 @@ to in game.
 | Helipad | Rebuilt as an offshore helideck (thin deck on girders and struts, net, lights, markings, skirt, ramp, steel stair, stand-in helicopter) |
 | Outside | First pass: stock pipe railings with clip, steel columns and belts on the deck walls, crates, braces, derrick bracing, pipe runs, the real-rig pieces. Open: roof overhangs and chamfers (change standing areas; after an in-game look), north-west exterior stairs, south-west platform |
 | Interiors | First pass: 23 ceiling I-beams in the tall rooms (only where the ceiling is 160+ above the floor and nothing to jump from within 64), stock crates. Walls are treated area by area (pilasters would narrow corridors) |
-| Fixes | Moon-pool stair, Basement ladder stair, four vents lifted to 64 |
+| Fixes | Moon-pool stair, Basement ladder stair, four vents lifted to 64, a step into the upper duct |
 | CTSpawn, Basement, Middle, Ramp, Side, Roofs, sea and skybox | Still the original's cells |
 
 Order: the remaining areas; then sea, sky and light (lighting builds need a ray-tracing GPU).

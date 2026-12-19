@@ -29,13 +29,21 @@ Superseded decisions are removed (git history has them).
 
 ## Pending in-game tests
 
-The four passages lifted to 64 headroom (Side upper and lower ducts, the Basement hull window, the deck walkway beam) and the Basement walkway at 48 (not lifted yet: sloped hull above); the Side duct ladder (crouch off at both ends);
-the roof ladder by the escape zone (644, −456; Ts got stuck at its top in 1.6); the CT-spawn ceiling boost
-(multiplayer); the HUD items listed in mode.md; the flare's glare at sunset.
+The CT-spawn ceiling boost (multiplayer); the HUD items listed in mode.md; the flare's glare at sunset. Passed on
+2026-12-19: both ways up the helipad; the Side upper duct (walk up the new step, crouch in, along, drop down the ladder
+shaft), the Side lower duct both ways, the Side duct ladder climbed crouched into the upper duct, the Basement hull
+window and the deck window (crouch-jump over the sill, both ways), the roof ladder by the escape zone up, off onto the
+roof and back down (the 1.6 stuck spot is gone). The Basement "walkway" at 48 headroom is a dead-end corner under the
+sloping hull at the north end of the gallery, not a passage; it goes with the Basement rebuild.
 
 ## Log
 
 ### 2026-12-19
+- **Repo reorganised** (owner): folders by purpose, one README and four docs that don't disagree.
+- **Side upper duct mouth** (Claude): the 32-unit ledge into it (a crouch-jump in 1.6) gets a 16-unit step, so it's
+  walk up and crouch in (no step over 18 on a route).
+- **VIP reference** (owner asked about GameBanana mod 228741, "CS 1.6 Improved VIP"): not used. It's a CS 1.6 player
+  model with no licence stated, and a 1.6 model wouldn't look like CS2's. A suited VIP stays our own model.
 - **Helicopter** (owner): don't spend time placing the stock news helicopter if it will be replaced; the stand-in stays
   until our own model. Checked: the stock `hybridphysx/news_helicoptor_map1_intro_v1` (the red-and-blue "TRS-TV" one
   seen in a community VIP map; Agency itself isn't in CS2) renders with a spinning rotor, but it's an intro-cinematic
