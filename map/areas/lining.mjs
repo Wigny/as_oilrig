@@ -89,6 +89,8 @@ export function lineInteriors({ cellsPath, boxes, skip = [], carved = [] }) {
             const [a, b] = run.split('-').map(Number);
             const za = a === 0 ? z0 : z0 + a * STEP, zb = b === nz ? z1 : z0 + b * STEP;
             if (zb - za < 16) continue;
+            // Cracks between cells (less than a player's width open in front) are left bare.
+            if (solidAt(cells, at((ua + ub) / 2, (za + Math.min(zb, za + 64)) / 2, 32))) continue;
             const floor = solidAt(cells, at((ua + ub) / 2, za - 4));
             const piece = (depth, zz0, zz1, mat) => {
               if (zz1 - zz0 < 1) return;
@@ -123,9 +125,12 @@ export function hangLights({ cells, grid, fromZ: fromZs, boxes, skip = [], tempe
       for (let z = fromZ; z > fromZ - 400; z -= 4) if (solidAt(cells, [x, y, z])) { floor = z + 4; break; }
       for (let z = fromZ; z < fromZ + 600; z += 4) if (solidAt(cells, [x, y, z])) { ceil = z - 4; break; }
       if (floor === null || ceil === null || ceil - floor < 112) continue;
+      // The floor must be this area's (not a lower one seen through a void), and no cable longer than 256
+      // (in tall voids the lamp hangs higher and its light reaches further).
+      if (!inside([x, y, floor + 8])) continue;
       // Clear of walls: the fitting needs 24 free around it under the ceiling.
       if ([[24, 0], [-24, 0], [0, 24], [0, -24]].some(([dx, dy]) => solidAt(cells, [x + dx, y + dy, ceil - 20]))) continue;
-      const top = Math.round(ceil), lamp = Math.min(top - 16, Math.round(floor) + 220);
+      const top = Math.round(ceil), lamp = Math.max(Math.min(top - 16, Math.round(floor) + 220), top - 256);
       const key = [x, y, Math.round(floor)].join();
       if (done.has(key)) continue;
       done.add(key);

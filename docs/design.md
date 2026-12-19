@@ -258,7 +258,8 @@ to in game.
 | Fixes | Moon-pool stair, Basement ladder stair, four vents lifted to 64, a step into the upper duct |
 | CTSpawn | Rebuilt (`map/areas/ctspawn.mjs`) as crew quarters on the original's structure: hold, deck, ramps, ladder, strip and catwalk unchanged. H-section steel columns, lined walls with every opening kept, Vertigo railings on the deck edge, a ramp handrail, fluorescent and bell lights, grey lockers, a mess table, shelving, a clad vent housing, pipes, wear. Ramps, ladder, strip doors and the Basement door walked in game |
 | Basement | Original structure; every wall facing into it lined by `map/areas/lining.mjs` (band and panels, openings kept, checked for narrowed passages), bell lights on cables hung from the real ceiling on a 230 grid. Open: railings, equipment, wear |
-| Middle, Ramp, Roofs, sea and skybox | Still the original's cells |
+| Halls: Middle, BackHall, LongHall, Ramp, Stairwell, SideHall | Original structure, lined and lit the same way (`map/areas/halls.mjs`, boxes cut to each area's own walls so the outdoor deck stays bare). Lamps hang at most 256 below the ceiling. Open: equipment and wear per area |
+| Roofs, sea and skybox | Still the original's cells |
 
 Order: the remaining areas; then sea, sky and light (lighting builds need a ray-tracing GPU).
 

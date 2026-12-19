@@ -34,6 +34,8 @@ const handBuilt = [{ mins: [-112, -256, -660], maxs: [624, 384, -150] }, ...side
 const carved = regions.filter((r) => !r.cell);
 const basement = await import('./areas/basement.mjs');
 console.log(`basement: ${basement.write(outDir, { cellsPath, carved, skip: handBuilt })} ops`);
+const halls = await import('./areas/halls.mjs');
+console.log(`halls: ${halls.write(outDir, { cellsPath, carved, skip: [...handBuilt, basement.BOX] })} ops`);
 
 const replaced = path.join(outDir, 'replaced.json');
 fs.writeFileSync(replaced, JSON.stringify(regions));
