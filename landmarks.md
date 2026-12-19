@@ -22,7 +22,7 @@ The VIP starts **inside the rig, below deck**, and must go **topside** to a heli
 
 ## Landmarks (must stay)
 
-1. **Helipad with the helicopter (Westland Wessex)**, at the east end. The escape zone is a small box beside the helicopter (x 1588 to 1656, y −492 to −365). The rotors are animated and make sound. This is the map's signature.
+1. **Helipad with the helicopter (Westland Wessex)**, at the east end. The escape zone is a small box beside the helicopter (x 1588 to 1656, y −492 to −365). The rotors are animated and make sound. This is the map's signature. Measured: the model (`models/orange.mdl`, a `cycler_sprite`) stands at (1760, −400, 134), facing north (+y), on the deck at z −36; its rotor loop `apache/ap_rotor4.wav` plays from (1760, −448, 156).
 2. **The moon pool**: two large open shafts through the middle of the main deck, down to the sea (the two dark rectangles in the overview). A ledge runs near the water, and one ladder climbs back up to the lower deck. *Known problem to fix: players and bots get stuck down there.*
 3. **The elevator**: a platform on the west side (x −448 to −88, y −1192 to −848) that links the lower deck and the main deck. A button on the lower deck calls it. It crushes for 200 damage.
 4. **The crane**: in the middle-south area. Walking under or near it plays metal groaning sounds (three triggers).
@@ -31,7 +31,7 @@ The VIP starts **inside the rig, below deck**, and must go **topside** to a heli
 7. **The north building / CT start**: the enclosed block where the VIP starts (144, 104, −344).
 8. **The southwest platform**: a large raised deck on the west side at z 72, with T spawns.
 9. **Falling off the rig kills you.** Everything outside the rig below z −624 deals lethal damage, so there's no swimming in the open sea.
-10. **The look**: MacMan's custom texture set, with rusty hull plating (`tshull*`), floor gratings, caution stripes, oily concrete and red paint, under a blue daytime sky. Ambient sounds are wind topside and dripping water below.
+10. **The look**: MacMan's custom texture set, with rusty hull plating (`tshull*`), floor gratings, caution stripes, oily concrete and red paint, under a stormy sunset sky (the skybox is named `blue`, but its faces show a storm at sunset: see `docs/art-direction.md`). Ambient sounds are wind topside (three `ambience/wind2.wav` emitters high above the deck) and dripping water below (`ambience/drips.wav` in the moon pool). Only three point lights: warm (255 249 128) on the main deck east and south, cold blue (0 153 244) down in the moon pool; the sun is `light_environment` pitch −35, yaw 78, colour 38 56 130 (a dim blue sky light, so the map is dark).
 
 ## Other numbers worth keeping
 
