@@ -12,7 +12,11 @@ import path from 'node:path';
 
 const [, , facesPath, cellsPath, outDir, replacedPath, prefix = 'world', spawnFixPath] = process.argv;
 const spawnFix = spawnFixPath ? JSON.parse(fs.readFileSync(spawnFixPath, 'utf8')) : { remove_t: [], add_t: [] };
-const replaced = replacedPath ? JSON.parse(fs.readFileSync(replacedPath, 'utf8')) : [];
+const changes = replacedPath ? JSON.parse(fs.readFileSync(replacedPath, 'utf8')) : [];
+// Entries with `cell` reshape one box cell of the original (new bounds, same face materials); the others carve a region.
+const reshapes = changes.filter((c) => c.cell);
+const replaced = changes.filter((c) => !c.cell);
+let reshaped = 0;
 const data = JSON.parse(fs.readFileSync(facesPath, 'utf8'));
 const cellModels = JSON.parse(fs.readFileSync(cellsPath, 'utf8'));
 const OPS_PER_PACKAGE = 1500;
@@ -92,6 +96,15 @@ for (const g of cellModels) {
       if (ring.length >= 3) faces.push({ vertices: ring, material: mat, ...(textured ? { uv: { mode: 'world', scale: 'auto' } } : {}) });
     }
     if (faces.length < 4) { skipped++; return; }
+    const lo = [0, 1, 2].map((k) => Math.min(...vertices.map((v) => v[k])));
+    const hi = [0, 1, 2].map((k) => Math.max(...vertices.map((v) => v[k])));
+    const near = (a, b) => [0, 1, 2].every((k) => Math.abs(a[k] - b[k]) < 0.6);
+    const rs = g.classname === 'worldspawn' && reshapes.find((r) => near(lo, r.cell[0]) && near(hi, r.cell[1]));
+    if (rs) {
+      if (vertices.length !== 8) throw new Error(`reshape ${rs.name}: cell is not a box`);
+      for (const v of vertices) for (let k = 0; k < 3; k++) v[k] = Math.abs(v[k] - lo[k]) < 0.6 ? rs.to[0][k] : rs.to[1][k];
+      rs.done = (rs.done ?? 0) + 1; reshaped++;
+    }
     const centre = [0, 1, 2].map((k) => vertices.reduce((a, v) => a + v[k], 0) / vertices.length);
     if (replaced.some((r) => [0, 1, 2].every((k) => centre[k] >= r.mins[k] && centre[k] <= r.maxs[k]))) { carved++; return; }
     const op = { op: 'add_mesh', name: `ref ${g.classname} ${g.model}.${i}`, shape: { shape: 'mesh', solid: true, vertices, faces } };
@@ -172,4 +185,5 @@ const centreOf = (o) => o.origin ?? (o.shape ? [0, 1, 2].map((k) => (o.shape.min
 const kept = eops.filter((o) => { const c = centreOf(o); return !c || !inReplaced(c); });
 eops.length = 0; eops.push(...kept);
 fs.writeFileSync(path.join(outDir, 'args_entities.json'), JSON.stringify({ package: 'entities', needs: [], operations: eops }));
-console.log(`${prefix}: ${meshCount} cells (${skipped} degenerate, ${carved} replaced) in ${packages.join(', ')}; entities: ${eops.length} ops`);
+for (const r of reshapes) if (r.done !== 1) throw new Error(`reshape ${r.name}: matched ${r.done ?? 0} cells, expected 1`);
+console.log(`${prefix}: ${meshCount} cells (${skipped} degenerate, ${carved} replaced, ${reshaped} reshaped) in ${packages.join(', ')}; entities: ${eops.length} ops`);

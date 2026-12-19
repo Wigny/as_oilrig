@@ -100,6 +100,22 @@ Rush (decompiled from the game files) is the only shipped mode that replaces the
 mode copies its structure: win rules off only in live rounds, own elimination check, one think loop for timeout, a
 `roundOver` guard, restart detection, custom HUD driven per player. Details in [prior-work.md](prior-work.md).
 
+### Found: crouch passages and ladders measured on the block-out (specs for the area rebuilds)
+Crouch nav areas of the original with headroom under CS2's 54-unit crouch, measured from the geometry: Side upper
+duct 47 (x 352–548, y −1344..−1240, floor −224), Side lower duct 58 (floor −352), Basement hull window 40 (x 896–912,
+sill −616), deck walkway beam 48 (x 692–816, y −960, floor −100), Basement walkway 48 (x 925–1025, y −750..−700, floor
+−512, sloped hull above; not fixed yet). The first four are lifted to 64 on the block-out (`tools/area_fixes.mjs`,
+box reshapes); the CTSpawn and Basement "crouch" areas are stair undersides, not passages. Ladders: only the Basement
+ladder (980, −1034) had room for a stair beside it (added). CT spawn floor link, Stairwell, LongHall east and the roof
+ladder near the helicopter have no free footprint: their stairs come with the area rebuilds. The CT spawn ceiling
+boost (1.6 clip-through) can't happen with CS2 mesh collision (ceilings 16–152 thick, closed); to confirm in a
+multiplayer playtest. In-game crouch test of the ducts is still to do (CS2 hung during the attempt).
+
+### Owner direction: a CS2-style recreation, not a 1:1 port
+"cs2 maps aren't that squareish (vide vertigo) … We are making a recreation, not a 1 to 1 port." The remake plan now
+keeps routes, timings, levels, sightlines and landmarks, and rebuilds every area's forms in CS2 style (section
+"Style" in remake-plan.md). The helipad package, built earlier today as boxes on the original's outline, is redone first.
+
 ### Owner decision: no custom VIP bot behaviour; humans are VIP first
 Asked: a bot VIP that waits for its team, never leads, waits for areas to be cleared, then goes to the helicopter,
 and behaves differently when it is the last CT. Researched what CS2 offers:

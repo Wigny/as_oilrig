@@ -41,11 +41,30 @@ generator in `tools/` from data in the repo (dimensions, not MacMan's files):
 
 Rules for every area:
 
-- **Same footprint, heights and openings** as the reference, checked by overlaying the two maps. A change is allowed
-  only for a fix listed in `gameplay-risks.md`, and is logged.
+- **Same layout, not the same boxes.** Owner (2026-12-19): "We are making a recreation, not a 1 to 1 port", and CS2 maps
+  "aren't that squareish (vide vertigo)". What is kept: routes and their lengths/timings, the levels and how they
+  connect, the sightlines that matter, the landmarks. What is new: the forms. Measured from the reference, checked by
+  overlaying routes and timings, not by matching brushes. Fixes from `gameplay-risks.md` are part of the brief.
 - **CS2 detail**: bevelled edges, trims, stock industrial props and materials (see `asset-survey.md`), pipes and
   railings as models with smooth clip.
 - **Playable after each package**: the map builds, loads and runs the mode at every step.
+
+### Style: the CS2 look (reference: Vertigo, seen in game 2026-12-19)
+
+Vertigo reads as CS2 because of depth and structure, not texture: exposed steel frames overhead with diagonal braces
+and gaps to the sky; walls as panels at several depths with seams and recesses; timber or steel overhangs on knee
+braces; cover made of props (crates, pallets, stacks); coloured columns and safety rails as accents; hard sun shadows
+patterned by the structure. For the rig this means:
+
+- **Overhead**: I-beam frames, trusses and pipe racks instead of flat ceilings; open bays where light falls through.
+- **Walls**: plated or corrugated panels set in steel frames, with setbacks, doors in frames, hazard-painted edges.
+- **Decks**: treadplate and grating with visible beams at the edges; kerbs; no flush box edges (bevels, lips).
+- **Cover**: machinery, tanks, valves, cable drums, containers, crates, coiled hose (stock props).
+- **Silhouette**: chamfered and angled forms (the octagonal helideck, angled struts, the derrick lattice, the crane).
+- **Circulation**: steel stairs with stringers and tube handrails; ladders only where iconic.
+
+The 1.6 cells stay as a measuring reference and as a temporary block-out until each area is rebuilt; patches made on
+them (vents, stairs) are specs for the rebuild, not the final form.
 
 ## 3. Order
 

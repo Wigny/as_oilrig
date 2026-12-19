@@ -15,7 +15,7 @@ const helipad = await import('./area_helipad.mjs');
 regions.push(helipad.REGION);
 execFileSync(process.execPath, [path.join(here, 'area_helipad.mjs'), outDir], { stdio: 'inherit' });
 const fixes = await import('./area_fixes.mjs');
-regions.push(...fixes.REGIONS);
+regions.push(...fixes.REGIONS, ...fixes.RESHAPES);
 console.log(`fixes: ${fixes.write(outDir)} ops`);
 
 const replaced = path.join(outDir, 'replaced.json');
