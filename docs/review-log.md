@@ -46,6 +46,15 @@ The exception is the Side duct ladder (x 516, y −1292, −352 to −224): both
 so the nav can't link it and bots won't use it (it's a T shortcut, so that's acceptable). Players should be able to
 crouch off it; to check in game. Extending ladder tops was tried and reverted: not needed.
 
+### Found: OrelStealth's helicopter is its own model (CS:GO's Black Hawk), animated in and out
+Their VPK ships `models/helicopter/csgo_helicopter` with separate main and tail rotor parts, Black Hawk textures
+(`blackhawk001`, `blackhawk_inside001`, apparently CS:GO's helicopter brought over), plus landing and take-off sound
+events (`VIP.heli_landing`, `VIP.heli_takeoff`, L4D2 helicopter loops) and a HUD timer for when it arrives. Nothing of
+theirs is copied. For the remake the helicopter stays the 1.6 one in spirit (a Wessex-like utility helicopter, parked,
+rotors turning, the map's signature), as a model of our own built in Blender, which is not installed yet; the stock
+CS2 news helicopter (`hybridphysx/news_helicoptor_map1_intro_v1`) is an intro-cinematic model with a far-off origin
+and no collision, so it's only a fallback. Until then, the block-out stand-in stays.
+
 ### To test in game: helipad walk, duct crouch, two ladders
 CS2 stopped presenting frames while the screen was locked, so the walks are untested: ramp → landing → pad →
 escape zone; main deck north strip → new stair → pad; the four duct/window crouch passages at 59–64 headroom;
