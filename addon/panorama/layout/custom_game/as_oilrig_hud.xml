@@ -5,7 +5,7 @@
 	</styles>
 
 	<!-- Every text here is one of CS2's own localization tokens (translated by the game into the player's language),
-	     a player name, or "VIP". Workshop addons can't ship their own localization (docs/review-log.md, problem 5). -->
+	     a player name, or "VIP". Workshop addons can't ship their own localization (docs/decisions.md). -->
 	<Panel class="Root" hittest="false">
 		<Panel id="banner" class="Hidden" hittest="false">
 			<Label id="banner_title" class="BannerTitle" text="{s:title}" />

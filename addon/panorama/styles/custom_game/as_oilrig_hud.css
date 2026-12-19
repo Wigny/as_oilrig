@@ -3,7 +3,7 @@
    left edge, low centre), never offset against a stock panel's size. Stock overlays (scoreboard, buy menu, team menu,
    team intro, end of match) hide everything, using the state classes the engine sets on an ancestor panel.
    Fonts and the blurred backdrop come from CS2's own csgostyles.vcss, so the panels look and scale like stock HUD.
-   Colours follow docs/art-direction.md: CT blue, T ochre, VIP rescue orange. */
+   Colours: CT blue, T ochre, VIP rescue orange. */
 .Root {
     width: 100%;
     height: 100%;

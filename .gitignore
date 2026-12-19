@@ -7,6 +7,6 @@ node_modules/
 Thumbs.db
 .DS_Store
 # cs_script build
-script/node_modules/
-script/dist/
-script/types/
+mode/node_modules/
+mode/dist/
+mode/types/

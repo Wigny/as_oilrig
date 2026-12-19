@@ -1,0 +1,133 @@
+# VIP mode (cs_script)
+
+CS2 has no Assassination mode. The map runs it from its own `point_script` (`mode/src/vip_mode.ts`, bundled to
+`maps/scripts/as_oilrig/vip_mode.vjs`), on the stock casual/competitive rules. The rules are fixed Classic 1.6 rules
+in `mode/src/rules.ts`: no runtime settings (scripts can't create convars and script commands need `sv_cheats`).
+Stock rules (round time, freeze time, friendly fire, ...) stay the server's own convars.
+
+## Rules
+
+| Rule | Value |
+|---|---|
+| VIP | 1 random living CT per round, a human first (a bot only when no human is on CT), not last round's VIP when another CT can take it. No VIP in warmup |
+| VIP kit | 100 HP, 200 armor + helmet, knife + USP-S with 2 spare magazines (the API counts magazines and can't exceed the default) |
+| VIP limits | Can't buy (money held), can't pick up weapons |
+| VIP look | Diver agent `ctm_diver_varianta`; another CT wearing it gets the default CT model so the VIP stays unique |
+| Escape | Fixed zone beside the helicopter on the helipad: the VIP touching `vip_escape` → CT win |
+| VIP killed | T win (any cause: enemy, fall, world, team-kill, disconnect, team change) |
+| Elimination | Wiping the other team wins (an empty team never counts as eliminated) |
+| Time runs out | T win |
+| Money | Team win $3500 (neutral reason), the escaped VIP $2500; loss bonus from the engine |
+| Team weapon bans | None (the original's are not ported) |
+
+## Round flow
+
+```
+round start (OnRoundStart, live rounds only)
+  mp_ignore_round_win_conditions 1, mp_default_team_winner_no_objective = T
+  pick the VIP; hold their money; apply the kit (again in OnPlayerReset: respawn resets armor, model, loadout)
+live
+  VIP touches vip_escape ──► CT win          VIP dies (OnPlayerKill) ──► T win
+  all Ts dead ───────────► CT win          all CTs dead ───────────► T win
+  think loop (0.1 s): remaining time <= 0 while IsInActiveRound ──► T win
+round end
+  AddTeamScore + TerminateRound(reason, mp_round_restart_delay); one end per round (roundOver guard)
+  money handed back; VIP role ends in OnBeginRoundRestart (before cleanup and respawns)
+```
+
+- **Money hold.** CS2 can block buying only per team or for everyone, and cs_script has no buy event. So the VIP's
+  money is taken when chosen (`AddMoneySpendableNow` negative) and given back at round end, or in
+  `OnBeginRoundRestart` on a match restart (before the engine's money reset). Accepted: money earned during the round
+  is spendable during buy time.
+- **No pickups.** No per-player pickup block exists. A picked-up weapon is dropped after the event
+  (`QueueAfterThinks`, as Rush does its follow-ups); the dropped gun's `ToggleCanBePickedUp` closes it until the VIP
+  has been 160+ units away for 2 s (or is dead), which stops the re-pickup loop. Accepted: while the VIP stands by
+  it, teammates can't take that gun either (OrelStealth's mode has the same issue).
+- **Events only.** Every end comes from game events (kill, suicide, fall, world damage, kick, team change, bot
+  takeover); no "VIP vanished" guess.
+- **Bots.** No custom VIP behaviour: CS2's only hook (`mp_bot_ai_bt`) replaces the behaviour tree of every bot, in an
+  undocumented, changing format. Revisit only if Valve documents per-bot trees or exposes bot goals to cs_script.
+- **Console.** None for players or servers. `vip_status` (cheat command, test servers) prints the mode's state.
+
+## HUD
+
+`addon/panorama/layout/custom_game/as_oilrig_hud.xml` and `.css`, shown by the `custom_hud_layout` entity
+`as_oilrig_hud`, driven per player with `SetHasClass[ForPlayer]` and `SetDialogVariableString[ForPlayer]`.
+
+- **Text is CS2's own translated strings only.** Addons can't ship translations: none of the addon file names load,
+  and a file named like CS2's own (`resource/csgo_<lang>.txt`) replaces all of CS2's text. But CS2 still ships the VIP
+  mode's strings in every language (`SFUI_Notice_VIP_Escaped`, `_Assassinated`, `_Not_Escaped`, `winpanel_end_vip_*`,
+  `Cstrike_TitlesTXT_Hint_ct_vip_zone` / `_terrorist_vip_zone`, `VipRescueZone`, `SFUI_Notice_CTs_Win` ...), and a
+  `#token` works in a layout and as a dialog-variable value.
+- **Panels:** round-end banner (VIP outcome and winner, centred like Rush's, 5 s; none for eliminations, the stock
+  panel names those right); who the VIP is, for everyone, mid left edge (highlighted for the VIP); 1.6's escape-zone
+  hints when a CT or T first enters the zone.
+- **Styles:** CS2's `csgostyles.vcss`, font Stratum2 with an Arial Unicode MS fallback; anchored to free screen edges
+  and centre (no offsets against stock panels); hidden with the engine's `HUD_*_VISIBLE` classes (scoreboard, buy,
+  team, end of match, team intro).
+- The escape zone shows on the radar (`radar_element` `vip_escape_radar`).
+
+## Map contract
+
+Entities the script needs: `vip_escape` (`trigger_multiple`, clients), `vip_escape_radar` (`radar_element`),
+`as_oilrig_hud` (`custom_hud_layout`), and the `point_script` running `maps/scripts/as_oilrig/vip_mode.vjs`
+(names in `mode/src/constants.ts`).
+
+## API findings (probed 2026-12-18, `mode/src/probe.ts`, cheat commands `probe_*`)
+
+Re-run after a CS2 update that touches cs_script.
+
+| Question | Result |
+|---|---|
+| `SetArmor(200)` | Holds and absorbs normally; helmet via `SetHasHelmet` |
+| Armor, model, loadout at respawn | All reset → the kit is applied in `OnPlayerReset` |
+| `SetModel` on a player | Works on a live pawn; precache first (`Instance.Precache`, as Valve's `mdlchange.js`) |
+| Replace the loadout | `DestroyWeapons` + `GiveNamedItem` |
+| Reserve ammo | Counted in magazines; can be lowered, not raised past the default |
+| Buy event | None. `OnWeaponPickup` fires for bought, spawn and picked-up weapons; `IsBuyMenuOpen` was false at buy time |
+| Round end | `TerminateRound` ends it, `AddTeamScore` scores it; works with win conditions off. The stock win panel shows stock text, hence our banner |
+| Team money | `AddTeamMoney(team, NONE, n)` prints a neutral line; stock reasons print stock text |
+| Custom convars | Don't exist (`GetConvarNumber('vip_test')` → unknown) |
+| Save data | `SetSaveData` keeps a string across rounds in a session |
+| Messages | `game_text`, `env_hudhint` show nothing (and `Entities.Spawn` refuses them) → HUD via `custom_hud_layout` |
+| Damage hook | `OnModifyPlayerDamage` sees damage type flags and can change damage |
+| Reload | Redeploying a `.vjs` hot-reloads it in the running map |
+| Glow | `Glow(color)` works but shows to everyone (not used) |
+| Cheat commands | Ignored without `sv_cheats` |
+
+## Prior work used (study only; nothing copied into this repo)
+
+**Valve's Rush** (`maps/scripts/rush_001.vjs_c` in `pak01_dir.vpk`, decompiled with Source2Viewer): the only shipped
+round mode that replaces the stock win rules with a script, so the structure is copied: win rules off only in live
+rounds; own elimination check; one think loop for the timer; `AddTeamScore` + `TerminateRound`; a round-over guard;
+match-restart detection; a `custom_hud_layout` driven per player with `#tokens`; sounds from map entities with
+`StartSound[OnSingleClient]`; `radar_element` points; prefab lookup with a `*name` fallback.
+
+**Valve's `cs_script_demo`**: the custom HUD recipe (`setup.js` + `welcome.xml`) and model precaching (`mdlchange.js`).
+
+**OrelStealth's VIP Revamped** (Workshop 3711702590, collection 3708594216; configs, layouts and the obfuscated
+script's strings read, not run):
+- An addon that runs on stock maps; `addoninfo.txt` names a `custom_cfg` that loads a prefab of entities and sets the
+  convars. So a Workshop item can ship its own server cfg (not needed here).
+- VIP can't buy: per-player CT buy zones moved with the players (more moving parts than our money hold). VIP pickup:
+  the same `ToggleCanBePickedUp` input as ours. HUD: Valve's stylesheets and classes, edge anchoring, engine state
+  classes, stock `#tokens` through dialog variables (adopted). VIP: the same diver agent. Bot takeover off (ours on).
+- Their rules differ from 1.6 (several VIPs, Five-SeveN and heavy armor, random helicopter landing with a timer before
+  escape is possible); the remake keeps the 1.6 rules.
+- Their helicopter is CS:GO's Black Hawk brought over, flying in and out, with L4D2 helicopter sounds.
+
+**Buy blocking elsewhere:** SourceMod and AMX Mod X used a buy hook that denies the purchase; 1.6's game code denied the
+VIP's purchases. cs_script has neither.
+
+## Verification (in game)
+
+On the test map `vip_lab` (1 human + bots, listen server) and on `as_oilrig`:
+
+- Passed: VIP pick (human first, bot when no human CT, none when no CT); the kit; escape → CT win with the money; VIP
+  death by enemy, fall, `hurtme`, `kill` → T win; last T dead → CT win; timeout → T win; VIP kicked or switching team
+  → T win; money hold (bought nothing, stake back on escape, death and match restart, no double hand-back from round
+  0); VIP pickup dropped and not re-picked, reopened after leaving; bot takeover (escape and death both end the
+  round); last round's VIP respawns as a normal CT; a T keeps a bought P90; match restart resets the VIP rotation;
+  HUD VIP panel and escape banner (Brazilian client); escape in the remake's wider zone.
+- Not yet: the HUD seen by a non-VIP, the zone hint, hiding under the scoreboard, other HUD scales and languages;
+  several CTs (rotation, CT elimination while the VIP lives); bots playing the objective.

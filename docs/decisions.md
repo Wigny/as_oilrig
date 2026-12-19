@@ -1,0 +1,84 @@
+# Decisions and open items
+
+The decisions behind the map and the mode, newest first, with who made them. Details live in
+[design.md](design.md) and [mode.md](mode.md); this file says what was decided and why, and what is still open.
+Superseded decisions are removed (git history has them).
+
+## Working rules (owner)
+
+- **A faithful remake, not a redesign and not a 1:1 port.** Keep the layout, routes, levels, sightlines and every
+  landmark ("Inferno would be a different map without Banana"); rebuild the forms in CS2 style ("CS2 maps aren't that
+  squareish, vide Vertigo").
+- **No fragile workarounds.** Before any workaround, prove the clean way (API, stock entities, stock convars, Valve's
+  own modes) can't do it; prefer a slight change of course.
+- **Use prior work** (Valve's Rush and `cs_script_demo`) as the reference.
+- **Models must look like CS2's shipped ones**, whoever makes them; no plastic-looking or off-style assets.
+- Claude owns the port and decides; the owner reviews this file. The owner only installs tools, configures the
+  environment, playtests, and publishes.
+
+## Open for the owner
+
+1. **VIP look.** The diver agent, kept unique by switching any other CT wearing it to the default CT model (costs that
+   player their agent on this map). CS2 has no stock player model in a suit (the hostage model isn't a player
+   character); a suited VIP needs our own player model on CS2's skeleton (Blender).
+2. **Helipad**: the deck colour (green; real helidecks are green or grey); whether the net should let players fall (1.6
+   had rails on two sides); whether the second way up (the stair) changes the feel too much (easy to move).
+3. **Outside silhouettes**: roof overhangs and chamfers after an in-game look (they change roof standing areas).
+4. **Publishing**: MacMan's permission and credit (MacMan, and Agent Orange for the 1.6 helicopter); the existing
+   port 3104677430's files are not reused.
+
+## Pending in-game tests
+
+The four passages lifted to 64 headroom (Side upper and lower ducts, the Basement hull window, the deck walkway beam) and the Basement walkway at 48 (not lifted yet: sloped hull above); the Side duct ladder (crouch off at both ends);
+the roof ladder by the escape zone (644, −456; Ts got stuck at its top in 1.6); the CT-spawn ceiling boost
+(multiplayer); the HUD items listed in mode.md; the flare's glare at sunset.
+
+## Log
+
+### 2026-12-19
+- **Helicopter** (owner): don't spend time placing the stock news helicopter if it will be replaced; the stand-in stays
+  until our own model. Checked: the stock `hybridphysx/news_helicoptor_map1_intro_v1` (the red-and-blue "TRS-TV" one
+  seen in a community VIP map; Agency itself isn't in CS2) renders with a spinning rotor, but it's an intro-cinematic
+  model (mesh about 6000 units from its origin, tilted flying rest pose, no collision, can't be recoloured).
+  OrelStealth's helicopter is CS:GO's Black Hawk brought over.
+- **Outside models** (owner): free models and Workshop assets only if they look like CS2's own; Workshop assets only
+  with their author's permission, shipped inside our addon. Each download asked first. (design.md §5)
+- **Sound and animation** (Claude, owner asked): the helicopter lands each round and takes off on escape, without
+  changing the 1.6 rule that the zone is open all round; the original's sounds kept with CS2 equivalents; the flare
+  burns all the time. (design.md §6)
+- **Real rigs as reference** (owner asked): flare boom, pedestal crane, lifeboats, pipe runs, moon-pool riser, all
+  out of reach; the original's derrick and moon pool stay apart. (design.md §4)
+- **Props plan** (Claude, owner asked). (design.md §5)
+- **Interiors first pass** (Claude): ceiling beams only where no jump or boost of 1.6 is lost; stock crates in the
+  original's crate spots; walls area by area.
+- **Outside first pass** (Claude): stock railings with one smooth clip per run (still jumpable as in 1.6), steel
+  columns and belts on deck walls, stock crates, braces, derrick bracing.
+- **Helipad rebuilt as an offshore helideck** (Claude), with a net barrier on all edges but the west access side, a
+  steel stair as the second way up, and a 120 × 300 escape strip. Walked in game: both ways up reach the zone.
+- **Ladders** (Claude): all 9 end flush with their floor; fine in CS2 (8 of 9 nav-linked; the Side duct ladder isn't,
+  acceptable for a T shortcut). Extending ladder tops was tried and reverted.
+- **Bot VIP behaviour** (owner): not done; too complex (it means replacing every bot's behaviour tree). A human CT is
+  VIP first.
+- **Recreation in CS2 style** (owner). The helipad was redone first.
+- **The sky is 1.6's stormy sunset** (`cstrike/gfx/env/blue*`, found in the game files), rebuilt in CS2 quality; the
+  sun follows it. (design.md §3)
+- **Fixed Classic 1.6 rules, no runtime settings** (owner): settings would need workarounds; the settings layer was
+  an addition beyond 1.6. A map cfg only if simple: not needed.
+- **HUD on CS2's own translated strings** (owner: placing panels around the stock HUD is a workaround). (mode.md)
+- **No "VIP vanished" fallback** (delegated by owner): events cover every case, proven in game.
+- **The VIP still can't pick up weapons** (owner), done with the weapon's own pickup toggle. (mode.md)
+- **Moon pool**: a closed water volume (falls survived, as in 1.6) and a stair from the water to the ledge.
+- **T spawns**: the three inside the rig moved to the main deck.
+- **Vents**: four crouch passages lifted to 64 headroom on the block-out (specs for the rebuilds).
+
+### 2026-12-18
+- **The VIP's money is held for the round** (owner): CS2 can't block buying per player; prior work offers nothing
+  cleaner. (mode.md)
+- **No team weapon bans** (owner): no gameplay benefit, the first reason the original was unpopular, and CS2 can't
+  ban buys per team cleanly. Balance comes from the map.
+- **Classic 1.6 rules** (owner): random CT VIP with 200 armor and the USP, no buying or pickups, one fixed escape zone;
+  timeout is a T win; eliminations win for both teams.
+- **The mode follows Valve's Rush script structure** (Claude). (mode.md)
+- **VIP model: the diver agent** (Claude): no stock CT agent looks civilian; the diver has the most distinct silhouette
+  and fits a rig at sea. See open item 1.
+- **Scripts deployed by `npm run deploy`** (Claude): they hot-reload in a running CS2.
