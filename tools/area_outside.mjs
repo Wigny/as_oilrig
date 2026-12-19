@@ -14,6 +14,8 @@ const M = {
   beam: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_beams_rusted_01.vmat',
   steelDark: 'materials/de_overpass/metal/rusty_metal_1.vmat',
   yellow: 'materials/mcp/rig_paint_yellow/rig_paint_yellow.vmat',
+  orange: 'materials/mcp/rig_heli_orange/rig_heli_orange.vmat',
+  white: 'materials/mcp/rig_paint_white/rig_paint_white.vmat',
   clip: 'materials/tools/toolsplayerclip.vmat',
 };
 const RAIL = (n) => `models/props/de_nuke/hr_nuke/metal_railing_001/metal_railing_001_${n}.vmdl`;
@@ -133,6 +135,64 @@ strut('south deck edge girder', [-704, -1864, -170], [-96, -1864, -170], 12, 20)
     if (i < 2) {
       box('derrick strut', [X1 + 4, Y0, zb - 3], [X1 + 12, Y1, zb + 3], M.beam, VISUAL);
       box('derrick strut', [X0, Y0 - 12, zb - 3], [X1, Y0 - 4, zb + 3], M.beam, VISUAL);
+    }
+  }
+}
+
+// ---- 4. What real rigs have (docs/real-rig-reference.md), placed out of reach so no route or perch is added ----
+{
+  const sub = (a, b) => a.map((v, i) => v - b[i]), add = (a, b) => a.map((v, i) => v + b[i]), mul = (a, k) => a.map((v) => v * k);
+  const norm = (a) => mul(a, 1 / Math.hypot(...a));
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const tubeP = (r, n = 6) => Array.from({ length: n }, (_, i) => [r * Math.cos((2 * Math.PI * i) / n), r * Math.sin((2 * Math.PI * i) / n)]);
+  const rod = (name, a, b, r, mat = M.beam) => mesh(name, { shape: 'extrude', profile: tubeP(r), start: a, end: b, caps: true }, mat, VISUAL);
+
+  // 4a. Flare boom off the west end: a triangular lattice from the hull under the walkway, rising west, flame at the tip.
+  // Visual only: a player jumping off the walkway falls through it into the sea, as off any edge in 1.6.
+  // A triangular lattice boom from base to tip (two chords along s, one along u), bays of about 96.
+  const lattice = (name, base, tip, s, half, rise, mat) => {
+    const d = norm(sub(tip, base)), u = norm(cross(d, s));
+    const L = Math.hypot(...sub(tip, base)), n = Math.max(2, Math.round(L / 96));
+    const chord = (k) => [add(base, mul(s, half)), add(base, mul(s, -half)), add(base, mul(u, rise))][k];
+    const at = (k, t) => add(chord(k), mul(d, L * t));
+    for (let k = 0; k < 3; k++) rod(`${name} chord`, at(k, 0), at(k, 1), 3.2, mat);
+    for (let i = 0; i < n; i++) {
+      const t0 = i / n, t1 = (i + 1) / n;
+      for (let k = 0; k < 3; k++) rod(`${name} lacing`, at(k, t0), at((k + 1) % 3, t1), 1.6, mat);
+      for (let k = 0; k < 3; k++) rod(`${name} frame`, at(k, t1), at((k + 1) % 3, t1), 1.6, mat);
+    }
+    return u;
+  };
+  const base = [-594, -980, -420], tip = [-1350, -980, 20];
+  const u = lattice('flare boom', base, tip, [0, 1, 0], 28, 44, M.yellow);
+  const top = add(tip, mul(u, 22));
+  mesh('flare tip', { shape: 'cylinder', center: [top[0], top[1]], radius: 10, z0: top[2] - 10, z1: top[2] + 36, sides: 10 }, M.steelDark, VISUAL);
+  ops.push({ op: 'add_fx', effect: 'fire_large', origin: [top[0], top[1], top[2] + 40], name: 'flare_flame', start: true, light: true });
+
+  // 4b. Pedestal crane on the south-east hull, below the deck edge, boom resting out over the sea. Its cab top is
+  // 98 above the deck and 50 out from the rail: out of jump reach.
+  const P = [1290, -1200];
+  mesh('crane pedestal', { shape: 'cylinder', center: P, radius: 40, z0: -400, z1: -150, sides: 16 }, M.yellow);
+  mesh('crane pedestal ring', { shape: 'cylinder', center: P, radius: 46, z0: -158, z1: -150, sides: 16 }, M.steelDark);
+  ops.push({ op: 'add_model', model: 'models/props/de_nuke/hr_nuke/nuke_crane_cab/nuke_crane_cab.vmdl', origin: [P[0], P[1], -150 + 47], angles: [0, -60, 0] });
+  // The boom: a lattice rising 30° south-south-east from the cab's foot, out over the sea, with a hook line. Visual only.
+  const yaw = (-60 * Math.PI) / 180, dir = [Math.cos(yaw), Math.sin(yaw), 0], side = [-Math.sin(yaw), Math.cos(yaw), 0];
+  const boomBase = [P[0] + dir[0] * 30, P[1] + dir[1] * 30, -110];
+  const boomTip = [boomBase[0] + dir[0] * 620, boomBase[1] + dir[1] * 620, -110 + 360];
+  lattice('crane boom', boomBase, boomTip, side, 20, 30, M.yellow);
+  rod('crane hook line', boomTip, [boomTip[0], boomTip[1], -260], 0.9, M.steelDark);
+  mesh('crane hook block', { shape: 'box', mins: [boomTip[0] - 8, boomTip[1] - 8, -284], maxs: [boomTip[0] + 8, boomTip[1] + 8, -260] }, M.steelDark, VISUAL);
+
+  // 4c. Lifeboats under the quarters (the north block, the CT and VIP start): two enclosed boats on davits on its
+  // outer north wall, over the sea. Visual only.
+  for (const cx of [70, 470]) {
+    const y = 472, z = -70;
+    mesh('lifeboat hull', { shape: 'revolve', origin: [cx - 150, y, z], axis: [1, 0, 0], segments: 16, profile: [[0, 0], [26, 10], [44, 50], [48, 150], [44, 250], [26, 290], [0, 300]] }, M.orange, VISUAL);
+    mesh('lifeboat canopy', { shape: 'box', mins: [cx - 90, y - 30, z + 40], maxs: [cx + 70, y + 30, z + 56] }, M.white, VISUAL);
+    for (const dx of [-110, 110]) {
+      rod('lifeboat davit', [cx + dx, 402, z + 40], [cx + dx, 430, z + 120], 4, M.yellow);
+      rod('lifeboat davit arm', [cx + dx, 430, z + 120], [cx + dx, y, z + 110], 4, M.yellow);
+      rod('lifeboat fall', [cx + dx, y, z + 110], [cx + dx * 0.8, y, z + 44], 0.8, M.steelDark);
     }
   }
 }
