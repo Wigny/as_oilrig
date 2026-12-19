@@ -1,0 +1,137 @@
+// Turns the original's geometry into cs2map map_edit packages for oilrig_ref, a 1:1 playable reference copy of
+// CS 1.6 as_oilrig (local only: it is MacMan's geometry, never committed or released).
+// Geometry: the convex solid cells from bsp_cells.mjs, one closed mesh each, every face with a flat-colour
+// material for its texture family. Entities (from bsp_extract.mjs): spawns, ladders, elevator, sea kill zone,
+// escape trigger, buy zones, the mode's script and HUD.
+// Usage: node tools/ref_ops.mjs <faces.json> <cells.json> <out dir>
+import fs from 'node:fs';
+import path from 'node:path';
+
+const [, , facesPath, cellsPath, outDir] = process.argv;
+const data = JSON.parse(fs.readFileSync(facesPath, 'utf8'));
+const cellModels = JSON.parse(fs.readFileSync(cellsPath, 'utf8'));
+const OPS_PER_PACKAGE = 1500;
+
+const FAMILY = [
+  [/^tshull[89]|^tshull1|^tshull2|^tsshutters/, 'ref_hull_light'],
+  [/^tshull[45]|^\{ladder/, 'ref_hull_dark'],
+  [/^tsnoskd|^tsnoswim/, 'ref_deck'],
+  [/^tsflrgrt|^tsbgvent|^tsvent/, 'ref_grate'],
+  [/^tscaution/, 'ref_caution'],
+  [/^tsibeam|^tscables/, 'ref_beam'],
+  [/^tsplainred|^c3a2a/, 'ref_red'],
+  [/^tscprflr|^tsoily/, 'ref_rust'],
+  [/^tsroof|^tsrfgrvl/, 'ref_roof'],
+  [/^tsmoss|^tssptsmss/, 'ref_moss'],
+  [/^tscrte|^crete/, 'ref_crate'],
+  [/^duct|^babtech_ceil/, 'ref_duct'],
+  [/light/, 'ref_light'],
+  [/^glass/, 'ref_glass'],
+  [/^!water/, 'ref_water'],
+];
+const material = (tex) => {
+  if (tex === 'nodraw' || tex === 'aaatrigger') return 'materials/tools/toolsnodraw.vmat';
+  if (tex === 'sky') return 'materials/tools/toolsskybox.vmat';
+  const fam = FAMILY.find(([re]) => re.test(tex));
+  const name = fam ? fam[1] : 'ref_tech';
+  return `materials/mcp/${name}/${name}.vmat`;
+};
+
+const BRUSH_AS_GEOMETRY = new Set(['func_wall', 'func_illusionary', 'func_water']);
+const ents = data.entities.match(/\{[^}]*\}/g).map((t) => Object.fromEntries([...t.matchAll(/"([^"]*)" "([^"]*)"/g)].map((m) => [m[1], m[2]])));
+const modelEnt = {};
+for (const e of ents) if (e.model?.startsWith('*')) modelEnt[+e.model.slice(1)] = e;
+
+// ---- geometry: one closed mesh per convex cell ----
+const ops = [];
+let skipped = 0;
+for (const g of cellModels) {
+  g.cells.forEach((cell, i) => {
+    const vertices = [];
+    const index = new Map();
+    const key = (v) => v.map((x) => Math.round(x * 100)).join(',');
+    const faces = [];
+    for (const f of cell) {
+      const ring = [];
+      for (const v of f.v) {
+        const k = key(v);
+        if (!index.has(k)) { index.set(k, vertices.length); vertices.push(v); }
+        const id = index.get(k);
+        if (ring[ring.length - 1] !== id) ring.push(id);
+      }
+      if (ring.length > 1 && ring[0] === ring[ring.length - 1]) ring.pop();
+      if (ring.length >= 3) faces.push({ vertices: ring, material: material(f.tex) });
+    }
+    if (faces.length < 4) { skipped++; return; }
+    const op = { op: 'add_mesh', name: `ref ${g.classname} ${g.model}.${i}`, shape: { shape: 'mesh', solid: true, vertices, faces } };
+    if (g.kind !== 'solid') op.options = { physicsType: 'none' };
+    ops.push(op);
+  });
+}
+fs.mkdirSync(outDir, { recursive: true });
+const packages = [];
+for (let i = 0; i * OPS_PER_PACKAGE < ops.length; i++) {
+  const name = `world${i}`;
+  fs.writeFileSync(path.join(outDir, `args_${name}.json`), JSON.stringify({ package: name, needs: [], operations: ops.slice(i * OPS_PER_PACKAGE, (i + 1) * OPS_PER_PACKAGE) }));
+  packages.push(name);
+}
+const meshCount = ops.length;
+// ---- entities ----
+const eops = [];
+const box = (m) => ({ mins: m.mins.map(Math.round), maxs: m.maxs.map(Math.round) });
+const origin = (e, dz = 0) => e.origin.split(' ').map(Number).map((v, i) => (i === 2 ? v + dz : v));
+
+for (const e of ents) {
+  if (e.classname === 'info_player_start') eops.push({ op: 'add_entity', classname: 'info_player_counterterrorist', origin: origin(e, -36 + 8), angles: [0, 270, 0] });
+  if (e.classname === 'info_player_deathmatch') eops.push({ op: 'add_entity', classname: 'info_player_terrorist', origin: origin(e, -36 + 8), angles: [0, 90, 0] });
+}
+for (const [mi, e] of Object.entries(modelEnt)) {
+  const m = data.models[+mi];
+  const b = box(m);
+  if (e.classname === 'func_ladder') {
+    // The GoldSrc ladder volume is 4 deep, against a func_wall carrying the ladder texture. Find that wall,
+    // then make a 12-deep climb volume standing out of it.
+    const thin = [0, 1].reduce((a, i) => (b.maxs[i] - b.mins[i] < b.maxs[a] - b.mins[a] ? i : a), 0);
+    const wall = Object.entries(modelEnt).map(([i, w]) => ({ w, m: data.models[+i] })).find(({ w, m: wm }) => w.classname === 'func_wall'
+      && [0, 1, 2].every((i) => i === thin || (wm.mins[i] < b.maxs[i] && wm.maxs[i] > b.mins[i]))
+      && (Math.abs(wm.maxs[thin] - b.mins[thin]) < 1 || Math.abs(wm.mins[thin] - b.maxs[thin]) < 1));
+    const wallLow = wall ? Math.abs(wall.m.maxs[thin] - b.mins[thin]) < 1 : true;
+    const mins = [...b.mins], maxs = [...b.maxs];
+    if (wallLow) maxs[thin] = mins[thin] + 12; else mins[thin] = maxs[thin] - 12;
+    eops.push({ op: 'add_ladder', mins, maxs, visual: 'none', wall: `${wallLow ? '-' : '+'}${'xy'[thin]}` });
+  }
+  if (e.classname === 'trigger_hurt') eops.push({ op: 'add_zone', kind: 'hurt', mins: b.mins, maxs: b.maxs, params: { damage: 1000 } });
+  if (e.classname === 'func_vip_safetyzone') {
+    eops.push({ op: 'add_brush_entity', classname: 'trigger_multiple', shape: { shape: 'box', ...b }, material: 'materials/tools/toolstrigger.vmat', keyvalues: { targetname: 'vip_escape', spawnflags: '1', wait: '0.1' } });
+    eops.push({ op: 'add_entity', classname: 'radar_element', origin: [(b.mins[0] + b.maxs[0]) / 2, (b.mins[1] + b.maxs[1]) / 2, b.mins[2] + 8], keyvalues: { targetname: 'vip_escape_radar', element_type: '0', element_color: '6', team_filter: '0' } });
+  }
+  if (e.classname === 'func_door' && e.targetname === 'elevator') {
+    // GoldSrc: "starts open", moves down (angle -2) by height - lip = 507; rests at the lower deck, the button
+    // sends it up, it waits 5 s and comes back. Here the mover starts at the bottom and goes up.
+    const travel = (b.maxs[2] - b.mins[2]) - Number(e.lip);
+    const mins = [b.mins[0], b.mins[1], b.mins[2] - travel], maxs = [b.maxs[0], b.maxs[1], b.maxs[2] - travel];
+    eops.push({ op: 'add_mover', targetname: 'elevator', mins, maxs, to: [0, 0, travel], speed: Number(e.speed), call: 'script' });
+  }
+  if (e.classname === 'func_button' && e.targetname === 'elvbtnl') {
+    eops.push({ op: 'add_button', targetname: 'elvbtnl', mins: b.mins, maxs: b.maxs, targets: [{ name: 'elevator', input: 'Open', delay: 3 }, { name: 'elevator', input: 'Close', delay: 3 + 507 / 100 + 5 }], wait: 10 });
+  }
+}
+// Buy zones: 1.6 gives one around each team's spawns when the map has none.
+const spawnBox = (cls) => eops.filter((o) => o.classname === cls).map((o) => o.origin);
+const ct = spawnBox('info_player_counterterrorist');
+for (const zband of [[-660, -560], [-400, -280]]) {
+  const pts = ct.filter((p) => p[2] > zband[0] && p[2] < zband[1]);
+  const lo = [Math.min(...pts.map((p) => p[0])) - 128, Math.min(...pts.map((p) => p[1])) - 128, zband[0]];
+  const hi = [Math.max(...pts.map((p) => p[0])) + 128, Math.max(...pts.map((p) => p[1])) + 128, zband[0] + 160];
+  eops.push({ op: 'add_brush_entity', classname: 'func_buyzone', shape: { shape: 'box', mins: lo, maxs: hi }, material: 'materials/tools/toolstrigger.vmat', keyvalues: { TeamNum: '3' } });
+}
+for (const p of spawnBox('info_player_terrorist')) {
+  eops.push({ op: 'add_brush_entity', classname: 'func_buyzone', shape: { shape: 'box', mins: [p[0] - 128, p[1] - 128, p[2] - 16], maxs: [p[0] + 128, p[1] + 128, p[2] + 144] }, material: 'materials/tools/toolstrigger.vmat', keyvalues: { TeamNum: '2' } });
+}
+// The mode.
+eops.push({ op: 'add_entity', classname: 'point_script', origin: [144, 104, -300], keyvalues: { targetname: 'vip_mode_script', cs_script: 'maps/scripts/as_oilrig/vip_mode.vjs' } });
+eops.push({ op: 'add_entity', classname: 'custom_hud_layout', origin: [160, 104, -300], keyvalues: { targetname: 'as_oilrig_hud', layout: 'panorama/layout/custom_game/as_oilrig_hud.vxml', observable: '1' } });
+// Nav seeds on each main level.
+for (const p of [[200, 0, -655], [150, 100, -383], [700, -700, -143], [1700, -500, -35], [400, -600, 65]]) eops.push({ op: 'add_entity', classname: 'point_nav_walkable', origin: p });
+fs.writeFileSync(path.join(outDir, 'args_entities.json'), JSON.stringify({ package: 'entities', needs: [], operations: eops }));
+console.log(`world: ${meshCount} cells (${skipped} degenerate skipped) in ${packages.join(', ')}; entities: ${eops.length} ops`);
