@@ -3,6 +3,25 @@
 Decisions Claude made alone, and things found along the way, kept for the owner to review when available.
 Newest first. Each entry: what, why, and what to look at if you disagree. Nothing here blocks the work.
 
+## 2026-12-19
+
+### Decision: the helipad rebuilt as an offshore helideck (first CS2-style area)
+`tools/area_helipad.mjs` is rewritten in the CS2 style of remake-plan.md, keeping the original's outline, height
+(−36), ramp, landing and escape side. The forms: a thin plate on I-beam girders and cross beams, three diagonal struts
+to the hull, an edge beam, an outward-sloping safety net with green edge lights (real helidecks have both), painted
+markings (perimeter line, yellow touchdown circle, white H), a plated skirt so nobody walks under the deck, a steel
+stair with stringers and yellow handrails (clip ramp for collision, 38°), Nuke pipe railings on the landing and the
+north strip, and a stand-in helicopter (fuselage, boom, fin, rotors, skids) in the original's spot, nose north.
+The net is a player barrier (invisible clip, 64 high) on all edges but the west access side, so there are no falls
+into the sea from the pad. New materials: `rig_deck_green`, `rig_paint_white`, `rig_paint_yellow`,
+`rig_heli_orange`, `rig_light_green` (generated, no MacMan art). **For review:** the green deck colour (real
+helidecks are green or grey) and whether the net should let players fall (1.6 had rails only on two sides).
+
+### To test in game: helipad walk and duct crouch
+CS2 stopped presenting frames while the screen was locked, so the walks are untested: ramp → landing → pad →
+escape zone; main deck north strip → new stair → pad; the four duct/window crouch passages at 59–64 headroom.
+The nav build (1761 areas) and the offline views are fine. Run these first when the game renders again.
+
 ## 2026-12-18
 
 ### Decision: the mode's HUD, done properly (problem 5)
