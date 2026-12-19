@@ -17,6 +17,9 @@ execFileSync(process.execPath, [path.join(here, 'area_helipad.mjs'), outDir], { 
 const fixes = await import('./area_fixes.mjs');
 regions.push(...fixes.REGIONS, ...fixes.RESHAPES);
 console.log(`fixes: ${fixes.write(outDir)} ops`);
+const outside = await import('./area_outside.mjs');
+regions.push(...outside.REGIONS);
+console.log(`outside: ${outside.write(outDir)} ops`);
 
 const replaced = path.join(outDir, 'replaced.json');
 fs.writeFileSync(replaced, JSON.stringify(regions));

@@ -17,6 +17,21 @@ into the sea from the pad. New materials: `rig_deck_green`, `rig_paint_white`, `
 `rig_heli_orange`, `rig_light_green` (generated, no MacMan art). **For review:** the green deck colour (real
 helidecks are green or grey) and whether the net should let players fall (1.6 had rails only on two sides).
 
+### Decision: Outside, first CS2 pass (railings, steel frames, crates, braces, derrick)
+`tools/area_outside.mjs` keeps every wall, floor and route of the main deck and changes how it reads:
+- The 15 caution-bar railings (posts and bars, 33 cells) become the stock Nuke pipe railing, each run with one smooth
+  42-high clip (still jumpable, as in 1.6).
+- The deck buildings' outer walls get exposed steel: I-beam columns (at most 192 apart, 8 proud, solid) and a channel
+  belt along the top edge (visual). Positions were measured: walls rising from the deck, open to the sky, with deck in
+  front and nothing against them.
+- The three deck crates become the stock Nuke crate (66 × 66 × 65, same spots, one still at 45°).
+- Knee braces under the west walkway and two more struts under the south deck, beside the original's one.
+- The derrick shaft gets corner legs and X-bracing on its open faces (sightlines unchanged; the ladder is inside).
+- The 1.6 "pink texture on the tower roof" (an `aaatrigger` face) now takes the roof material; the lab-computer
+  panels (`ref_tech`) take a stock painted panel.
+**For review:** whether the building silhouettes need more than this (roof overhangs, chamfers) once seen lit in game;
+that changes roof standing areas, so it waits for an in-game look.
+
 ### To test in game: helipad walk and duct crouch
 CS2 stopped presenting frames while the screen was locked, so the walks are untested: ramp → landing → pad →
 escape zone; main deck north strip → new stair → pad; the four duct/window crouch passages at 59–64 headroom.

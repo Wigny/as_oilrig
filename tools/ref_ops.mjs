@@ -54,10 +54,14 @@ const STOCK = {
   ref_moss: 'materials/de_overpass/metal/rusty_metal_1.vmat',
   ref_concrete: 'materials/de_train/train_cement_floor_01.vmat',
   ref_duct: 'materials/metal/metalwall031a.vmat',
+  ref_tech: 'materials/de_train/hr_train_s2/metal/hrts2_metal_panelling_02_paint.vmat',
 };
 const textured = prefix !== 'world';
-const material = (tex) => {
-  if (tex === 'nodraw' || tex === 'aaatrigger') return 'materials/tools/toolsnodraw.vmat';
+const material = (texIn) => {
+  let tex = texIn;
+  if (tex === 'nodraw') return 'materials/tools/toolsnodraw.vmat';
+  // 1.6 bug (landmarks.md): the tower roof's top face is textured aaatrigger and shows pink; it gets the roof.
+  if (tex === 'aaatrigger') tex = 'tsroof';
   if (tex === 'sky') return 'materials/tools/toolsskybox.vmat';
   const fam = FAMILY.find(([re]) => re.test(tex));
   const name = fam ? fam[1] : 'ref_tech';
