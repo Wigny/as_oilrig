@@ -103,6 +103,28 @@ for (const [face, plane, from, to, top] of BELTS) {
   box('deck wall belt', mins, maxs, M.beam, VISUAL);
 }
 
+// Pipe runs on brackets along the longest walls (real rigs carry piping between modules): two pipes, 100 and 112
+// above the deck, standing 12 and 22 off the wall (outside the columns). Visual only, above a standing player's head.
+const PIPE_WALLS = [
+  ['x-', -592, -1192, -576], ['x-', 192, -944, -288], ['y-', -960, 192, 644], ['y-', -1200, -592, -96],
+  ['x+', 48, -568, -288], ['x+', 888, -720, -320], ['y+', -272, 192, 640],
+];
+{
+  const tube = (r) => Array.from({ length: 8 }, (_, i) => [r * Math.cos((Math.PI * i) / 4), r * Math.sin((Math.PI * i) / 4)]);
+  for (const [face, plane, from, to] of PIPE_WALLS) {
+    const d = face[1] === '+' ? 1 : -1, P = (out, s, z) => (face[0] === 'x' ? [plane + d * out, s, z] : [s, plane + d * out, z]);
+    const [a, b] = [from + 16, to - 16];
+    mesh('deck pipe', { shape: 'extrude', profile: tube(3.5), start: P(12, a, FLOOR + 100), end: P(12, b, FLOOR + 100), caps: true }, M.yellow, VISUAL);
+    mesh('deck pipe', { shape: 'extrude', profile: tube(5), start: P(22, a, FLOOR + 112), end: P(22, b, FLOOR + 112), caps: true }, M.steelDark, VISUAL);
+    for (let s = a; s <= b; s += 128) {
+      for (const z of [FLOOR + 93, FLOOR + 104]) {
+        const [p, q] = [P(0, s - 1.5, z), P(28, s + 1.5, z + 3)];
+        box('deck pipe bracket', p.map((v, i) => Math.min(v, q[i])), p.map((v, i) => Math.max(v, q[i])), M.beam, VISUAL);
+      }
+    }
+  }
+}
+
 // ---- 2b. The deck's three crates (64-unit boxes in 1.6, one turned 45°) become the stock Nuke crate (66 x 66 x 65) ----
 for (const [name, cx, cy, yaw] of [['crate north', 352, -58, 0], ['crate centre', 307, -1060, 45], ['crate west', -264, -1248, 0]]) {
   const r = yaw ? 44 : 32;

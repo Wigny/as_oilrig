@@ -13,7 +13,7 @@ walls, overhead, or as dressing. Researched 2026-12-19.
 | Flare boom | A lattice boom at the far end of the rig, burning off gas, placed so the flame blows away from the rig. [Gullfaks][gullfaks] | A lattice boom out of the west end (opposite the helideck), with a flame at the tip. Out of reach. It gives the skyline a second landmark besides the derrick. |
 | Pedestal cranes | Revolving cranes beside the deck lift supplies off boats. [ESRU platform intro][esru] | One pedestal crane on the south-east deck edge, boom out over the sea on its rest. Out of reach. It explains 1.6's "crane" groaning sounds. |
 | Accommodation, lifeboats under it | Living quarters sit away from process and drilling equipment; on Gullfaks 8 of the 10 lifeboats hang beneath the accommodation. [Gullfaks][gullfaks], [Piper B][piperb] | The north block (the CT and VIP start) reads as the quarters: orange enclosed lifeboats on davits on its outer north wall. They're modelled (there's no stock lifeboat). |
-| Pipe racks | Pipes run between modules on racks. [FPSO layout][fpso] | Pipe runs on brackets along deck walls, above head height (next pass). |
+| Pipe racks | Pipes run between modules on racks. [FPSO layout][fpso] | Pipe runs on two levels (yellow and dark steel) on brackets along the seven longest deck walls, 100 and 112 above the deck (done). |
 | Helideck | Perimeter lights went from yellow to green because pilots acquire green from further away. Lit touchdown circle and H, perimeter safety net. [CAA Paper 2004/01][caa2004], [CAP 437][cap437] | Done: green edge lights, yellow touchdown circle, white H and perimeter line, outward-sloping net. |
 
 Colour: no source sets a rule. Common practice on photos: grey or white modules, yellow cranes, rails and stairs,
