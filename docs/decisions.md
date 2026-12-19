@@ -41,6 +41,8 @@ sloping hull at the north end of the gallery, not a passage; it goes with the Ba
 ## Log
 
 ### 2026-12-19
+
+- **Side's lower walkway rebuilt; the machine is a pump skid.** The 1.6 block becomes a motor, a coupling guard and a pump casing on a steel skid, within the block's footprint and top (-288), so every jump onto it still works; the pipe north keeps the 1.6 beam's walkable top (-312), with a flat clip so it is not a round trap. Stock worn materials only: tinted copies of stock painted metal came out black in CS2, so the flat `rig_paint_yellow` stays only on thin walkway lines. Walked: the walkway end to end, the lower duct mouth crouched, onto the pipe, out and back, up onto the casing.
 - **Surfaces and prop collision** (owner): the final map must not look tile-ish, and props must be placed right with
   collision that never traps: overhead and small props are visual only; floor and wall props collide as plain,
   smooth shapes off the routes.

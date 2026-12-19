@@ -20,6 +20,9 @@ const M = {
   beam: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_beams_rusted_01.vmat',
   steelDark: 'materials/de_overpass/metal/rusty_metal_1.vmat',
   yellow: 'materials/mcp/rig_paint_yellow/rig_paint_yellow.vmat',
+  motor: 'materials/metal/hr_metal/hr_metal_panel_002.vmat',
+  casing: 'materials/de_train/hr_train_s2/metal/hrts2_metal_panelling_01_paint.vmat',
+  hazard: 'materials/props/hazardstrip001a.vmat',
 };
 const PIPE = 'models/props/de_nuke/hr_nuke/metal_pipe_001/';
 const VISUAL = { physicsType: 'none' };
@@ -30,7 +33,11 @@ const model = (model, origin, angles, solid = true) => ops.push({ op: 'add_model
 
 // Cells whose centre lies inside are dropped from the original. The north wall (y -1368..-1344, the duct's mouth)
 // is outside: it stays the original's, as reshaped by fixes.mjs.
-export const REGION = { name: 'side upper', mins: [320, -1808, -368], maxs: [640, -1368, 40] };
+export const REGIONS = [
+  { name: 'side upper', mins: [320, -1808, -368], maxs: [640, -1368, 40] },
+  // The machine on the lower walkway (its base plate, housings, feet and the pipe running north over the edge).
+  { name: 'side lower machine', mins: [428, -1042, -366], maxs: [528, -730, -280] },
+];
 
 const F = -256, C = -120;           // floor and ceiling of both rooms
 const DOOR_TOP = -168;
@@ -160,6 +167,101 @@ for (const [mins, maxs] of [
   [[328 + BAND, -1716, F], [628, -1712, F + 0.25]], [[624, -1712, F], [628, -1499, F + 0.25]],
   [[328 + BAND, -1648, F], [560, -1644, F + 0.25]], [[556, -1644, F], [560, -1499, F + 0.25]],
 ]) box('side walkway line', mins, maxs, M.yellow, VISUAL);
+
+// ---- 9. Wear (stock decals, one per plane, clear of columns, doors and props): rust run-off under the pipe
+// brackets, stains on the large panel faces, grime on the floor in the corners and at the duct mouth ----
+const decal = (material, origin, normal, size) => ops.push({ op: 'add_decal', material, origin, normal, size });
+const D = {
+  leak: 'materials/shared_base/decals/leakage_rust_001/leakage_rust_001.vmat',
+  stain: 'materials/de_train/hr_train_s2/decals/hrts2_decal_wall_stains_01.vmat',
+  floor: 'materials/de_train/hr_train_s2/decals/hrts2_decal_floor_dirt_01.vmat',
+  dark: 'materials/decals/dirt/dirt_dark2.vmat',
+};
+for (const y of [-1760, -1680, -1560]) decal(D.leak, [632 - LINE, y, F + 74], [-1, 0, 0], [24, 44]);
+decal(D.stain, [328 + LINE, -1760, F + 92], [1, 0, 0], [70, 60]);
+decal(D.stain, [328 + LINE, -1530, F + 86], [1, 0, 0], [50, 50]);
+decal(D.stain, [370, -1800 + LINE, F + 90], [0, 1, 0], [70, 64]);
+decal(D.stain, [510, -1496 - LINE, F + 88], [0, -1, 0], [70, 60]);
+for (const [x, y, s] of [[352, -1776, 96], [600, -1520, 80], [352, -1520, 72], [470, -1394, 88]]) decal(D.floor, [x, y, F], [0, 0, 1], [s, s]);
+decal(D.dark, [380, -1392, F], [0, 0, 1], [48, 32]);
+decal(D.dark, [350, -1680, F], [0, 0, 1], [40, 56]);
+
+// ======== The lower walkway (x 64..896, y -1136..-896, floor -368, ceiling -160; open to the Basement on the north) ========
+// The shell stays the original's; it gets the same linings, columns, beams and lights as the pump room, a painted
+// edge, and the machine rebuilt in its exact envelope (it is cover: 80 high, as in 1.6).
+{
+  const LF = -368, LC = -160, EDGE = -896;
+  // Linings: south wall (the lower duct's mouth x 484..548 up to -284 stays open), east and west ends.
+  const LFACES = [
+    ['walkway south', 1, -1136, +1, 64, 896, [[484, 548, -284]]],
+    ['walkway east', 0, 896, -1, -1136, EDGE, []],
+    ['walkway west', 0, 64, +1, -1136, EDGE, []],
+  ];
+  for (const [name, ax, plane, dir, from, to, gaps] of LFACES) {
+    const a = ax === 1 ? from + BAND : from + BAND, b = ax === 1 ? to - BAND : to;
+    let cur = a;
+    const pieces = [];
+    for (const [g0, g1] of gaps) { pieces.push([cur, g0]); cur = g1; }
+    pieces.push([cur, b]);
+    for (const [p, q] of pieces) {
+      faceBox(`${name} band`, ax, plane, dir, p, q, BAND, LF, LF + BAND_H, M.band);
+      faceBox(`${name} panels`, ax, plane, dir, p, q, LINE, LF + BAND_H, LC, M.panel);
+    }
+    for (const [g0, g1, top] of gaps) faceBox(`${name} over opening`, ax, plane, dir, g0, g1, LINE, top, LC, M.panel);
+  }
+  for (const [u0, u1, z0, z1] of [[480, 484, LF, -280], [548, 552, LF, -280], [480, 552, -284, -280]])
+    box('walkway duct mouth frame', [u0, -1133, z0], [u1, -1131, z1], M.steelDark, VISUAL);
+  // Columns on the south wall, beams across under the deck (208 headroom: a 12-deep beam leaves 196).
+  for (const x of [160, 320, 680, 800]) box('walkway column', [x - 5, -1136, LF], [x + 5, -1130, LC], M.beam);
+  for (const x of [200, 400, 600, 800]) {
+    box('walkway beam flange', [x - 5, -1134, LC - 2], [x + 5, EDGE, LC], M.beam);
+    box('walkway beam web', [x - 1, -1134, LC - 10], [x + 1, EDGE, LC - 2], M.beam);
+    box('walkway beam flange', [x - 5, -1134, LC - 12], [x + 5, EDGE, LC - 10], M.beam);
+  }
+  // The edge: a painted hazard band on the floor and a steel edge angle (visual; the drop stays as in 1.6).
+  box('walkway edge band', [64 + BAND, EDGE - 14, LF], [896 - BAND, EDGE, LF + 0.25], 'materials/props/hazardstrip001a.vmat', VISUAL);
+  // Bell lights hanging from the deck on 16-unit cables (151 above the floor; visual).
+  for (const x of [250, 660]) {
+    const L = 'models/props/de_nuke/hr_nuke/nuke_light_fixture/';
+    model(`${L}nuke_bell_light_cable16.vmdl`, [x, -1030, LC - 16], [0, 0, 0], false);
+    model(`${L}nuke_bell_light.vmdl`, [x, -1030, LC - 16], [0, 0, 0], false);
+    ops.push({ op: 'add_light', kind: 'ceiling', origin: [x, -1030, LC - 60], temperature: 3800, brightness: 'normal', range: 420, model: false });
+  }
+  // The machine (a pump skid): steel skid rails and deck, a chamfered housing (yellow, solid, the 1.6 block's
+  // footprint and height), and the pipe running north from it over the edge with a flat walkable top as in 1.6.
+  const [x0, x1, y0, y1] = [432, 524, -1038, -904];
+  box('pump skid rail', [x0, y0, LF], [x0 + 12, y1, LF + 10], M.beam);
+  box('pump skid rail', [x1 - 12, y0, LF], [x1, y1, LF + 10], M.beam);
+  box('pump skid deck', [x0 + 12, y0, LF + 6], [x1 - 12, y1, LF + 10], M.floor);
+  // On the skid, south to north: an electric motor (octagonal, blue-grey), a yellow coupling guard, and the pump
+  // casing (yellow, chamfered) the pipe leaves from. All solid, within the 1.6 block's footprint and height (-288).
+  const H0 = LF + 10, ax = 478, az = -326;
+  const oct = (r) => Array.from({ length: 8 }, (_, i) => { const t = Math.PI / 8 + (i * Math.PI) / 4; return [az + r * Math.sin(t), ax + r * Math.cos(t)]; });
+  ops.push({ op: 'add_mesh', name: 'pump motor', shape: { shape: 'prism', axis: 'y', z0: -1030, z1: -988, polygon: oct(30).map(([z, x]) => [z, x]) }, material: M.motor });
+  for (const y of [-1030, -996]) ops.push({ op: 'add_mesh', name: 'pump motor rib', shape: { shape: 'prism', axis: 'y', z0: y, z1: y + 4, polygon: oct(32) }, material: M.steelDark, options: VISUAL });
+  box('pump motor foot', [ax - 26, -1026, H0], [ax + 26, -992, az - 24], M.steelDark);
+  box('pump motor terminal box', [ax + 24, -1020, -330], [ax + 36, -1000, -310], M.motor);
+  box('pump coupling guard', [ax - 16, -988, H0], [ax + 16, -966, -306], M.hazard);
+  const ch = 10, H1 = -288;
+  ops.push({ op: 'add_mesh', name: 'pump casing', shape: { shape: 'prism', axis: 'x', z0: x0 + 10, z1: x1 - 10,
+    polygon: [[-966, H0], [y1 - 4, H0], [y1 - 4, H1 - ch], [y1 - 4 - ch, H1], [-966 + ch, H1], [-966, H1 - ch]] }, material: M.casing });
+  box('pump casing flange', [x0 + 6, -950, H0], [x1 - 6, -944, H1 - 4], M.steelDark);
+  model('models/props/de_nuke/hr_nuke/metal_pipe_001/metal_pipe_001_gauge_a.vmdl', [x1 - 10, -930, -300], [0, 0, 0], false);
+  // Pipe north: a 32 pipe from the housing to y -736, axis at -328 (top -312 as the 1.6 beam), flat clip on top.
+  model(`${PIPE}metal_pipe_001d_straight_128.vmdl`, [477, y1 - 6, -328], [0, 90, 0]);
+  model(`${PIPE}metal_pipe_001d_straight_32.vmdl`, [477, y1 - 6 + 128, -328], [0, 90, 0]);
+  model(`${PIPE}metal_pipe_001d_straight_16.vmdl`, [477, y1 - 6 + 160, -328], [0, 90, 0]);
+  model(`${PIPE}metal_pipe_001d_section_long.vmdl`, [477, -840, -328], [0, 90, 0], false);
+  model(`${PIPE}metal_pipe_001d_endcap.vmdl`, [477, y1 - 6 + 176, -328], [0, 90, 0], false);
+  box('pump pipe walkable top', [461, -960, -313], [493, -736, -312], 'materials/tools/toolsplayerclip.vmat');
+  // Wear: grime under the machine and at the duct, rust run-off on the south panels.
+  decal(D.floor, [400, -1080, LF], [0, 0, 1], [96, 96]);
+  decal(D.floor, [516, -1110, LF], [0, 0, 1], [80, 48]);
+  decal(D.floor, [120, -1000, LF], [0, 0, 1], [96, 96]);
+  decal(D.stain, [240, -1136 + LINE, LF + 110], [0, 1, 0], [96, 80]);
+  decal(D.stain, [740, -1136 + LINE, LF + 100], [0, 1, 0], [80, 70]);
+  decal(D.leak, [600, -1136 + LINE, LF + 150], [0, 1, 0], [32, 80]);
+}
 
 export function write(outDir) {
   fs.writeFileSync(path.join(outDir, 'args_side.json'), JSON.stringify({ package: 'side', needs: [], operations: ops }));

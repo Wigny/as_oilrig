@@ -24,7 +24,7 @@ const interiors = await import('./areas/interiors.mjs');
 regions.push(...interiors.REGIONS);
 console.log(`interiors: ${interiors.write(outDir)} ops`);
 const side = await import('./areas/side.mjs');
-regions.push(side.REGION);
+regions.push(...side.REGIONS);
 console.log(`side: ${side.write(outDir)} ops`);
 
 const replaced = path.join(outDir, 'replaced.json');
