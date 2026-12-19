@@ -1,0 +1,140 @@
+// Wall linings for the original's interiors (docs/decisions.md: not tile-ish). Each vertical, axis-aligned wall face of
+// the original that faces open space inside an area's box gets the CS2 lining the rebuilt rooms use: a dark lower band
+// (3 thick, 48 high) where the wall stands on a floor, painted panels (2 thick) above. Doors, windows, vents and other
+// openings stay as they are: the face is sampled every 8 units just outside it, and only the open parts are lined.
+// Faces of glass, grates, vents, ducts, crates, ladders, lights, caution trims and doors are left alone.
+// Usage: lineInteriors({ cellsPath, boxes, skip, carved }) → map_edit operations.
+//   boxes: [{mins, maxs}] the interior volumes to line (a face is lined where the space in front of it is in one);
+//   skip: boxes never lined (rooms rebuilt by hand); carved: the regions whose cells the remake leaves out.
+import fs from 'node:fs';
+
+const M = {
+  panel: 'materials/de_train/hr_train_s2/metal/hrts2_metal_panelling_02_paint.vmat',
+  band: 'materials/de_train/hr_train_s2/hrts2_blend_metalpanelling01-painted_green_stripe.vmat',
+};
+const LINE = 2, BAND = 3, BAND_H = 48, STEP = 8;
+const SKIP_TEX = /caution|glass|vent|grate|flrgrt|ladder|crte|light|sky|nodraw|clip|trigger|duct|shutter|^!|dr4c|bord|ibeam|cable|emerg|scaffold/i;
+const NONSOLID = /^(sky|nodraw|clip|aaatrigger|origin)$|^!/i;
+
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const inBox = (p, b) => p[0] > b.mins[0] && p[0] < b.maxs[0] && p[1] > b.mins[1] && p[1] < b.maxs[1] && p[2] > b.mins[2] && p[2] < b.maxs[2];
+
+export function loadCells(cellsPath, carved) {
+  const out = [];
+  for (const e of JSON.parse(fs.readFileSync(cellsPath, 'utf8'))) {
+    for (const faces of e.cells) {
+      const vs = faces.flatMap((f) => f.v);
+      const lo = [0, 1, 2].map((k) => Math.min(...vs.map((v) => v[k])));
+      const hi = [0, 1, 2].map((k) => Math.max(...vs.map((v) => v[k])));
+      const c = lo.map((x, k) => (x + hi[k]) / 2);
+      if (carved.some((r) => inBox(c, r))) continue;
+      if (faces.every((f) => NONSOLID.test(f.tex))) continue;   // clips, triggers, water: open space
+      const planes = faces.map((f) => {
+        let n = cross(sub(f.v[1], f.v[0]), sub(f.v[2], f.v[0]));
+        const l = Math.hypot(...n); n = n.map((x) => x / l);
+        if (dot(n, sub(f.v[0], c)) < 0) n = n.map((x) => -x);   // outward
+        return { n, d: dot(n, f.v[0]), f };
+      });
+      out.push({ lo, hi, planes, world: e.classname === 'worldspawn' });
+    }
+  }
+  return out;
+}
+
+export const solidAt = (cells, p) => cells.some((c) => p[0] > c.lo[0] && p[0] < c.hi[0] && p[1] > c.lo[1] && p[1] < c.hi[1] && p[2] > c.lo[2] && p[2] < c.hi[2]
+  && c.planes.every(({ n, d }) => dot(n, p) - d < -0.5));
+
+export function lineInteriors({ cellsPath, boxes, skip = [], carved = [] }) {
+  const cells = loadCells(cellsPath, carved);
+  const inside = (p) => boxes.some((b) => inBox(p, b)) && !skip.some((b) => inBox(p, b));
+  const ops = [];
+  const seen = new Set();
+  for (const cell of cells) {
+    if (!cell.world) continue;
+    for (const { n, f } of cell.planes) {
+      if (Math.abs(n[2]) > 0.01 || SKIP_TEX.test(f.tex)) continue;
+      const ax = Math.abs(n[0]) > 0.999 ? 0 : Math.abs(n[1]) > 0.999 ? 1 : -1;
+      if (ax < 0) continue;
+      const ux = 1 - ax, sign = Math.sign(n[ax]), plane = f.v[0][ax];
+      const u0 = Math.min(...f.v.map((v) => v[ux])), u1 = Math.max(...f.v.map((v) => v[ux]));
+      const z0 = Math.min(...f.v.map((v) => v[2])), z1 = Math.max(...f.v.map((v) => v[2]));
+      if (u1 - u0 < 16 || z1 - z0 < 32) continue;
+      const key = [ax, sign, plane, u0, u1, z0, z1].join();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const at = (u, z, off = 4) => { const p = [0, 0, z]; p[ax] = plane + sign * off; p[ux] = u; return p; };
+      // Open samples in front of the face: inside an interior box and not inside any solid cell.
+      const nu = Math.floor((u1 - u0) / STEP), nz = Math.floor((z1 - z0) / STEP);
+      if (!nu || !nz) continue;
+      const cols = [];
+      for (let i = 0; i < nu; i++) {
+        const u = u0 + (i + 0.5) * STEP, runs = [];
+        let start = -1;
+        for (let j = 0; j <= nz; j++) {
+          const open = j < nz && (() => { const p = at(u, z0 + (j + 0.5) * STEP); return inside(p) && !solidAt(cells, p); })();
+          if (open && start < 0) start = j;
+          if (!open && start >= 0) { runs.push([start, j]); start = -1; }
+        }
+        cols.push(runs.map(([a, b]) => `${a}-${b}`).join(','));
+      }
+      // Merge neighbouring columns with the same runs into rectangles, then line each.
+      for (let i = 0; i < nu;) {
+        let k = i;
+        while (k + 1 < nu && cols[k + 1] === cols[i]) k++;
+        const ua = i === 0 ? u0 : u0 + i * STEP, ub = k === nu - 1 ? u1 : u0 + (k + 1) * STEP;
+        if (cols[i] && ub - ua >= 16) {
+          for (const run of cols[i].split(',')) {
+            const [a, b] = run.split('-').map(Number);
+            const za = a === 0 ? z0 : z0 + a * STEP, zb = b === nz ? z1 : z0 + b * STEP;
+            if (zb - za < 16) continue;
+            const floor = solidAt(cells, at((ua + ub) / 2, za - 4));
+            const piece = (depth, zz0, zz1, mat) => {
+              if (zz1 - zz0 < 1) return;
+              const lo = [0, 0, zz0], hi = [0, 0, zz1];
+              lo[ax] = sign > 0 ? plane : plane - depth; hi[ax] = sign > 0 ? plane + depth : plane;
+              lo[ux] = ua; hi[ux] = ub;
+              ops.push({ op: 'add_mesh', name: 'interior lining', shape: { shape: 'box', mins: lo, maxs: hi }, material: mat });
+            };
+            if (floor) { piece(BAND, za, Math.min(zb, za + BAND_H), M.band); piece(LINE, za + BAND_H, zb, M.panel); }
+            else piece(LINE, za, zb, M.panel);
+          }
+        }
+        i = k + 1;
+      }
+    }
+  }
+  return ops;
+}
+
+// Hanging lights on a grid over an area: at each grid point with open floor below (found by scanning down from
+// each of fromZ, one height or a list) and a ceiling within reach, a caged bell light on a cable from the ceiling (visual) and its light.
+// Returns map_edit operations. grid: {x: [x0, x1, step], y: [y0, y1, step]}.
+export function hangLights({ cells, grid, fromZ: fromZs, boxes, skip = [], temperature = 3800, range = 340 }) {
+  const L = 'models/props/de_nuke/hr_nuke/nuke_light_fixture/';
+  const ops = [];
+  const done = new Set();
+  const inside = (p) => boxes.some((b) => inBox(p, b)) && !skip.some((b) => inBox(p, b));
+  for (const fromZ of [].concat(fromZs)) for (let x = grid.x[0]; x <= grid.x[1]; x += grid.x[2]) {
+    for (let y = grid.y[0]; y <= grid.y[1]; y += grid.y[2]) {
+      if (!inside([x, y, fromZ]) || solidAt(cells, [x, y, fromZ])) continue;
+      let floor = null, ceil = null;
+      for (let z = fromZ; z > fromZ - 400; z -= 4) if (solidAt(cells, [x, y, z])) { floor = z + 4; break; }
+      for (let z = fromZ; z < fromZ + 600; z += 4) if (solidAt(cells, [x, y, z])) { ceil = z - 4; break; }
+      if (floor === null || ceil === null || ceil - floor < 112) continue;
+      // Clear of walls: the fitting needs 24 free around it under the ceiling.
+      if ([[24, 0], [-24, 0], [0, 24], [0, -24]].some(([dx, dy]) => solidAt(cells, [x + dx, y + dy, ceil - 20]))) continue;
+      const top = Math.round(ceil), lamp = Math.min(top - 16, Math.round(floor) + 220);
+      const key = [x, y, Math.round(floor)].join();
+      if (done.has(key)) continue;
+      done.add(key);
+      // Cable from the lamp up to the ceiling, in the stock lengths (each piece spans its origin up by its length).
+      let z = lamp;
+      for (const len of [64, 32, 16, 8]) while (top - z >= len) { ops.push({ op: 'add_model', model: L + `nuke_bell_light_cable${len}.vmdl`, origin: [x, y, z], angles: [0, 0, 0], keyvalues: { solid: 0 } }); z += len; }
+      ops.push({ op: 'add_model', model: L + 'nuke_bell_light.vmdl', origin: [x, y, lamp], angles: [0, 0, 0], keyvalues: { solid: 0 } });
+      ops.push({ op: 'add_light', kind: 'ceiling', origin: [x, y, lamp - 34], temperature, brightness: 'normal', range: Math.max(range, lamp - floor + 160), model: false });
+    }
+  }
+  return ops;
+}

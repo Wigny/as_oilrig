@@ -26,7 +26,14 @@ console.log(`interiors: ${interiors.write(outDir)} ops`);
 const side = await import('./areas/side.mjs');
 regions.push(...side.REGIONS);
 console.log(`side: ${side.write(outDir)} ops`);
-const ct = await import('./areas/ctspawn.mjs'); regions.push(...ct.REGIONS); console.log(`ctspawn: ${ct.write(outDir)} ops`);
+const ct = await import('./areas/ctspawn.mjs');
+regions.push(...ct.REGIONS);
+console.log(`ctspawn: ${ct.write(outDir)} ops`);
+// Areas lined from the original's cells (lining.mjs): never inside the rooms rebuilt by hand.
+const handBuilt = [{ mins: [-112, -256, -660], maxs: [624, 384, -150] }, ...side.REGIONS];
+const carved = regions.filter((r) => !r.cell);
+const basement = await import('./areas/basement.mjs');
+console.log(`basement: ${basement.write(outDir, { cellsPath, carved, skip: handBuilt })} ops`);
 
 const replaced = path.join(outDir, 'replaced.json');
 fs.writeFileSync(replaced, JSON.stringify(regions));

@@ -257,7 +257,8 @@ to in game.
 | Side | Rebuilt (`map/areas/side.mjs`). Upper compartment: a pump room with the same rooms, doors and duct mouth; lined walls (dark lower band, painted panels), steel columns, ceiling ribs, door frames, a pipe run with a valve, an electrical cabinet, fluorescent lights, walkway lines, rust and dirt decals. Lower walkway: lined walls, columns, I-beams, bell lights, a hazard band at the open edge; the 1.6 machine is now a pump skid (motor, coupling guard, casing) in the same footprint and height, its pipe north over the Basement walkable as the 1.6 beam was. All routes walked in game |
 | Fixes | Moon-pool stair, Basement ladder stair, four vents lifted to 64, a step into the upper duct |
 | CTSpawn | Rebuilt (`map/areas/ctspawn.mjs`) as crew quarters on the original's structure: hold, deck, ramps, ladder, strip and catwalk unchanged. H-section steel columns, lined walls with every opening kept, Vertigo railings on the deck edge, a ramp handrail, fluorescent and bell lights, grey lockers, a mess table, shelving, a clad vent housing, pipes, wear. Ramps, ladder, strip doors and the Basement door walked in game |
-| Basement, Middle, Ramp, Roofs, sea and skybox | Still the original's cells |
+| Basement | Original structure; every wall facing into it lined by `map/areas/lining.mjs` (band and panels, openings kept, checked for narrowed passages), bell lights on cables hung from the real ceiling on a 230 grid. Open: railings, equipment, wear |
+| Middle, Ramp, Roofs, sea and skybox | Still the original's cells |
 
 Order: the remaining areas; then sea, sky and light (lighting builds need a ray-tracing GPU).
 
