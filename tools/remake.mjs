@@ -20,6 +20,9 @@ console.log(`fixes: ${fixes.write(outDir)} ops`);
 const outside = await import('./area_outside.mjs');
 regions.push(...outside.REGIONS);
 console.log(`outside: ${outside.write(outDir)} ops`);
+const interiors = await import('./area_interiors.mjs');
+regions.push(...interiors.REGIONS);
+console.log(`interiors: ${interiors.write(outDir)} ops`);
 
 const replaced = path.join(outDir, 'replaced.json');
 fs.writeFileSync(replaced, JSON.stringify(regions));

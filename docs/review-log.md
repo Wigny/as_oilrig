@@ -32,10 +32,26 @@ helidecks are green or grey) and whether the net should let players fall (1.6 ha
 **For review:** whether the building silhouettes need more than this (roof overhangs, chamfers) once seen lit in game;
 that changes roof standing areas, so it waits for an in-game look.
 
-### To test in game: helipad walk and duct crouch
+### Decision: interiors, first CS2 pass (ceiling beams, stock crates)
+`tools/area_interiors.mjs` adds 23 exposed I-beams under the ceilings of the tall rooms (CTSpawn, Middle, Basement,
+BackHall, LongHall, under the moon-pool ledge), solid. Rule, measured on the original: only where the ceiling is at
+least 160 above the floor (the beam leaves 148; a jumping player reaches 128), spanning wall to wall, and none within
+64 of anything to stand on and jump higher from, so no jump or boost of 1.6 is lost. The six indoor crates (CTSpawn's
+stack of four, Middle's two) become the stock Nuke crate in the same spots. Walls indoors are not framed yet:
+pilasters would narrow corridors, so the interiors get their wall treatment area by area.
+
+### Found: ladders end flush with their landing; the Side duct ladder has no nav
+All 9 ladders of the original end exactly at the floor they lead to. In CS2 that's fine: 8 of 9 connect in the nav.
+The exception is the Side duct ladder (x 516, y −1292, −352 to −224): both ends open into 64-high crouch-only ducts,
+so the nav can't link it and bots won't use it (it's a T shortcut, so that's acceptable). Players should be able to
+crouch off it; to check in game. Extending ladder tops was tried and reverted: not needed.
+
+### To test in game: helipad walk, duct crouch, two ladders
 CS2 stopped presenting frames while the screen was locked, so the walks are untested: ramp → landing → pad →
-escape zone; main deck north strip → new stair → pad; the four duct/window crouch passages at 59–64 headroom.
-The nav build (1761 areas) and the offline views are fine. Run these first when the game renders again.
+escape zone; main deck north strip → new stair → pad; the four duct/window crouch passages at 59–64 headroom;
+the Side duct ladder (crouch off at both ends); the roof ladder by the escape zone (644, −456; 1.6 bug: Ts got stuck
+at its top, between the roof rails). The nav builds and the offline views are fine. Run these first when the game
+renders again.
 
 ## 2026-12-18
 
