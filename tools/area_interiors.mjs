@@ -51,6 +51,15 @@ for (const [name, cx, cy, z, yaw] of CRATES) {
   ops.push({ op: 'add_model', model: 'models/props/de_nuke/crate_small.vmdl', origin: [cx, cy, z], angles: [0, yaw, 0] });
 }
 
+// The moon pool's riser (docs/real-rig-reference.md): on a real rig the drill pipe goes down through the moon pool to
+// the sea floor. A riser rises from the pool floor into the block on the ledge at the shaft's north edge (x 384..512,
+// y -468..-416, from -772 up), clear of the Basement above and of the stair on the south side. Solid: swimmers bump it.
+{
+  const [x, y] = [448, -442];
+  ops.push({ op: 'add_mesh', name: 'moon pool riser', shape: { shape: 'cylinder', center: [x, y], radius: 12, z0: -1108, z1: -772, sides: 16 }, material: 'materials/mcp/rig_paint_yellow/rig_paint_yellow.vmat' });
+  for (const z of [-1040, -880]) ops.push({ op: 'add_mesh', name: 'moon pool riser flange', shape: { shape: 'cylinder', center: [x, y], radius: 17, z0: z, z1: z + 6, sides: 16 }, material: 'materials/de_overpass/metal/rusty_metal_1.vmat' });
+}
+
 export function write(outDir) {
   fs.writeFileSync(path.join(outDir, 'args_interiors.json'), JSON.stringify({ package: 'interiors', needs: [], operations: ops }));
   return ops.length;
