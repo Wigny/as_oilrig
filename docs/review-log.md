@@ -5,6 +5,23 @@ Newest first. Each entry: what, why, and what to look at if you disagree. Nothin
 
 ## 2026-12-18
 
+### Open: the mode's HUD (problem 5) — waiting for CS2 to be free
+Owner: placing our panels around the stock HUD is a workaround; it won't scale and won't work in other languages.
+Want a proper solution. Findings so far (no game needed):
+- `custom_hud_layout` is Valve's documented entry point for scripted-map UI (added in the Aug 2026 update, used by
+  `cs_script_demo`; marked experimental). There is no stock way to show custom text otherwise: `game_text` and
+  `env_hudhint` are refused or show nothing, and the stock win panel only shows stock round-end reasons.
+- Instead of pixel offsets, the engine sets classes on an ancestor panel: `HUD_WINPANEL_VISIBLE`,
+  `HUD_SCOREBOARD_VISIBLE`, `HUD_CHAT_VISIBLE`, `HUD_BUYMENU_VISIBLE`, `HUD_TEAMINTRO_VISIBLE`, ... CSS can react to
+  stock HUD state with them. Rush's HUD (`hudrush_newui`) is centred, sized to content, and uses CS2's shared
+  styles (`csgostyles.vcss`, `hud-blur-bg-color`, Stratum2), so it scales with the stock HUD.
+- Languages: our text is English strings set from the script. Labels accept `#tokens` (Rush uses them, resolved from
+  Valve's own localization files). Unknown: whether a Workshop addon can ship its own localization file that
+  `#tokens` resolve from. That must be tested in game; it decides the design.
+Next, when the game is free: test addon localization (e.g. `resource/localization/...` in the addon), then rebuild
+the HUD on tokens + engine state classes + shared styles, and test at several HUD scales, radar sizes, aspect ratios
+and languages.
+
 ### Decision (delegated by owner): no "VIP gone" fallback, events only
 The think-loop check that ended the round when the VIP's pawn vanished guessed from a symptom; Rush has no such net.
 Removed after proving the events cover every case in game: enemy kill, suicide (`kill`), fall, world damage
@@ -51,7 +68,7 @@ Valve's modes) before using one, and prefer a slight change of course. Points in
    (owner decision, below). No buy detection is left in the mode.
 3. ~~**VIP pickup undone with `DropWeapon`** inside the pickup event~~ — **resolved** (owner chose option B, below).
 4. ~~**"VIP pawn gone" fallback in the think loop**~~ — **removed** (decision below).
-5. **HUD offsets** (banner and VIP tag) are placed against the stock HUD's current layout; a HUD redesign would overlap them. Check whether Panorama offers anchoring to stock panels or the `HUD_*_VISIBLE` classes, else accept.
+5. **HUD offsets** (banner and VIP tag) — **open, waiting for the game** (notes below).
 6. **Settings console** needs `sv_cheats` (open item below).
 
 ### Done: mode MVP works on the test map
