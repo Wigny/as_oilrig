@@ -100,6 +100,21 @@ Rush (decompiled from the game files) is the only shipped mode that replaces the
 mode copies its structure: win rules off only in live rounds, own elimination check, one think loop for timeout, a
 `roundOver` guard, restart detection, custom HUD driven per player. Details in [prior-work.md](prior-work.md).
 
+### Decision: the helipad is the first area rebuilt (risk 1.2)
+`tools/area_helipad.mjs` rebuilds the helipad from the original's measured footprint and heights (pad with chamfered
+corners, top −36; the wide grated ramp from the west; two diagonal I-beam struts; 44-unit hazard rails) and replaces
+those 17 original cells. Changes from 1.6, both from `gameplay-risks.md` 1.2: a stair from the main deck's north
+strip up the pad's west face (a second way up, so Ts can't hold one choke), and a wider escape zone (120 × 300 strip
+west of the helicopter instead of the original's 68 × 127 box). The helicopter is a block-out stand-in until a model
+exists (needs Blender). Tested: escape in the new zone ends the round. **For review:** whether the second approach
+changes the helipad's feel too much; the stair's position is easy to move.
+
+### Found: moon pool layout and water
+The moon pool opens in the **lower deck** (about x 250–750, y −700 to −450), not the main deck: the main deck above is
+closed. Falling in from the lower deck is about 260 units. The water is a closed volume (surface −916, bottom −1108):
+the player sinks to the bottom and keeps 100 HP. Deep water stops jumping, so the planned stair from the water to the
+ledge is still needed (the only way out now is the ladder at 216, −500).
+
 ### To discuss: how the VIP's look stays unique (problem 7)
 Now: the VIP wears the stock diver agent (`ctm_diver_varianta`); any other CT wearing that same agent (from their
 inventory) is switched to the default CT model at spawn, so only the VIP looks like that. Uses documented calls

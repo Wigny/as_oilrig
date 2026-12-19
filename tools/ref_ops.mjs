@@ -166,5 +166,10 @@ eops.push({ op: 'add_entity', classname: 'point_script', origin: [144, 104, -300
 eops.push({ op: 'add_entity', classname: 'custom_hud_layout', origin: [160, 104, -300], keyvalues: { targetname: 'as_oilrig_hud', layout: 'panorama/layout/custom_game/as_oilrig_hud.vxml', observable: '1' } });
 // Nav seeds on each main level.
 for (const p of [[200, 0, -655], [150, 100, -383], [700, -700, -143], [1700, -500, -35], [400, -600, 65]]) eops.push({ op: 'add_entity', classname: 'point_nav_walkable', origin: p });
+// Entities inside a rebuilt area belong to that area's package (e.g. the escape zone to "helipad").
+const inReplaced = (p) => replaced.some((r) => [0, 1, 2].every((k) => p[k] >= r.mins[k] && p[k] <= r.maxs[k]));
+const centreOf = (o) => o.origin ?? (o.shape ? [0, 1, 2].map((k) => (o.shape.mins[k] + o.shape.maxs[k]) / 2) : o.mins ? [0, 1, 2].map((k) => (o.mins[k] + o.maxs[k]) / 2) : null);
+const kept = eops.filter((o) => { const c = centreOf(o); return !c || !inReplaced(c); });
+eops.length = 0; eops.push(...kept);
 fs.writeFileSync(path.join(outDir, 'args_entities.json'), JSON.stringify({ package: 'entities', needs: [], operations: eops }));
 console.log(`${prefix}: ${meshCount} cells (${skipped} degenerate, ${carved} replaced) in ${packages.join(', ')}; entities: ${eops.length} ops`);
