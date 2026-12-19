@@ -5,22 +5,31 @@ Newest first. Each entry: what, why, and what to look at if you disagree. Nothin
 
 ## 2026-12-18
 
-### Open: the mode's HUD (problem 5) — waiting for CS2 to be free
+### Decision: the mode's HUD, done properly (problem 5)
 Owner: placing our panels around the stock HUD is a workaround; it won't scale and won't work in other languages.
-Want a proper solution. Findings so far (no game needed):
-- `custom_hud_layout` is Valve's documented entry point for scripted-map UI (added in the Aug 2026 update, used by
-  `cs_script_demo`; marked experimental). There is no stock way to show custom text otherwise: `game_text` and
-  `env_hudhint` are refused or show nothing, and the stock win panel only shows stock round-end reasons.
-- Instead of pixel offsets, the engine sets classes on an ancestor panel: `HUD_WINPANEL_VISIBLE`,
-  `HUD_SCOREBOARD_VISIBLE`, `HUD_CHAT_VISIBLE`, `HUD_BUYMENU_VISIBLE`, `HUD_TEAMINTRO_VISIBLE`, ... CSS can react to
-  stock HUD state with them. Rush's HUD (`hudrush_newui`) is centred, sized to content, and uses CS2's shared
-  styles (`csgostyles.vcss`, `hud-blur-bg-color`, Stratum2), so it scales with the stock HUD.
-- Languages: our text is English strings set from the script. Labels accept `#tokens` (Rush uses them, resolved from
-  Valve's own localization files). Unknown: whether a Workshop addon can ship its own localization file that
-  `#tokens` resolve from. That must be tested in game; it decides the design.
-Next, when the game is free: test addon localization (e.g. `resource/localization/...` in the addon), then rebuild
-the HUD on tokens + engine state classes + shared styles, and test at several HUD scales, radar sizes, aspect ratios
-and languages.
+Tested in game (Brazilian client):
+- **Addons can't ship their own translations.** None of `resource/as_oilrig_<lang>.txt`, `resource/addon_<lang>.txt`,
+  `resource/localization/as_oilrig_<lang>.txt` or `resource/localization/as_oilrig/as_oilrig_<lang>.txt` loaded
+  (English and Brazilian). A file named like CS2's own (`resource/csgo_<lang>.txt`) does load but **replaces all of
+  CS2's text** (buy menu, team names, weapon names showed raw keys): unusable. Test files deleted.
+- **CS2 still ships the VIP mode's strings, translated into every language**: `SFUI_Notice_VIP_Escaped`,
+  `SFUI_Notice_VIP_Assassinated`, `SFUI_Notice_VIP_Not_Escaped`, `winpanel_end_vip_*`,
+  `Cstrike_TitlesTXT_Hint_ct_vip_zone` / `_terrorist_vip_zone` (1.6's escape-zone hints), `VipRescueZone`, the
+  VIP cash-award lines, plus `SFUI_Notice_CTs_Win` / `_Terrorists_Win` / `_Round_Draw`.
+- **A `#token` works both in a layout and as a dialog-variable value** set from the script (the client translates it),
+  as OrelStealth does with place names. Verified: "O VIP escapou!".
+So the HUD now shows only CS2's translated tokens, player names and "VIP":
+- Round-end banner: VIP outcome + winner, centred like Valve's Rush panel, 5 s. No banner for eliminations (the
+  stock win panel already names them correctly).
+- Who the VIP is, for everyone, on the middle of the left edge (free in the stock HUD); highlighted for the VIP.
+- 1.6's escape-zone hints when a CT or T first enters the zone.
+- Dropped (no stock text exists): the round-start role notices, "cannot pick up weapons", "your money is kept".
+- Styles: CS2's `csgostyles.vcss` (blurred backdrop), font `Stratum2` with `'Arial Unicode MS'` fallback for
+  scripts Stratum2 lacks. Everything hides while the scoreboard, buy, team or end-of-match screens or the team intro
+  are up, using the engine's `HUD_*_VISIBLE` classes. No offsets against stock panels.
+Verified: VIP panel and escape banner (screenshots, Brazilian). **Not verified yet** (CS2 hung three times on this
+machine): the panel seen by a non-VIP, the zone hint, the hiding under the scoreboard, and other HUD scales, aspect
+ratios and languages.
 
 ### Decision (delegated by owner): no "VIP gone" fallback, events only
 The think-loop check that ended the round when the VIP's pawn vanished guessed from a symptom; Rush has no such net.
@@ -68,7 +77,7 @@ Valve's modes) before using one, and prefer a slight change of course. Points in
    (owner decision, below). No buy detection is left in the mode.
 3. ~~**VIP pickup undone with `DropWeapon`** inside the pickup event~~ — **resolved** (owner chose option B, below).
 4. ~~**"VIP pawn gone" fallback in the think loop**~~ — **removed** (decision below).
-5. **HUD offsets** (banner and VIP tag) — **open, waiting for the game** (notes below).
+5. ~~**HUD offsets**~~ — **rebuilt** on CS2's own translated text, stock styles and free screen regions (below).
 6. **Settings console** needs `sv_cheats` (open item below).
 
 ### Done: mode MVP works on the test map

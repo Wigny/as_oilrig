@@ -23,6 +23,7 @@ let escapeOutput: number | undefined;
 let pendingBanner: { title: string; body: string; team: number } | null = null;
 // The VIP can't buy (1.6 rule). CS2 has no per-player buy block, so the VIP's money is held for the round:
 // taken when the VIP is chosen, given back when the round ends (docs/review-log.md, problem 2).
+const zoneHinted = new Set<number>();
 let heldMoney: { slot: number; amount: number } | null = null;
 // Weapons the VIP dropped, closed to pickup (the weapon's own CanBePickedUp, via ToggleCanBePickedUp) until the VIP
 // has stayed out of reach for a while (a drop throws the gun ~100 units ahead, right where the VIP is walking), so
@@ -59,12 +60,13 @@ function isLive(): boolean {
 // ---- round end -----------------------------------------------------------------------------------------------------
 type Outcome = 'escaped' | 'assassinated' | 'vip_left' | 'ct_eliminated' | 't_eliminated' | 'timeout';
 
+// Banner text is CS2's own localized tokens. Eliminations get no banner: the stock win panel already names them.
 const OUTCOME_TEXT: Record<Exclude<Outcome, 'timeout'>, { title: string; body: string; team: number }> = {
-  escaped:       { title: 'The VIP has escaped', body: 'Counter-Terrorists win', team: TEAM_CT },
-  assassinated:  { title: 'The VIP has been assassinated', body: 'Terrorists win', team: TEAM_T },
-  vip_left:      { title: 'The VIP has left the rig', body: 'Terrorists win', team: TEAM_T },
-  ct_eliminated: { title: 'Counter-Terrorists eliminated', body: 'Terrorists win', team: TEAM_T },
-  t_eliminated:  { title: 'Terrorists eliminated', body: 'Counter-Terrorists win', team: TEAM_CT },
+  escaped:       { title: hud.TOKEN.vipEscaped, body: hud.TOKEN.ctsWin, team: TEAM_CT },
+  assassinated:  { title: hud.TOKEN.vipAssassinated, body: hud.TOKEN.tsWin, team: TEAM_T },
+  vip_left:      { title: hud.TOKEN.vipNotEscaped, body: hud.TOKEN.tsWin, team: TEAM_T },
+  ct_eliminated: { title: '', body: '', team: TEAM_T },
+  t_eliminated:  { title: '', body: '', team: TEAM_CT },
 };
 
 function endRound(outcome: Outcome): void {
@@ -74,13 +76,13 @@ function endRound(outcome: Outcome): void {
   if (outcome === 'timeout') {
     const r = S().timeout_result;
     winner = r === 't_win' ? TEAM_T : r === 'ct_win' ? TEAM_CT : TEAM_NONE;
-    text = { title: 'The VIP did not escape in time', body: winner === TEAM_T ? 'Terrorists win' : winner === TEAM_CT ? 'Counter-Terrorists win' : 'Round draw', team: winner };
+    text = { title: hud.TOKEN.vipNotEscaped, body: winner === TEAM_T ? hud.TOKEN.tsWin : winner === TEAM_CT ? hud.TOKEN.ctsWin : hud.TOKEN.draw, team: winner };
   } else {
     text = OUTCOME_TEXT[outcome];
     winner = text.team;
   }
   roundOver = true;
-  pendingBanner = text;
+  pendingBanner = text.title ? text : null;
   log(`round end: ${outcome} winner=${winner}`);
 
   const reason = winner === TEAM_CT ? CSRoundEndReason.CTS_WIN : winner === TEAM_T ? CSRoundEndReason.TERRORISTS_WIN : CSRoundEndReason.DRAW;
@@ -90,7 +92,7 @@ function endRound(outcome: Outcome): void {
   }
   if (outcome === 'escaped' && S().vip_escape_bonus > 0) vipController()?.AddMoneySpendableNow(S().vip_escape_bonus);
   GameRules.TerminateRound(reason, Console.GetConvarNumber('mp_round_restart_delay') ?? 7);
-  hud.showBanner(text.title, text.body, text.team);
+  if (pendingBanner) hud.showBanner(text.title, text.body, text.team);
 }
 
 // ---- the VIP -------------------------------------------------------------------------------------------------------
@@ -131,15 +133,7 @@ function pickVip(): CSPlayerController | undefined {
 
 function announceRoles(): void {
   const vip = vipController();
-  const name = vip?.GetPlayerName() ?? '';
-  for (const c of Instance.GetAllPlayerControllers()) {
-    const slot = c.GetPlayerSlot();
-    if (slot === vipSlot) hud.notify(slot, heldMoney && heldMoney.amount > 0
-      ? `You are the VIP. Reach the helicopter. Your ${heldMoney.amount} is kept until the round ends.`
-      : 'You are the VIP. Reach the helicopter on the helipad.', 6);
-    else if (c.GetTeamNumber() === TEAM_CT) hud.notify(slot, vip ? `Escort ${name} to the helicopter` : 'No VIP this round', 6);
-    else if (c.GetTeamNumber() === TEAM_T) hud.notify(slot, vip ? `Assassinate the VIP, ${name}` : 'No VIP this round', 6);
-  }
+  hud.setVip(vip ? { slot: vip.GetPlayerSlot(), name: vip.GetPlayerName() } : undefined);
 }
 
 function holdVipMoney(c: CSPlayerController): void {
@@ -167,7 +161,13 @@ function connectEscape(): void {
   for (const zone of zones) {
     escapeOutput = Instance.ConnectOutput(zone, 'OnStartTouch', ({ activator }) => {
       if (!isLive() || !(activator instanceof CSPlayerPawn)) return;
-      if (slotOfPawn(activator) === vipSlot && activator.IsAlive()) endRound('escaped');
+      const slot = slotOfPawn(activator);
+      if (slot === vipSlot && activator.IsAlive()) { endRound('escaped'); return; }
+      // 1.6's escape-zone hints, once per player per round.
+      if (slot === undefined || zoneHinted.has(slot)) return;
+      zoneHinted.add(slot);
+      const team = activator.GetTeamNumber();
+      if (team === TEAM_CT || team === TEAM_T) hud.hint(slot, team === TEAM_CT ? hud.TOKEN.zoneHintCt : hud.TOKEN.zoneHintT);
     });
   }
   for (const r of Entities.FindByName(ENT.escapeRadar)) {
@@ -200,6 +200,7 @@ Instance.OnRoundStart(() => {
   roundOver = false;
   pendingBanner = null;
   hud.resetHud();
+  zoneHinted.clear();
   if (GameRules.IsWarmupPeriod()) {
     Console.SetConvar('mp_ignore_round_win_conditions', false);
     return;
@@ -215,7 +216,6 @@ Instance.OnRoundStart(() => {
     const p = livingPawn(vip);
     if (p) equipVip(p);
     holdVipMoney(vip);
-    hud.setVipTag(vipSlot, true, 'Reach the helicopter on the helipad');
     log(`VIP is ${vip.GetPlayerName()} (slot ${vipSlot})`);
   } else {
     log('no CT alive: no VIP this round');
@@ -247,7 +247,7 @@ Instance.OnRoundEnd(({ winningTeam, reason }) => {
   releaseVipMoney();
   const p = vipPawn();
   if (p) p.Unglow();
-  if (vipSlot !== null) hud.setVipTag(vipSlot, false);
+  hud.setVip(undefined);
   if (pendingBanner) hud.showBanner(pendingBanner.title, pendingBanner.body, pendingBanner.team);
 });
 
@@ -289,7 +289,6 @@ Instance.OnWeaponPickup(({ weapon }) => {
     owner.DropWeapon(weapon);
     if (!closedWeapons.has(weapon)) Instance.EntFireAtTarget(weapon, 'ToggleCanBePickedUp');
     closedWeapons.set(weapon, null);
-    hud.notify(slot, 'The VIP cannot pick up weapons');
   });
 });
 

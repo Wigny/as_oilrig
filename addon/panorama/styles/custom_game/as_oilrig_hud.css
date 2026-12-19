@@ -1,79 +1,92 @@
-/* as_oilrig VIP mode HUD. Colours follow docs/art-direction.md: CT blue, T ochre, VIP rescue orange. */
+/* as_oilrig VIP mode HUD.
+   Placement rule: anchor to screen regions the stock HUD leaves free (screen centre between rounds, the middle of the
+   left edge, low centre), never offset against a stock panel's size. Stock overlays (scoreboard, buy menu, team menu,
+   team intro, end of match) hide everything, using the state classes the engine sets on an ancestor panel.
+   Fonts and the blurred backdrop come from CS2's own csgostyles.vcss, so the panels look and scale like stock HUD.
+   Colours follow docs/art-direction.md: CT blue, T ochre, VIP rescue orange. */
 .Root {
     width: 100%;
     height: 100%;
 }
 
-.Hidden {
-    opacity: 0;
-}
-
-/* Round-end reason, just under the stock win panel (which only knows stock reasons). Panorama px are 1080p-based. */
-#banner {
-    horizontal-align: center;
-    margin-top: 290px;
-    flow-children: down;
-    padding: 10px 28px;
-    background-color: #0b1620dd;
-    border-top: 2px solid #f26a1b;
+#banner, #hint, #vip_info {
     transition-property: opacity;
     transition-duration: .2s;
     opacity: 1;
+}
+.Hidden { opacity: 0; }
+.HUD_SCOREBOARD_VISIBLE .Root, .HUD_BUYMENU_VISIBLE .Root, .HUD_TEAMMENU_VISIBLE .Root,
+.HUD_TEAMINTRO_VISIBLE .Root, .HUD_ENDOFMATCH_VISIBLE .Root { opacity: 0; }
+
+/* Round end: the VIP outcome, centred like Valve's Rush panel; shown for a few seconds. */
+#banner {
+    horizontal-align: center;
+    vertical-align: center;
+    flow-children: down;
+    width: fit-children;
+    height: fit-children;
+    padding: 12px 32px;
+    background-color: hud-blur-bg-color;
+    border-top: 3px solid #f26a1b;
     &.Hidden { opacity: 0; }
-    &.CT { border-top: 2px solid #5d8fd8; }
-    &.T { border-top: 2px solid #d8a23a; }
+    &.CT { border-top: 3px solid #5d8fd8; }
+    &.T { border-top: 3px solid #d8a23a; }
 }
 .BannerTitle {
     horizontal-align: center;
-    font-size: 30px;
+    font-family: Stratum2, 'Arial Unicode MS';
     font-weight: bold;
-    letter-spacing: 2px;
+    font-size: 34px;
+    letter-spacing: 1px;
     color: #ffffff;
     text-transform: uppercase;
 }
 .BannerBody {
     horizontal-align: center;
-    font-size: 18px;
+    font-family: Stratum2, 'Arial Unicode MS';
+    font-weight: medium;
+    font-size: 22px;
     color: #d6dde4;
 }
 
-/* Short notices: restricted weapon, VIP chosen, ... */
-#notice {
+/* Hints (e.g. entering the escape zone), low centre. */
+#hint {
     horizontal-align: center;
     vertical-align: bottom;
-    margin-bottom: 180px;
-    padding: 6px 16px;
-    background-color: #000000aa;
-    transition-property: opacity;
-    transition-duration: .2s;
-    opacity: 1;
+    margin-bottom: 25%;
+    max-width: 40%;
+    padding: 8px 18px;
+    background-color: hud-blur-bg-color;
     &.Hidden { opacity: 0; }
 }
-.NoticeText {
-    font-size: 18px;
+.HintText {
+    font-family: Stratum2, 'Arial Unicode MS';
+    font-weight: medium;
+    font-size: 20px;
     color: #ffffff;
+    text-align: center;
 }
 
-/* Shown only to the VIP, under the radar (the bottom-left corner belongs to chat and money). */
-#vip_tag {
+/* Who the VIP is, for everyone, middle of the left edge (free in the stock HUD). Highlighted for the VIP. */
+#vip_info {
     horizontal-align: left;
-    vertical-align: top;
-    margin-left: 16px;
-    margin-top: 290px;
+    vertical-align: center;
     flow-children: down;
-    padding: 6px 12px;
-    background-color: #f26a1bcc;
-    transition-property: opacity;
-    transition-duration: .2s;
-    opacity: 1;
+    padding: 8px 14px;
+    background-color: hud-blur-bg-color;
+    border-left: 3px solid #f26a1b;
     &.Hidden { opacity: 0; }
+    &.Self { background-color: #f26a1bcc; }
 }
 .VipTitle {
-    font-size: 26px;
+    font-family: Stratum2, 'Arial Unicode MS';
     font-weight: bold;
+    font-size: 26px;
     color: #ffffff;
 }
-.VipHint {
-    font-size: 15px;
+.VipName {
+    font-family: Stratum2, 'Arial Unicode MS';
+    font-weight: medium;
+    font-size: 18px;
     color: #ffffff;
 }

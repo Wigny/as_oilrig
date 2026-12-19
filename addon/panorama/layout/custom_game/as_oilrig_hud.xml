@@ -1,19 +1,22 @@
 <root>
 	<styles>
+		<include src="s2r://panorama/styles/csgostyles.vcss" />
 		<include src="file://{resources}/styles/custom_game/as_oilrig_hud.css" />
 	</styles>
 
+	<!-- Every text here is one of CS2's own localization tokens (translated by the game into the player's language),
+	     a player name, or "VIP". Workshop addons can't ship their own localization (docs/review-log.md, problem 5). -->
 	<Panel class="Root" hittest="false">
 		<Panel id="banner" class="Hidden" hittest="false">
 			<Label id="banner_title" class="BannerTitle" text="{s:title}" />
 			<Label id="banner_body" class="BannerBody" text="{s:body}" />
 		</Panel>
-		<Panel id="notice" class="Hidden" hittest="false">
-			<Label id="notice_text" class="NoticeText" text="{s:text}" />
+		<Panel id="hint" class="Hidden" hittest="false">
+			<Label id="hint_text" class="HintText" text="{s:text}" />
 		</Panel>
-		<Panel id="vip_tag" class="Hidden" hittest="false">
+		<Panel id="vip_info" class="Hidden" hittest="false">
 			<Label class="VipTitle" text="VIP" />
-			<Label id="vip_hint" class="VipHint" text="{s:hint}" />
+			<Label id="vip_name" class="VipName" text="{s:name}" />
 		</Panel>
 	</Panel>
 </root>

@@ -24,6 +24,9 @@
 | `mp_restartgame` from round 0 with a hold | No extra money | ✅ (held $4000 again, not $8000) |
 | VIP is given an AK | Dropped after the event, notice | ✅ |
 | VIP walks through the dropped AK | No new pickup (it was re-picked repeatedly before the fix) | ✅ |
+| HUD: VIP panel (as VIP) | Left edge, "VIP" + name, highlighted, Stratum2 | ✅ |
+| HUD: escape banner (Brazilian client) | "O VIP ESCAPOU! / Vitória dos Contraterroristas!" | ✅ |
+| HUD: non-VIP view, zone hint, scoreboard hiding | | not run (CS2 hung) |
 | Deaths: enemy kill, fall, `hurtme`, `kill` | Kill event ends the round (no fallback) | ✅ |
 | Dead CT takes over the VIP bot, escapes | Escape, bonus to the VIP bot | ✅ |
 | Dead CT takes over the VIP bot, dies | Assassinated | ✅ |
