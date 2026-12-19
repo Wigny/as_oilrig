@@ -254,8 +254,9 @@ to in game.
 | Helipad | Rebuilt as an offshore helideck (thin deck on girders and struts, net, lights, markings, skirt, ramp, steel stair, stand-in helicopter) |
 | Outside | First pass: stock pipe railings with clip, steel columns and belts on the deck walls, crates, braces, derrick bracing, pipe runs, the real-rig pieces. Open: roof overhangs and chamfers (change standing areas; after an in-game look), north-west exterior stairs, south-west platform |
 | Interiors | First pass: 23 ceiling I-beams in the tall rooms (only where the ceiling is 160+ above the floor and nothing to jump from within 64), stock crates. Walls are treated area by area (pilasters would narrow corridors) |
+| Side (upper compartment) | Rebuilt as a pump room (`map/areas/side.mjs`): same rooms, doors and duct mouth; lined walls (dark lower band, painted panels), steel columns, ceiling ribs, door frames, a pipe run with a valve, an electrical cabinet, fluorescent lights, walkway lines. Routes walked in game. Open: wear and decals, the lower walkway |
 | Fixes | Moon-pool stair, Basement ladder stair, four vents lifted to 64, a step into the upper duct |
-| CTSpawn, Basement, Middle, Ramp, Side, Roofs, sea and skybox | Still the original's cells |
+| CTSpawn, Basement, Middle, Ramp, Side's lower walkway, Roofs, sea and skybox | Still the original's cells |
 
 Order: the remaining areas; then sea, sky and light (lighting builds need a ray-tracing GPU).
 

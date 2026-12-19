@@ -41,6 +41,11 @@ sloping hull at the north end of the gallery, not a passage; it goes with the Ba
 ## Log
 
 ### 2026-12-19
+- **Surfaces and prop collision** (owner): the final map must not look tile-ish, and props must be placed right with
+  collision that never traps: overhead and small props are visual only; floor and wall props collide as plain,
+  smooth shapes off the routes.
+- **Side rebuilt first** (Claude): the area best measured after the duct tests. The upper compartment is a pump room;
+  the original's rooms, doors (64 wide, as in 1.6) and duct mouth are kept to the unit.
 - **Repo reorganised** (owner): folders by purpose, one README and four docs that don't disagree.
 - **Side upper duct mouth** (Claude): the 32-unit ledge into it (a crouch-jump in 1.6) gets a 16-unit step, so it's
   walk up and crouch in (no step over 18 on a route).
