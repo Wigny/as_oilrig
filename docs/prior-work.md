@@ -41,6 +41,34 @@ The only shipped round-based mode that replaces the stock win rules with a scrip
   `CS_OnBuy`) that denies the purchase. cs_script has no equivalent hook.
 - **CS 1.6:** the game code itself denied the VIP's purchases.
 
+## OrelStealth's VIP Revamped (Workshop 3711702590, "VIP | Vertigo"), studied 2026-12-19
+
+Study only, nothing copied. Read from the item's files without running them: configs, Panorama layouts and styles,
+and the string table of its script (`scripts/vscripts/orelstealth_dev.js`, 447 KB, obfuscated, so mechanisms are
+inferred from names and API calls, not read line by line).
+
+**How it's built**
+- Not a map: an addon that runs on stock maps (Vertigo, Dust2, Inferno, ...). `addoninfo.txt` names the map and a
+  `custom_cfg`; that cfg runs `spawn_group_load prefabs/vip_entities` to add its entities, then sets the mode's
+  convars. **So a Workshop item can ship its own server config.** That answers our open "settings on servers" item.
+- Convars in its cfg: `bot_controllable 0`, `mp_friendlyfire 1`, `mp_default_team_winner_no_objective 2`, round
+  2:15, freeze 10 s, restart delay 5 s, `mp_give_player_c4 0`, `mp_items_prohibited 55,56` (defuse kit items),
+  health shots (3 max, +25), `mp_spawnprotectiontime 0`.
+
+**Their decisions next to ours**
+| Topic | VIP Revamped | Ours | Take-away |
+|---|---|---|---|
+| VIP can't buy | Moves buy zones: per-player CT buy zones parented to the CTs (`buyzone_ct_player_`, `ParentBuyzone`, `move_buyzone`, `OnEndTouch CT buyzone`), plus an `IsBuyMenuOpen` check and the hint "Your gear is limited. You can't buy." | Money held for the round | Theirs moves map entities with players: more moving parts than ours. Keep ours. Their hint text is a good idea: tell the VIP why buying fails. |
+| VIP pickup | `DisablePickup` / `EnablePickup` via `ToggleCanBePickedUp`, `pickup_delayed` | Same input, reopened when the VIP leaves | Confirms our approach and its known side effect. |
+| Escape zone | A helicopter landing at a random spot, with a flight timer, a HUD bar and "intel" that reveals the spot early; `func_hostage_rescue` and hostage events are used (likely the zone or the round-end reason) | Fixed helipad trigger (as in 1.6) | Faithful remake keeps the fixed helipad. The helicopter *arrival* as a visual and sound event could fit our landmark. |
+| Round end | `FireWinCondition` on the map parameters, `TerminateRound`, stock reasons including HOSTAGES_RESCUED | `TerminateRound` with CTS_WIN / TERRORISTS_WIN plus our banner | Worth testing whether a stock reason gives better stock win-panel text than "CTs won without killing Terrorists". |
+| VIP look | Diver agent (`ctm_diver_variant a/b/c`), glow, VIP health shown to the team | Diver agent, glow setting | Same choice. Showing the VIP's health to CTs is worth considering. |
+| VIP kit | Five-SeveN, Zeus, health shot, nades, 150 HP, heavy armor; double fire damage | USP, 200 armor, 1.6 rules | Theirs rebalances; ours is the 1.6 kit. |
+| Bot takeover | Off (`bot_controllable 0`) | Allowed, tested working | Keep ours. |
+| HUD | Several custom layouts (hint, alert, popup, team-intro card, helicopter bar). Builds on **Valve's own HUD stylesheets** (`csgostyles.vcss`, `hud/hudhinttext.vcss`) and stock class names (`hud-hint`, `hud-colorize-wash`). Anchored to screen edges/centre, no offsets against stock panels. Hides itself with `HUD_BUYMENU_VISIBLE`, `HUD_SCOREBOARD_VISIBLE`, `HUD_TEAMINTRO_VISIBLE`, ... | Own styles, pixel offsets against the radar and win panel | **Adopt:** Valve's stylesheets and classes, edge/centre anchoring, hiding with the engine's state classes. |
+| Languages | Own text in English. Place names are passed as stock tokens (`#BombsiteA`, `#Middle`) into a dialog variable (`{s:popup_loc}`), so **a `#token` value of a dialog variable is shown localized** | English strings | Stock tokens work through dialog variables. Our own tokens still need an addon localization file: to test. |
+| Intro | A team-intro card for the VIP ("You are the VIP!") during `mp_team_intro_time` | A short notice | A proper intro card in the stock team-intro moment fits. |
+
 ## Still to study
 
 - The `ar_baggage` script (decompiled alongside Rush) for Arms Race weapon handling.
