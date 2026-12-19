@@ -42,6 +42,8 @@ sloping hull at the north end of the gallery, not a passage; it goes with the Ba
 
 ### 2026-12-19
 
+- **CT spawn rebuilt as crew quarters, structure kept.** Its cells carry play (two floors, two ramps, a ladder, the two-level strip), so only the boxy parts were replaced: the square pillars by H-section columns on the same footprints, the flat rails by railings. Walls got linings with every door and window kept; furniture stands against walls, clear of all 15 CT spawns; chairs, the bench, pipes, lights and signs are non-solid. The train lockers are purple in CS2, so grey cabinets are used. **The window jump from the catwalk is closed in CS2 by player size**: the slot has a hazard bar across it, leaving gaps of 32 and 36, which a 36-tall crouched 1.6 player fit and a 54-tall CS2 player does not. That is the fix design.md asked for, so the window stays unchanged, as a sightline.
+
 - **Side's lower walkway rebuilt; the machine is a pump skid.** The 1.6 block becomes a motor, a coupling guard and a pump casing on a steel skid, within the block's footprint and top (-288), so every jump onto it still works; the pipe north keeps the 1.6 beam's walkable top (-312), with a flat clip so it is not a round trap. Stock worn materials only: tinted copies of stock painted metal came out black in CS2, so the flat `rig_paint_yellow` stays only on thin walkway lines. Walked: the walkway end to end, the lower duct mouth crouched, onto the pipe, out and back, up onto the casing.
 - **Surfaces and prop collision** (owner): the final map must not look tile-ish, and props must be placed right with
   collision that never traps: overhead and small props are visual only; floor and wall props collide as plain,

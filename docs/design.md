@@ -90,7 +90,7 @@ Timings below are from the CZ nav at 250 u/s (`reference/timings.txt`), to re-me
 
 | Problem in the original | Fix | Status |
 |---|---|---|
-| **Ts spawn next to CTs**: 6 of 21 T spawns inside the rig; a T reaches CT spawn in 6.5 s | All T spawns topside, each at least ~12 s from the CT spawn exits; cut or slow the window jump into CT spawn | 3 inside spawns moved to the main deck (`map/data/spawn_fixes.json`); window jump: with the CTSpawn rebuild |
+| **Ts spawn next to CTs**: 6 of 21 T spawns inside the rig; a T reaches CT spawn in 6.5 s | All T spawns topside, each at least ~12 s from the CT spawn exits; cut or slow the window jump into CT spawn | 3 inside spawns moved to the main deck (`map/data/spawn_fixes.json`); window jump: closed in CS2 by player size (the slot's gaps are 32 and 36, a crouched CS2 player is 54); the window stays as a sightline |
 | **One zone Ts reach first**: VIP 34 s, nearest T 6.6 s, 7 T spawns within 9 s | Wider zone (a 120 × 300 strip beside the helicopter); a second way up so one angle can't hold it; cover on the pad; tune `mp_roundtime` (start at 2:30) | Wider zone and a steel stair from the north strip done (both walked in game); cover and round time: playtests |
 | **Ts hold all the high ground**: Tower to zone about 2000 units, one AWP covers the finish | Keep the Tower; cover on the helipad and approach so it sees part of the route; give CTs a way up to at least one roof; every T spawn reachable by CTs | To do with the roof pass |
 | **Too dark, camping nooks** | CS2 lighting readability: no pitch-black corners, lights at corners and ladder tops; cut dead-end nooks or give them a second way in | Lighting pass (needs a ray-tracing GPU) |
@@ -256,7 +256,8 @@ to in game.
 | Interiors | First pass: 23 ceiling I-beams in the tall rooms (only where the ceiling is 160+ above the floor and nothing to jump from within 64), stock crates. Walls are treated area by area (pilasters would narrow corridors) |
 | Side | Rebuilt (`map/areas/side.mjs`). Upper compartment: a pump room with the same rooms, doors and duct mouth; lined walls (dark lower band, painted panels), steel columns, ceiling ribs, door frames, a pipe run with a valve, an electrical cabinet, fluorescent lights, walkway lines, rust and dirt decals. Lower walkway: lined walls, columns, I-beams, bell lights, a hazard band at the open edge; the 1.6 machine is now a pump skid (motor, coupling guard, casing) in the same footprint and height, its pipe north over the Basement walkable as the 1.6 beam was. All routes walked in game |
 | Fixes | Moon-pool stair, Basement ladder stair, four vents lifted to 64, a step into the upper duct |
-| CTSpawn, Basement, Middle, Ramp, Roofs, sea and skybox | Still the original's cells |
+| CTSpawn | Rebuilt (`map/areas/ctspawn.mjs`) as crew quarters on the original's structure: hold, deck, ramps, ladder, strip and catwalk unchanged. H-section steel columns, lined walls with every opening kept, Vertigo railings on the deck edge, a ramp handrail, fluorescent and bell lights, grey lockers, a mess table, shelving, a clad vent housing, pipes, wear. Ramps, ladder, strip doors and the Basement door walked in game |
+| Basement, Middle, Ramp, Roofs, sea and skybox | Still the original's cells |
 
 Order: the remaining areas; then sea, sky and light (lighting builds need a ray-tracing GPU).
 
