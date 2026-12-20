@@ -33,7 +33,7 @@ const onModel = (p, self) => hulls.some((h) => h.m !== self && p.every((v, k) =>
 const solid = (p) => solidAt(cells, p) || inBox(p);
 
 // Small hanging or wall-mounted things are meant to touch what they hang from.
-const ATTACHED = /cable|bell_light|light|lamp|sign|corkboard|extinguisher|gauge|railing|wire|hook|crane|pipe|vent|net|davit|electrical_box|antennakit/i;
+const ATTACHED = /cable|bell_light|light|lamp|sign|corkboard|extinguisher|gauge|railing|wire|hook|crane|pipe|vent|net|davit|electrical_?box|antennakit/i;
 let problems = 0;
 for (const m of models) {
   const f = facts.get(m.model);
