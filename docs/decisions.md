@@ -42,6 +42,18 @@ sloping hull at the north end of the gallery, not a passage; it goes with the Ba
 
 ### 2026-12-20
 
+- **No room left empty: set dressing along every wall** (Claude, after the owner pointed at the CS:GO port by BARS and
+  zephire, Workshop 2551679105: "no ambient never looks empty … when props don't hurt the gameplay"). That port is a
+  reference for density only (its rooms carry lockers, control panels, shelves, papers, signs; nothing of it is used).
+  `map/areas/dressing.mjs` walks every wall a walkable floor runs along (nav area edges with a wall just beyond) and
+  places stock props in the theme of the place: control panels and machinery in Middle and the Basement, lockers and
+  plans in the halls, lockers, a snack machine and a clock in the crew quarters. Gameplay rules: flush to a solid
+  wall, never across an opening, clear of spawns, ladders, buttons, the elevator and other props; mounted items
+  anywhere, standing ones only where 136 of floor stays free in front, machinery only in corners of big rooms with
+  224 free. 341 props. Not on the topside decks yet (next, with the walkway markings).
+- **Train's sky is no storm** (owner asked). Tried in game: `sky_de_train03` is a hazy pale-blue day. Other stock
+  candidates by name (`sky_overcast_01`, `sky_rain_night_01`) are overcast or night, not a storm at sunset; the tinted
+  sunset stays.
 - **Every area its own surfaces, not one global texture swap** (Claude, after the owner: "on official cs2 maps … every
   place is unique and distinguishable"; "I don't want to play inside a metal box"). Before, each 1.6 texture family took
   one CS2 material everywhere (one rust on 630 faces, one hull plate on 492) and every interior had the same lining.

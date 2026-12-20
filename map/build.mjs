@@ -50,3 +50,8 @@ console.log(`sky: ${sky.write(outDir)} ops`);
 const replaced = path.join(outDir, 'replaced.json');
 fs.writeFileSync(replaced, JSON.stringify(regions));
 execFileSync(process.execPath, [path.join(here, 'original', 'ref_ops.mjs'), facesPath, cellsPath, outDir, replaced, 'original', path.join(here, 'data', 'spawn_fixes.json')], { stdio: 'inherit' });
+
+// Last: set dressing reads every other package to keep clear of what they place.
+const dressing = await import('./areas/dressing.mjs');
+dressing.write(outDir, { cellsPath, carved, navPath: path.join(here, '..', 'reference', 'nav_areas.json'),
+  factsPath: path.join(outDir, '..', '..', '..', 'src', 'cs2map', 'data', 'props', 'facts.jsonl') });
