@@ -48,3 +48,31 @@ export const AREAS = [
 const inBox = (p, b) => p[0] > b.mins[0] && p[0] < b.maxs[0] && p[1] > b.mins[1] && p[1] < b.maxs[1] && p[2] > b.mins[2] && p[2] < b.maxs[2];
 export const areaAt = (p) => AREAS.find((a) => inBox(p, a));
 export const area = (name) => AREAS.find((a) => a.name === name);
+
+// Topside buildings: each deckhouse module clad in its own colour, as real platforms paint them (white quarters,
+// yellow and orange process modules), so a player knows which block he is at by its colour. The cladding is tintable
+// corrugated sheet (it shows any mesh tint cleanly) over a rusted plinth band. Boxes hold the buildings' own walls
+// (from the original's cells); the first that holds a point just behind a wall face wins.
+const CLAD = 'materials/metal/hr_metal/hr_metal_corrugated_001b_tint.vmat';
+export const BUILDINGS = [
+  { name: 'stair tower', mins: [-280, -696, -150], maxs: [56, -264, 200], tint: [1, 0.78, 0.22] },
+  { name: 'quarters', mins: [-136, -120, -150], maxs: [648, 408, 150], tint: [0.9, 0.9, 0.86] },
+  { name: 'elevator block', mins: [-600, -1208, -150], maxs: [56, -568, 80], tint: [0.86, 0.36, 0.2] },
+  { name: 'process shed', mins: [176, -976, -150], maxs: [896, -280, 70], tint: [0.42, 0.58, 0.74] },
+  { name: 'south module', mins: [32, -1816, -150], maxs: [648, -1352, 200], tint: [0.46, 0.62, 0.44] },
+  { name: 'helipad base', mins: [1400, -728, -150], maxs: [1544, -264, -36], tint: [0.7, 0.7, 0.68] },
+].map((b) => ({ ...b, palette: { panel: CLAD, panelTint: b.tint, band: RUST_BAND, blend: true } }));
+export const buildingAt = (p) => BUILDINGS.find((b) => inBox(p, b));
+
+// Open decks: their floor faces take the deck's plate (the point just above the face decides); worn rust patches by
+// vertex paint, so a big deck is never one flat repeat. Roofs everywhere take the painted roof metal with rusted patches.
+export const DECKS = [
+  // Under the process shed's roof (the T start): the Nuke steel floor with its drain channels.
+  { name: 'process shed floor', mins: [192, -960, -150], maxs: [888, -288, -16], floor: HR + 'hr_metal_floor_001.vmat' },
+  // Along the quarters' south wall: the dark Nuke plates.
+  { name: 'quarters walk', mins: [-136, -280, -150], maxs: [648, -96, 0], floor: HR + 'hr_metal_floor_002.vmat' },
+  // The main deck and everything else topside: Cache's dusty diamond plate, rust in patches.
+  { name: 'main deck', mins: [-760, -1960, -150], maxs: [2160, 560, 420], floor: 'materials/de_cache/metal/ch2_metal_diamondplate_rust_dust_blend.vmat' },
+];
+export const ROOF = 'materials/de_train/hr_train_s2/hrts2_blend_roofmetal01_roofmetal01rusted.vmat';
+export const deckAt = (p) => DECKS.find((d) => inBox(p, d));

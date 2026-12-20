@@ -9,7 +9,7 @@
 // Usage: node map/original/ref_ops.mjs <faces.json> <cells.json> <out dir> [replaced.json] [package prefix] [spawn_fixes.json]
 import fs from 'node:fs';
 import path from 'node:path';
-import { areaAt, AREAS } from '../areas/palettes.mjs';
+import { areaAt, AREAS, deckAt, DECKS, ROOF } from '../areas/palettes.mjs';
 
 const [, , facesPath, cellsPath, outDir, replacedPath, prefix = 'world', spawnFixPath] = process.argv;
 const spawnFix = spawnFixPath ? JSON.parse(fs.readFileSync(spawnFixPath, 'utf8')) : { remove_t: [], add_t: [] };
@@ -64,7 +64,7 @@ const famOf = (tex) => (FAMILY.find(([re]) => re.test(tex === 'aaatrigger' ? 'ts
 const AREA_WALL = new Set(['ref_hull_light', 'ref_hull_dark', 'ref_moss', 'ref_tech', 'ref_red', 'ref_rust']);
 const AREA_FLOOR = new Set(['ref_rust', 'ref_deck', 'ref_concrete', 'ref_hull_light', 'ref_hull_dark', 'ref_moss', 'ref_tech', 'ref_red']);
 let repainted = 0, blended = 0, meshN = 0;
-const AREA_MATS = new Set(AREAS.flatMap((a) => [a.walls, a.floor]));
+const AREA_MATS = new Set([...AREAS.flatMap((a) => [a.walls, a.floor]), ...DECKS.map((d) => d.floor), ROOF]);
 const areaFace = (fc) => AREA_MATS.has(fc.material);
 const material = (texIn) => {
   let tex = texIn;
@@ -132,6 +132,10 @@ for (const g of cellModels) {
         const fam = famOf(f.tex);
         if (ar && n[2] > 0.7 && AREA_FLOOR.has(fam)) fmat = ar.floor;
         else if (ar && Math.abs(n[2]) < 0.3 && AREA_WALL.has(fam)) fmat = ar.walls;
+        // Topside: floors at deck level take their deck's plate; tops higher up are roofs (1.6 used hull and gravel
+        // textures for both), painted roof metal with rusted patches.
+        else if (!ar && n[2] > 0.7 && fc[2] < -100 && AREA_FLOOR.has(fam) && deckAt(fc.map((x, k) => x + n[k] * 8))) fmat = deckAt(fc.map((x, k) => x + n[k] * 8)).floor;
+        else if (!ar && n[2] > 0.7 && fc[2] >= -40 && (fam === 'ref_roof' || fam === 'ref_hull_light' || fam === 'ref_hull_dark')) fmat = ROOF;
         if (fmat !== mat) repainted++;
       }
       if (ring.length >= 3) faces.push({ vertices: ring, material: fmat, ...(textured ? { uv: { mode: 'world', scale: 'auto' } } : {}) });

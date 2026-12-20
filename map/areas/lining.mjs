@@ -58,7 +58,8 @@ export function loadCells(cellsPath, carved) {
 export const solidAt = (cells, p) => cells.some((c) => p[0] > c.lo[0] && p[0] < c.hi[0] && p[1] > c.lo[1] && p[1] < c.hi[1] && p[2] > c.lo[2] && p[2] < c.hi[2]
   && c.planes.every(({ n, d }) => dot(n, p) - d < -0.5));
 
-export function lineInteriors({ cellsPath, boxes, skip = [], carved = [] }) {
+// paletteAt(front, back): optional; picks the palette from the points in front of and behind a face (null: not lined).
+export function lineInteriors({ cellsPath, boxes, skip = [], carved = [], paletteAt = null, decals = true }) {
   const cells = loadCells(cellsPath, carved);
   const inside = (p) => boxes.some((b) => inBox(p, b)) && !skip.some((b) => inBox(p, b));
   const ops = [];
@@ -105,7 +106,8 @@ export function lineInteriors({ cellsPath, boxes, skip = [], carved = [] }) {
             if (solidAt(cells, at((ua + ub) / 2, (za + Math.min(zb, za + 64)) / 2, 32))) continue;
             const floor = solidAt(cells, at((ua + ub) / 2, za - 4));
             const mid = at((ua + ub) / 2, (za + Math.min(zb, za + 64)) / 2);
-            const P = boxes.find((b) => inBox(mid, b))?.palette || DEFAULT_PALETTE;
+            const P = paletteAt ? paletteAt(mid, at((ua + ub) / 2, (za + Math.min(zb, za + 64)) / 2, -4)) : boxes.find((b) => inBox(mid, b))?.palette || DEFAULT_PALETTE;
+            if (!P) continue;
             const face = (sign > 0 ? '+' : '-') + 'xy'[ax];
             const piece = (depth, zz0, zz1, mat, tint, blend) => {
               if (zz1 - zz0 < 1) return;
@@ -120,7 +122,7 @@ export function lineInteriors({ cellsPath, boxes, skip = [], carved = [] }) {
             if (floor) { piece(BAND, za, Math.min(zb, za + BAND_H), P.band, P.bandTint, P.blend); piece(LINE, za + BAND_H, zb, P.panel, P.panelTint, P.blend); }
             else piece(LINE, za, zb, P.panel, P.panelTint, P.blend);
             // Wear along walls with a floor: about one mark per 200 units, none on short pieces.
-            if (floor && ub - ua >= 96 && zb - za >= 96) {
+            if (decals && floor && ub - ua >= 96 && zb - za >= 96) {
               const normal = [0, 0, 0]; normal[ax] = sign;
               for (let u = ua + 48; u < ub - 48; u += 200) {
                 const r = hash(ax, sign, plane, Math.round(u));
