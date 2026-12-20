@@ -6,6 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { lineInteriors, hangLights, loadCells } from './lining.mjs';
+import { area } from './palettes.mjs';
 
 export const REGIONS = [];
 export const BOXES = [
@@ -18,7 +19,7 @@ export const BOXES = [
   { name: 'Stairwell (upper)', mins: [-266, -578, -150], maxs: [42, -272, 100] },
   // SideHall: inside its own walls only (the south wall at y -110 faces the outdoor deck, so the box starts at -100).
   { name: 'SideHall', mins: [-120, -100, -150], maxs: [635, 395, 40] },
-];
+].map((b) => ({ ...b, palette: area(b.name).palette }));
 
 // Equipment against walls and in corners, clearances measured on the cells (dev: probe floor and walls first).
 // Only wall panels here (12-13 deep, they narrow nothing): dev/cover_spots.mjs finds no lane in these halls that

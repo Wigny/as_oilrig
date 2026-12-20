@@ -5,9 +5,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { lineInteriors, hangLights, loadCells } from './lining.mjs';
+import { area } from './palettes.mjs';
 
 export const REGIONS = [];
-export const BOX = { mins: [-110, -1140, -700], maxs: [1390, -140, -380] };
+// The Basement's own paint comes from palettes.mjs (every place distinguishable).
+export const BOX = { mins: [-110, -1140, -700], maxs: [1390, -140, -380], palette: area('Basement').palette };
 
 // Cover, not filler (owner, 2026-12-19: big props must serve play, like Inferno's banana car). dev/cover_spots.mjs
 // finds one strong spot: outside the CT-spawn door, where the lane west of the moon pool runs 1288 units south to

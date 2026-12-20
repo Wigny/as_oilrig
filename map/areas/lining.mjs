@@ -8,10 +8,15 @@
 //   skip: boxes never lined (rooms rebuilt by hand); carved: the regions whose cells the remake leaves out.
 import fs from 'node:fs';
 
-const M = {
+// Default look; an area box may carry its own `palette` so no two areas read the same (docs/decisions.md 2026-12-19:
+// every place distinguishable, Vertigo-like). A palette: { panel, band, panelTint?, bandTint?, blend? }. Tints are mesh
+// tints (they show on the Nuke hr_metal walls, not on the train panels); blend=true paints worn patches (the second
+// layer of a blend material) by vertex paint: along the floor, at the corners and in seeded noise.
+export const DEFAULT_PALETTE = {
   panel: 'materials/de_train/hr_train_s2/metal/hrts2_metal_panelling_02_paint.vmat',
   band: 'materials/de_train/hr_train_s2/hrts2_blend_metalpanelling01-painted_green_stripe.vmat',
 };
+let refN = 0;
 const LINE = 2, BAND = 3, BAND_H = 48, STEP = 8;
 // Wear: stock decals, placed by a hash of the position so a rebuild puts them in the same places.
 const WEAR = {
@@ -99,15 +104,21 @@ export function lineInteriors({ cellsPath, boxes, skip = [], carved = [] }) {
             // Cracks between cells (less than a player's width open in front) are left bare.
             if (solidAt(cells, at((ua + ub) / 2, (za + Math.min(zb, za + 64)) / 2, 32))) continue;
             const floor = solidAt(cells, at((ua + ub) / 2, za - 4));
-            const piece = (depth, zz0, zz1, mat) => {
+            const mid = at((ua + ub) / 2, (za + Math.min(zb, za + 64)) / 2);
+            const P = boxes.find((b) => inBox(mid, b))?.palette || DEFAULT_PALETTE;
+            const face = (sign > 0 ? '+' : '-') + 'xy'[ax];
+            const piece = (depth, zz0, zz1, mat, tint, blend) => {
               if (zz1 - zz0 < 1) return;
               const lo = [0, 0, zz0], hi = [0, 0, zz1];
               lo[ax] = sign > 0 ? plane : plane - depth; hi[ax] = sign > 0 ? plane + depth : plane;
               lo[ux] = ua; hi[ux] = ub;
-              ops.push({ op: 'add_mesh', name: 'interior lining', shape: { shape: 'box', mins: lo, maxs: hi }, material: mat });
+              const ref = `lining${refN++}`;
+              ops.push({ op: 'add_mesh', name: 'interior lining', ref, shape: { shape: 'box', mins: lo, maxs: hi }, material: mat });
+              if (tint) ops.push({ op: 'texture_faces', id: '@' + ref, faces: 'all', mesh_tint: tint });
+              if (blend && /blend/.test(mat) && ub - ua >= 48 && zz1 - zz0 >= 32) ops.push({ op: 'paint_blend', id: '@' + ref, faces: face, cell: 64, rule: ['bottom', 'corners', 'noise'], radius: 80, seed: Math.floor(hash(lo, hi) * 1000) });
             };
-            if (floor) { piece(BAND, za, Math.min(zb, za + BAND_H), M.band); piece(LINE, za + BAND_H, zb, M.panel); }
-            else piece(LINE, za, zb, M.panel);
+            if (floor) { piece(BAND, za, Math.min(zb, za + BAND_H), P.band, P.bandTint, P.blend); piece(LINE, za + BAND_H, zb, P.panel, P.panelTint, P.blend); }
+            else piece(LINE, za, zb, P.panel, P.panelTint, P.blend);
             // Wear along walls with a floor: about one mark per 200 units, none on short pieces.
             if (floor && ub - ua >= 96 && zb - za >= 96) {
               const normal = [0, 0, 0]; normal[ax] = sign;

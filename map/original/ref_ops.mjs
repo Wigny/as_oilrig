@@ -9,6 +9,7 @@
 // Usage: node map/original/ref_ops.mjs <faces.json> <cells.json> <out dir> [replaced.json] [package prefix] [spawn_fixes.json]
 import fs from 'node:fs';
 import path from 'node:path';
+import { areaAt, AREAS } from '../areas/palettes.mjs';
 
 const [, , facesPath, cellsPath, outDir, replacedPath, prefix = 'world', spawnFixPath] = process.argv;
 const spawnFix = spawnFixPath ? JSON.parse(fs.readFileSync(spawnFixPath, 'utf8')) : { remove_t: [], add_t: [] };
@@ -19,7 +20,7 @@ const replaced = changes.filter((c) => !c.cell);
 let reshaped = 0;
 const data = JSON.parse(fs.readFileSync(facesPath, 'utf8'));
 const cellModels = JSON.parse(fs.readFileSync(cellsPath, 'utf8'));
-const OPS_PER_PACKAGE = 1500;
+const OPS_PER_PACKAGE = 5000;
 
 const FAMILY = [
   [/^tshull[89]|^tshull1|^tshull2|^tsshutters/, 'ref_hull_light'],
@@ -57,6 +58,14 @@ const STOCK = {
   ref_tech: 'materials/de_train/hr_train_s2/metal/hrts2_metal_panelling_02_paint.vmat',
 };
 const textured = prefix !== 'world';
+const famOf = (tex) => (FAMILY.find(([re]) => re.test(tex === 'aaatrigger' ? 'tsroof' : tex)) || [, 'ref_tech'])[1];
+// Families an area repaints (palettes.mjs): its walls and its floors; grates, caution trims, beams, lights, glass,
+// crates and ducts keep their own look everywhere.
+const AREA_WALL = new Set(['ref_hull_light', 'ref_hull_dark', 'ref_moss', 'ref_tech', 'ref_red', 'ref_rust']);
+const AREA_FLOOR = new Set(['ref_rust', 'ref_deck', 'ref_concrete', 'ref_hull_light', 'ref_hull_dark', 'ref_moss', 'ref_tech', 'ref_red']);
+let repainted = 0, blended = 0, meshN = 0;
+const AREA_MATS = new Set(AREAS.flatMap((a) => [a.walls, a.floor]));
+const areaFace = (fc) => AREA_MATS.has(fc.material);
 const material = (texIn) => {
   let tex = texIn;
   if (tex === 'nodraw') return 'materials/tools/toolsnodraw.vmat';
@@ -108,7 +117,24 @@ for (const g of cellModels) {
       // (falls survived, as in 1.6); a lone water face would only render (docs/design.md §7).
       const mat = g.kind === 'water' ? 'materials/liquids/nuke_water.vmat'
         : basin && (f.tex === 'sky' || f.tex === 'nodraw') ? 'materials/de_overpass/metal/rusty_metal_1.vmat' : material(f.tex);
-      if (ring.length >= 3) faces.push({ vertices: ring, material: mat, ...(textured ? { uv: { mode: 'world', scale: 'auto' } } : {}) });
+      let fmat = mat;
+      // In an area with its own palette, the face takes the area's wall or floor (the space in front decides).
+      if (textured && ring.length >= 3 && g.kind !== 'water' && g.classname === 'worldspawn') {
+        const P = ring.map((k) => vertices[k]);
+        const sub = (a, b) => a.map((x, k) => x - b[k]);
+        const a = sub(P[1], P[0]), b = sub(P[2], P[0]);
+        let n = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+        const l = Math.hypot(...n) || 1; n = n.map((x) => x / l);
+        const fc = [0, 1, 2].map((k) => P.reduce((t, v) => t + v[k], 0) / P.length);
+        const cc = [0, 1, 2].map((k) => cell.flatMap((ff) => ff.v).reduce((t, v) => t + v[k], 0) / cell.flatMap((ff) => ff.v).length);
+        if (n.reduce((t, x, k) => t + x * (fc[k] - cc[k]), 0) < 0) n = n.map((x) => -x);
+        const ar = areaAt(fc.map((x, k) => x + n[k] * 8));
+        const fam = famOf(f.tex);
+        if (ar && n[2] > 0.7 && AREA_FLOOR.has(fam)) fmat = ar.floor;
+        else if (ar && Math.abs(n[2]) < 0.3 && AREA_WALL.has(fam)) fmat = ar.walls;
+        if (fmat !== mat) repainted++;
+      }
+      if (ring.length >= 3) faces.push({ vertices: ring, material: fmat, ...(textured ? { uv: { mode: 'world', scale: 'auto' } } : {}) });
     }
     if (faces.length < 4) { skipped++; return; }
     const lo = [0, 1, 2].map((k) => Math.min(...vertices.map((v) => v[k])));
@@ -127,7 +153,14 @@ for (const g of cellModels) {
     if (replaced.some((r) => [0, 1, 2].every((k) => centre[k] >= r.mins[k] && centre[k] <= r.maxs[k]))) { carved++; return; }
     const op = { op: 'add_mesh', name: `ref ${g.classname} ${g.model}.${i}`, shape: { shape: 'mesh', solid: true, vertices, faces } };
     if (g.kind === 'visual') op.options = { physicsType: 'none' };
-    ops.push(op);
+    // Worn patches on the area palettes' blend faces (vertex paint; a floor gets no "bottom" fade, it is all bottom).
+    const worn = faces.map((fc, k) => (/_blend|blend_/.test(fc.material) && areaFace(fc, vertices) ? k : -1)).filter((k) => k >= 0);
+    if (worn.length) {
+      op.ref = `cell${meshN++}`;
+      const flat = worn.some((k) => faces[k].vertices.every((v) => Math.abs(vertices[v][2] - vertices[faces[k].vertices[0]][2]) < 0.5));
+      ops.push(op, { op: 'paint_blend', id: '@' + op.ref, faces: worn, cell: 64, rule: flat ? ['corners', 'noise'] : ['bottom', 'corners', 'noise'], radius: 96, seed: meshN });
+      blended++;
+    } else ops.push(op);
   });
 }
 fs.mkdirSync(outDir, { recursive: true });
@@ -137,7 +170,7 @@ for (let i = 0; i * OPS_PER_PACKAGE < ops.length; i++) {
   fs.writeFileSync(path.join(outDir, `args_${name}.json`), JSON.stringify({ package: name, needs: [], operations: ops.slice(i * OPS_PER_PACKAGE, (i + 1) * OPS_PER_PACKAGE) }));
   packages.push(name);
 }
-const meshCount = ops.length;
+const meshCount = ops.filter((o) => o.op === 'add_mesh').length;
 // ---- entities ----
 const eops = [];
 const box = (m) => ({ mins: m.mins.map(Math.round), maxs: m.maxs.map(Math.round) });
@@ -209,4 +242,4 @@ const kept = eops.filter((o) => { const c = centreOf(o); return !c || !inReplace
 eops.length = 0; eops.push(...kept);
 fs.writeFileSync(path.join(outDir, 'args_entities.json'), JSON.stringify({ package: 'entities', needs: [], operations: eops }));
 for (const r of reshapes) if (r.done !== 1) throw new Error(`reshape ${r.name}: matched ${r.done ?? 0} cells, expected 1`);
-console.log(`${prefix}: ${meshCount} cells (${skipped} degenerate, ${carved} replaced, ${reshaped} reshaped, ${underSky} sky blocks under the hull dropped) in ${packages.join(', ')}; entities: ${eops.length} ops`);
+console.log(`${prefix}: ${meshCount} cells (${skipped} degenerate, ${carved} replaced, ${reshaped} reshaped, ${underSky} sky blocks under the hull dropped, ${repainted} faces in area palettes, ${blended} worn) in ${packages.join(', ')}; entities: ${eops.length} ops`);
