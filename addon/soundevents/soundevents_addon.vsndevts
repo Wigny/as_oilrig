@@ -1,0 +1,352 @@
+<!-- kv3 encoding:text:version{e21c7f3c-8a33-41c5-9977-a76d3a32aa0d} format:generic:version{7412167c-06e9-4698-aff2-e63eb59037e7} -->
+{
+	ambient_example.outdoors = 
+	{
+		base = "amb.soundscapeParent.base"
+		enable_child_events = true
+		soundevent_01 = 
+		[
+			"ambient_example.outdoors.birds",
+			"ambient_example.outdoors.airplanes",
+			"ambient_example.outdoors.wind",
+		]
+	}
+	ambient_example.outdoors.wind = 
+	{
+		base = "amb.looping.stereo.base"
+		volume = 0.7
+		pitch = 0.8
+		vsnd_files_track_01 = "sounds/ambient/dust2/wind_sand_01.vsnd"
+	}
+	ambient_example.outdoors.airplanes = 
+	{
+		base = "amb.intermittent.randomAroundPlayer.base"
+		volume = 0.7
+		randomize_position_min_radius = 2000.0
+		randomize_position_max_radius = 3000.0
+		retrigger_interval_min = 11.0
+		retrigger_interval_max = 30.0
+		vsnd_files_track_01 = 
+		[
+			"sounds/ambient/dust2/airplane_01.vsnd",
+			"sounds/ambient/dust2/airplane_02.vsnd",
+			"sounds/ambient/dust2/airplane_03.vsnd",
+		]
+	}
+	ambient_example.outdoors.birds = 
+	{
+		base = "amb.intermittent.atXYZ.base"
+		volume = 0.5
+		retrigger_interval_min = 1.0
+		retrigger_interval_max = 6.0
+		position = [ 1264.0, -491.0, 64.0 ]
+		vsnd_files_track_01 = 
+		[
+			"sounds/bird_01.vsnd",
+			"sounds/bird_02.vsnd",
+			"sounds/bird_03.vsnd",
+			"sounds/bird_04.vsnd",
+			"sounds/bird_05.vsnd",
+			"sounds/bird_06.vsnd",
+		]
+	}
+	ambient_example.indoors = 
+	{
+		base = "amb.soundscapeParent.base"
+		enable_child_events = true
+		dsp_preset = "reverb_9_mediumChamber"
+		soundevent_01 = 
+		[
+			"ambient_example.indoors.background",
+			"ambient_example.indoors.rockfalls",
+			"ambient_example.indoors.vent",
+		]
+	}
+	ambient_example.indoors.background = 
+	{
+		base = "amb.looping.stereo.base"
+		volume = 0.1
+		vsnd_files_track_01 = "sounds/interior_01.vsnd"
+	}
+	ambient_example.indoors.rockfalls = 
+	{
+		base = "amb.intermittent.randomAroundPlayer.base"
+		volume = 0.7
+		randomize_position_min_radius = 500.0
+		randomize_position_max_radius = 1000.0
+		randomize_position_hemisphere = false
+		retrigger_interval_min = 5.0
+		retrigger_interval_max = 15.0
+		retrigger_radius = 1000.0
+		vsnd_files_track_01 = 
+		[
+			"sounds/ambient/dust2/rockfall_01.vsnd",
+			"sounds/ambient/dust2/rockfall_02.vsnd",
+			"sounds/ambient/dust2/rockfall_03.vsnd",
+			"sounds/ambient/dust2/rockfall_04.vsnd",
+			"sounds/ambient/dust2/rockfall_05.vsnd",
+			"sounds/ambient/dust2/rockfall_06.vsnd",
+			"sounds/ambient/dust2/rockfall_07.vsnd",
+			"sounds/ambient/dust2/rockfall_08.vsnd",
+		]
+	}
+	ambient_example.indoors.vent = 
+	{
+		base = "amb.looping.atXYZ.base"
+		volume = 0.2
+		position = [ 1136.0, 1392.0, 64.0 ]
+		vsnd_files_track_01 = "sounds/vent_01.vsnd"
+		distance_volume_mapping_curve = 
+		[
+			[ 0.0, 1.0, 0.0, 0.0, 2.0, 3.0 ],
+			[ 500.0, 1.0, 0.0, 0.0, 2.0, 3.0 ],
+		]
+	}
+	amb.base = 
+	{
+		type = "csgo_mega"
+		mixgroup = "Amb_Common"
+		occlusion_intensity = 0.0
+		distance_effect_mix = 0.0
+		restrict_source_reverb = true
+		use_distance_unfiltered_stereo_mapping_curve = true
+		use_time_volume_mapping_curve = true
+		distance_volume_mapping_curve = 
+		[
+			[ 0.0, 1.0, -0.00394, -0.00394, 2.0, 3.0 ],
+			[ 300.0, 0.0, -0.002991, -0.002991, 2.0, 3.0 ],
+		]
+		fadetime_volume_mapping_curve = 
+		[
+			[ 0.0, 1.0, -1.223776, -1.223776, 2.0, 3.0 ],
+			[ 0.208571, 0.0, 0.0, 0.0, 2.0, 3.0 ],
+		]
+		distance_unfiltered_stereo_mapping_curve = 
+		[
+			[ 0.0, 0.0, 0.0, 0.0, 2.0, 3.0 ],
+			[ 300.0, 0.0, 0.0, 0.0, 2.0, 3.0 ],
+		]
+		time_volume_mapping_curve = 
+		[
+			[ 0.0, 0.0, 0.0, 0.0, 2.0, 3.0 ],
+			[ 0.297143, 1.0, 0.0, 0.0, 2.0, 3.0 ],
+		]
+	}
+	amb.intermittent.randomAroundPlayer.base = 
+	{
+		base = "amb.base"
+		delay = 5.0
+		volume = 1.0
+		randomize_position_min_radius = 4000.0
+		randomize_position_max_radius = 4000.0
+		randomize_position_hemisphere = true
+		volume_random_min = -0.5
+		pitch_random_min = -0.6
+		enable_retrigger = true
+		retrigger_interval_min = 13.0
+		retrigger_interval_max = 35.0
+		retrigger_radius = 10000.0
+		position_relative_to_player = true
+		reverb_wet = 1.0
+		distance_volume_mapping_curve = 
+		[
+			[ 0.0, 1.0, 0.0, 0.0, 0.0, 0.0 ],
+			[ 300.0, 1.0, 0.0, 0.0, 0.0, 0.0 ],
+		]
+		fadetime_volume_mapping_curve = 
+		[
+			[ 0.0, 1.0, -1.223776, -1.223776, 2.0, 3.0 ],
+			[ 0.691429, 0.0, 0.0, 0.0, 2.0, 3.0 ],
+		]
+		time_volume_mapping_curve = 
+		[
+			[ 0.0, 0.0, 0.0, 0.0, 2.0, 3.0 ],
+			[ 1.0, 1.0, 0.0, 0.0, 2.0, 3.0 ],
+		]
+	}
+	amb.intermittent.atXYZ.base = 
+	{
+		base = "amb.base"
+		position = [ 0, 0, 0 ]
+		volume = 1.0
+		volume_random_min = -0.3
+		volume_random_max = 0.1
+		pitch_random_min = -0.03
+		pitch_random_max = 0.03
+		reverb_wet = 1.0
+		enable_retrigger = true
+		retrigger_interval_min = 1.0
+		retrigger_interval_max = 10.0
+		use_world_position = false
+		position_relative_to_player = false
+		distance_unfiltered_stereo_mapping_curve = 
+		[
+			[ 0.0, 0.0, 0.0, 0.0, 2.0, 3.0 ],
+			[ 300.0, 0.0, 0.0, 0.0, 2.0, 3.0 ],
+		]
+		distance_volume_mapping_curve = 
+		[
+			[ 97.14286, 1.0, -0.001763, -0.001763, 2.0, 3.0 ],
+			[ 2000.0, 0.0, -0.000526, -0.000526, 1.0, 1.0 ],
+		]
+	}
+	amb.looping.stereo.base = 
+	{
+		base = "amb.base"
+		volume = 1.0
+		pitch = 1.0
+		distance_volume_mapping_curve = 
+		[
+			[ 0.0, 1.0, 0.0, 0.0, 0.0, 0.0 ],
+			[ 300.0, 1.0, 0.0, 0.0, 0.0, 0.0 ],
+		]
+		fadetime_volume_mapping_curve = 
+		[
+			[ 0.0, 1.0, -1.223776, -1.223776, 2.0, 3.0 ],
+			[ 1.0, 0.0, 0.0, 0.0, 2.0, 3.0 ],
+		]
+		time_volume_mapping_curve = 
+		[
+			[ 0.0, 0.0, 0.0, 0.0, 2.0, 3.0 ],
+			[ 1.0, 1.0, 0.0, 0.0, 2.0, 3.0 ],
+		]
+		distance_unfiltered_stereo_mapping_curve = 
+		[
+			[ 0.0, 1.0, 0.0, 0.0, 2.0, 3.0 ],
+			[ 300.0, 1.0, 0.0, 0.0, 2.0, 3.0 ],
+		]
+	}
+	amb.looping.atXYZ.base = 
+	{
+		base = "amb.base"
+		volume = 1.0
+		position = [ 1135.96875, 1391.918457, 64.03125 ]
+		use_world_position = true
+		position_relative_to_player = false
+		reverb_wet = 1.0
+		distance_volume_mapping_curve = 
+		[
+			[ 0.0, 1.0, -0.001763, -0.001763, 2.0, 3.0 ],
+			[ 1500.0, 0.0, -0.000667, -0.000667, 1.0, 1.0 ],
+		]
+	}
+	amb.soundscapeParent.base = 
+	{
+		base = "amb.base"
+		override_dsp_preset = true
+		dsp_preset = "reverb_22_outsideOpen"
+		enable_child_events = false
+		set_child_position = false
+		soundevent_01 = ""
+	}
+	mcp.oil_hum = 
+	{
+		base = "amb.looping.atXYZ.base"
+		volume = 0.35
+		pitch = 1.0
+		vsnd_files_track_01 = "sounds/ambient/common/machines/generator_smooth_lp.vsnd"
+		delay = 0.0
+		volume_random_min = 0.0
+		volume_random_max = 0.0
+		pitch_random_min = 0.0
+		pitch_random_max = 0.0
+		use_world_position = false
+		position = [ 0.0, 0.0, 0.0 ]
+		position_relative_to_player = false
+		enable_retrigger = false
+		use_time_volume_mapping_curve = false
+		distance_volume_mapping_curve = 
+		[
+			[ 0.0, 1.0, 0.0, 0.0, 0.0, 0.0 ],
+			[ 700.0, 0.0, 0.0, 0.0, 0.0, 0.0 ],
+		]
+	}
+	mcp.oil_drips = 
+	{
+		base = "amb.looping.atXYZ.base"
+		volume = 0.4
+		pitch = 1.0
+		vsnd_files_track_01 = "sounds/ambient/common/water/drip_loop1.vsnd"
+		delay = 0.0
+		volume_random_min = 0.0
+		volume_random_max = 0.0
+		pitch_random_min = 0.0
+		pitch_random_max = 0.0
+		use_world_position = false
+		position = [ 0.0, 0.0, 0.0 ]
+		position_relative_to_player = false
+		enable_retrigger = false
+		use_time_volume_mapping_curve = false
+		distance_volume_mapping_curve = 
+		[
+			[ 0.0, 1.0, 0.0, 0.0, 0.0, 0.0 ],
+			[ 700.0, 0.0, 0.0, 0.0, 0.0, 0.0 ],
+		]
+	}
+	mcp.oil_waves = 
+	{
+		base = "amb.looping.atXYZ.base"
+		volume = 0.5
+		pitch = 1.0
+		vsnd_files_track_01 = "sounds/ambient/common/water/light_waves_lp_01.vsnd"
+		delay = 0.0
+		volume_random_min = 0.0
+		volume_random_max = 0.0
+		pitch_random_min = 0.0
+		pitch_random_max = 0.0
+		use_world_position = false
+		position = [ 0.0, 0.0, 0.0 ]
+		position_relative_to_player = false
+		enable_retrigger = false
+		use_time_volume_mapping_curve = false
+		distance_volume_mapping_curve = 
+		[
+			[ 0.0, 1.0, 0.0, 0.0, 0.0, 0.0 ],
+			[ 1400.0, 0.0, 0.0, 0.0, 0.0, 0.0 ],
+		]
+	}
+	mcp.oil_flare = 
+	{
+		base = "amb.looping.atXYZ.base"
+		volume = 0.6
+		pitch = 0.7
+		vsnd_files_track_01 = "sounds/ambient/common/fire/fire_med_loop1.vsnd"
+		delay = 0.0
+		volume_random_min = 0.0
+		volume_random_max = 0.0
+		pitch_random_min = 0.0
+		pitch_random_max = 0.0
+		use_world_position = false
+		position = [ 0.0, 0.0, 0.0 ]
+		position_relative_to_player = false
+		enable_retrigger = false
+		use_time_volume_mapping_curve = false
+		distance_volume_mapping_curve = 
+		[
+			[ 0.0, 1.0, 0.0, 0.0, 0.0, 0.0 ],
+			[ 1300.0, 0.0, 0.0, 0.0, 0.0, 0.0 ],
+		]
+	}
+	mcp.oil_wind = 
+	{
+		base = "amb.looping.atXYZ.base"
+		volume = 0.3
+		pitch = 1.0
+		vsnd_files_track_01 = "sounds/ambient/common/wind/wind_tunnel1.vsnd"
+		delay = 0.0
+		volume_random_min = 0.0
+		volume_random_max = 0.0
+		pitch_random_min = 0.0
+		pitch_random_max = 0.0
+		use_world_position = false
+		position = [ 0.0, 0.0, 0.0 ]
+		position_relative_to_player = false
+		enable_retrigger = false
+		use_time_volume_mapping_curve = false
+		distance_volume_mapping_curve = 
+		[
+			[ 0.0, 1.0, 0.0, 0.0, 0.0, 0.0 ],
+			[ 1000.0, 0.0, 0.0, 0.0, 0.0, 0.0 ],
+		]
+	}
+}

@@ -225,14 +225,14 @@ Nothing may change the gameplay or hide footsteps: ambience stays quiet; moving 
 | Elevator | Moves only when pressed; warning light, motor sound only while moving | Mover done |
 | Crane | Boom still; hook sways slightly | Planned |
 | Sea | Waves | Art pass |
-| Topside | Wind gusts, waves (`nuke.roof.wind`, `light_waves_lp_01` / `tuscan_waves_01`) | Planned |
+| Topside | Wind gusts, waves (`nuke.roof.wind`, `light_waves_lp_01` / `tuscan_waves_01`) | Done: wind loops at the helipad, Tower top and roofs; waves under the deck on all four sides |
 | Helipad | Rotor idle, louder close by: the zone's beacon as in 1.6 (`hel1`/`hel2` or a CC0 recording) | Planned |
-| Flare boom | Low gas roar near the west edge (`fire_med_loop1` pitched down) | Planned |
-| Interiors | Machinery hum, ventilation | Planned |
-| Moon pool, Basement | Drips, water lapping (`overpass.Inside.Drips1`, `drip_loop1`) | Planned |
+| Flare boom | Low gas roar near the west edge (`fire_med_loop1` pitched down) | Done |
+| Interiors | Machinery hum, ventilation | Hum at the pump skid, the Basement and CT spawn's hold; ventilation planned |
+| Moon pool, Basement | Drips, water lapping (`overpass.Inside.Drips1`, `drip_loop1`) | Drips done |
 | Groan triggers | Metal creaks at the original's three places | Planned |
 
-Areas get CS2 soundscapes, so the bed changes between topside and inside. Stock sound names are candidates, to listen
+Every source is a quiet 3D loop with distance falloff (`map/areas/sounds.mjs`, events `mcp.oil_*` in `addon/soundevents/`), so each player hears the bed of where they stand: Workshop Tools plays no soundscape, and switching room loops is global, wrong for multiplayer. Stock sound names are candidates, to listen
 to in game.
 
 ## 7. How the map is built

@@ -26,7 +26,7 @@ the sky and lighting, sounds, our own helicopter model.
 |---|---|
 | `map/` | Generators that write the map: `build.mjs` (entry), `areas/` (each rebuilt area), `original/` (reads the 1.6 BSP and keeps what isn't rebuilt yet), `data/` |
 | `mode/` | The VIP mode in TypeScript, bundled to one cs_script per entry point |
-| `addon/` | Files copied as they are into the CS2 addon (the Panorama HUD) |
+| `addon/` | Files copied as they are into the CS2 addon (the Panorama HUD, the sound events) |
 | `reference/` | Data measured from the original map (entities, levels, nav places, routes, timings, textures). MacMan's images stay local (gitignored) |
 | `dev/` | Development helpers: the Workshop Tools launcher, a patch for the map MCP, top-down plans of the cells (`plan_slices.py`), the prop clipping check (`check_props.mjs`) and the cover-spot finder (`cover_spots.mjs`) |
 | `docs/` | The documents above |
