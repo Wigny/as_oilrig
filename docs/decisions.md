@@ -42,6 +42,19 @@ sloping hull at the north end of the gallery, not a passage; it goes with the Ba
 
 ### 2026-12-20
 
+- **The "official look" audit checked** (Claude; the owner passed on an outside audit of `abc1930` and asked whether
+  it holds). Mostly true: no cubemaps or light probes; geometry still the 1.6 boxes (2 bevels in all generators); the
+  dressing is generated, not composed; materials come from six maps plus legacy CS:GO plates and flat custom paints;
+  the helicopter is a block-out; no 3D skybox; little wayfinding; no radar, loading screen or thumbnail. Wrong or
+  inexact: (1) the "pink blocks under the hull" are the offline renderer's flat colour for a material it has no
+  colour for; in game the basin and hull underside are dark steel (looked from the sea, three angles). (2) It says
+  there is no fog or post-process: the map has both, from the map template, untuned: an `env_cubemap_fog` (height fog
+  capped at 2000) and a `post_processing_volume` that is a 32-unit box off the map's north edge and not master, so in
+  effect nothing is graded. (3) It counts 341 dressing props: `abc1930` has 424, each model used about evenly with
+  a random gap, not an even spacing. Taken on: lighting infrastructure (cubemaps, probes, a real post-process and
+  the fog tuned toward the storm), composed scenes in the hero spots, wear with a cause, fewer material families,
+  signage. Its constraint list matches ours.
+- **Dressing:** the pallet of barrels is dropped (its drums carry radiation marks: wrong for an oil rig).
 - **No room left empty: set dressing along every wall** (Claude, after the owner pointed at the CS:GO port by BARS and
   zephire, Workshop 2551679105: "no ambient never looks empty … when props don't hurt the gameplay"). That port is a
   reference for density only (its rooms carry lockers, control panels, shelves, papers, signs; nothing of it is used).

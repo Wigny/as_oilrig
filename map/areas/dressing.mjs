@@ -40,7 +40,6 @@ const K = {
   fuseSmall: { model: 'models/de_overpass/overpass_fuse_box/overpass_fuse_box_05.vmdl', back: 0, w: 19, d: 9, h: 32, yc: 0.5, lz: -20, m: 46, kind: 'wall' },
   clipboard: { model: N + 'nuke_office_desk/nuke_clipboard_holder_wall.vmdl', back: 0, w: 12, d: 5, h: 16, lz: -8, m: 56, kind: 'wall' },
   valve: { model: N + 'transformer_add_01/transformer_valve.vmdl', back: 0, w: 13, d: 19, h: 21, yc: 0.5, lz: -6, m: 30, kind: 'wall' },
-  palletBarrels: { model: 'models/props/de_train/pallet_barrels.vmdl', back: -30, w: 62, d: 59, h: 51, lz: 0, kind: 'stand' },
   bucket: { model: N + 'nuke_paint_bucket/nuke_paint_bucket.vmdl', back: -8, w: 19, d: 16, h: 20, lz: 0, kind: 'stand' },
   crate: { model: N + 'metal_crate_001/metal_crate_001_76.vmdl', back: -39, w: 76, d: 79, h: 83, lz: 0, kind: 'corner' },
   lockers: { model: N + 'nuke_locker/nuke_lockers_row.vmdl', back: -10, w: 64, d: 24, h: 96, lz: 0, kind: 'stand' },
@@ -63,17 +62,17 @@ const K = {
 const MECH = ['powerbox', 'panelBig', 'panel', 'fuseTall', 'caution', 'extinguisher', 'buttons', 'acbox', 'meterBox', 'valve', 'fuseDeep', 'clipboard'];
 const THEMES = {
   Middle: { wall: MECH, stand: ['computer', 'cabinet', 'shelf', 'bucket'], corner: ['machine', 'drum', 'crate'] },
-  Basement: { wall: ['powerbox', 'panel', 'fuse', 'caution', 'acbox', 'extinguisher', 'gasMeter', 'valve', 'vent', 'fuseDeep', 'meterBox'], stand: ['shelf', 'barrel', 'bin', 'palletBarrels', 'bucket'], corner: ['machine', 'generator', 'drum', 'crate'] },
+  Basement: { wall: ['powerbox', 'panel', 'fuse', 'caution', 'acbox', 'extinguisher', 'gasMeter', 'valve', 'vent', 'fuseDeep', 'meterBox'], stand: ['shelf', 'barrel', 'bin', 'bucket'], corner: ['machine', 'generator', 'drum', 'crate'] },
   BackHall: { wall: ['fuse', 'fuseTall', 'panelSmall', 'plans', 'extinguisher', 'caution', 'vent', 'fuseSmall', 'meterBox', 'clipboard'], stand: ['lockers', 'shelf', 'locker', 'bucket'] },
   LongHall: { wall: ['panel', 'plans', 'panelSmall', 'clock', 'authorised', 'extinguisher', 'plans2', 'firstAid', 'clipboard', 'vent', 'fuseSmall'], stand: ['cabinet', 'lockers', 'computer'] },
   SideHall: { wall: ['plans', 'clock', 'firstAid', 'panelSmall', 'extinguisher', 'plans2', 'clipboard', 'fuseSmall', 'vent'], stand: ['lockers', 'lockerOpen', 'cabinet', 'snacks', 'locker'] },
   CTSpawn: { wall: ['clock', 'firstAid', 'plans', 'authorised', 'extinguisher', 'plans2', 'clipboard', 'fuseSmall'], stand: ['lockers', 'snacks', 'cabinet', 'lockerOpen'] },
-  Side: { wall: ['powerbox', 'panel', 'caution', 'fuse', 'extinguisher', 'gasMeter', 'valve', 'fan'], stand: ['shelf', 'barrel', 'palletBarrels'], corner: ['drum', 'generator', 'crate'] },
+  Side: { wall: ['powerbox', 'panel', 'caution', 'fuse', 'extinguisher', 'gasMeter', 'valve', 'fan'], stand: ['shelf', 'barrel'], corner: ['drum', 'generator', 'crate'] },
   Ramp: { wall: ['caution', 'fuse', 'extinguisher', 'panelSmall', 'fuseSmall', 'meterBox'] },
   Stairwell: { wall: ['caution', 'extinguisher', 'fuse', 'fuseSmall', 'clipboard'] },
   Tower: { wall: ['fuse', 'caution', 'extinguisher', 'meterBox'] },
   // Topside, on the deckhouses' outer walls: weather-proof gear, life rings, AC units and fans.
-  Outside: { wall: ['acUnit', 'fan', 'powerbox', 'lifering', 'gasMeter', 'meterBox', 'valve', 'fuseDeep', 'caution', 'extinguisher', 'vent'], stand: ['barrel', 'palletBarrels', 'bin'], corner: ['crate', 'drum'] },
+  Outside: { wall: ['acUnit', 'fan', 'powerbox', 'lifering', 'gasMeter', 'meterBox', 'valve', 'fuseDeep', 'caution', 'extinguisher', 'vent'], stand: ['barrel', 'bin'], corner: ['crate', 'drum'] },
   Roof: { wall: ['acUnit', 'fan', 'vent', 'meterBox'] },
 };
 const HALF = new Set(['caution', 'authorised', 'firstAid', 'clock', 'plans', 'plans2', 'clipboard']);

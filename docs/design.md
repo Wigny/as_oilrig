@@ -195,7 +195,7 @@ wall, above head height or out of reach. No new cover in a fight lane without a 
 
 | Area | Props | Status |
 |---|---|---|
-| Interiors (all halls, Basement, quarters) | Wall dressing by place: panels, fuse and power boxes, signs, clocks, plans, extinguishers on the walls; lockers, cabinets, shelves, computers, barrels, a snack machine against them; machinery, drums and a generator in big rooms' corners (`dressing.mjs`) | Done (341 props) |
+| Interiors (all halls, Basement, quarters) | Wall dressing by place: panels, fuse and power boxes, signs, clocks, plans, extinguishers on the walls; lockers, cabinets, shelves, computers, barrels, a snack machine against them; machinery, drums and a generator in big rooms' corners (`dressing.mjs`) | Done (427 props, interiors and the deckhouses' outer walls; each model used about evenly). Next: composed scenes in Middle, the Basement, the moon pool, the quarters and the helipad approach |
 | Main deck | Original's 3 crates → stock Nuke crates; pipe runs; lamps, vents, extinguishers, cable runs, signs on walls; drums in dead corners | Crates, pipes done; rest planned |
 | Roofs | AC units, antennas and dishes on the quarters (silhouette, out of reach) | Done: radio gear on the tower top; the 1.6 vent blocks are AC units on curbs |
 | Derrick | Floodlights, red aircraft warning light, ladder cage | Planned |
