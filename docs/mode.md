@@ -71,7 +71,8 @@ round end
 
 Entities the script needs: `vip_escape` (`trigger_multiple`, clients), `vip_escape_radar` (`radar_element`),
 `as_oilrig_hud` (`custom_hud_layout`), and the `point_script` running `maps/scripts/as_oilrig/vip_mode.vjs`
-(names in `mode/src/constants.ts`).
+(names in `mode/src/constants.ts`). The elevator (`mode/src/elevator.ts`) needs `elevator` (`func_movelinear`),
+`elevator_motor` (`point_soundevent`) and the button `elvbtnl` sending `RunScriptInput elevator_call` to the script.
 
 ## API findings (probed 2026-12-18, `mode/src/probe.ts`, cheat commands `probe_*`)
 

@@ -1,4 +1,4 @@
-// Sound (docs/design.md §6): 3D looped sources only. Each player hears them by distance, which is right for
+// Sound (docs/design.md §6) and the elevator's cues: 3D looped sources only. Each player hears them by distance, which is right for
 // multiplayer; room ambience that switches loops globally (add_ambience) is for one player, and Workshop Tools plays no
 // soundscape. All quiet, so no footstep is ever masked. Events mcp.oil_* are in addon/soundevents/ (stock recordings).
 // Usage: imported by map/build.mjs → args_sounds.json.
@@ -20,6 +20,8 @@ const SOURCES = [
   ['oil_waves', [2200, -500, -500], 'waves east'],
   // The flare's low gas roar at the boom tip.
   ['oil_flare', [-1361, -980, 60], 'flare roar'],
+  // The helicopter's rotor idling on the pad: the escape zone's beacon, as the 1.6 rotor loop was.
+  ['oil_rotor', [1760, -400, 60], 'rotor idle'],
   // Wind on the exposed tops: the helipad, the Tower top and the roofs.
   ['oil_wind', [1640, -410, 40], 'wind helipad'],
   ['oil_wind', [128, -1706, 260], 'wind tower'],
@@ -28,6 +30,22 @@ const SOURCES = [
 
 export function write(outDir) {
   const ops = SOURCES.map(([event, origin, name]) => ({ op: 'add_sound', event: `mcp.${event}`, origin, name: name.replace(/ /g, '_'), start: true }));
-  fs.writeFileSync(path.join(outDir, 'args_sounds.json'), JSON.stringify({ package: 'sounds', needs: [], operations: ops }));
+  // The elevator (docs/design.md §2: sound only while moving): a winch loop riding the car, started and stopped by
+  // the button's timers (map/original/ref_ops.mjs). The warning light is open: a switchable lamp (dynamic light on a
+  // parked mover) reached its place in game but drew no light.
+  ops.push({ op: 'add_sound', event: 'mcp.oil_elevator', origin: [-268, -1020, -620], name: 'elevator_motor', start: false, parent: 'elevator' });
+  // The original's three groans (reference/entities_summary.txt): walking through one of three boxes makes the Side
+  // machine (now the pump skid) groan 2 s later, at most every 10 s, heard by everyone near it as in 1.6.
+  const GROANS = [
+    [[476, -945, -301], [561, -1058, -343], [617, -994, -296]], // Side, upper compartment
+    [[480, -928, -301], [648, -992, -496], [704, -912, -449]], // Side, lower walkway
+    [[479, -961, -301], [73, -873, -654], [194, -755, -607]], // Basement, west of the moon pool
+  ];
+  GROANS.forEach(([origin, mins, maxs], i) => {
+    ops.push({ op: 'add_sound', event: 'mcp.oil_groan', origin, name: `groan_${i + 1}`, start: false });
+    ops.push({ op: 'add_brush_entity', classname: 'trigger_multiple', shape: { shape: 'box', mins, maxs }, material: 'materials/tools/toolstrigger.vmat', keyvalues: { targetname: `groan_trigger_${i + 1}`, spawnflags: '1', wait: '10' } });
+    ops.push({ op: 'connect', from: `groan_trigger_${i + 1}`, output: 'OnStartTouch', target: `groan_${i + 1}`, input: 'StartSound', delay: 2 });
+  });
+  fs.writeFileSync(path.join(outDir, 'args_sounds.json'), JSON.stringify({ package: 'sounds', needs: ['entities'], operations: ops }));
   return ops.length;
 }

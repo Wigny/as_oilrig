@@ -9,6 +9,8 @@ export const ENT = {
   hud: 'as_oilrig_hud',          // custom_hud_layout -> panorama/layout/custom_game/as_oilrig_hud.vxml
   escape: 'vip_escape',          // trigger_multiple on the helipad
   escapeRadar: 'vip_escape_radar', // radar_element over the escape zone
+  elevator: 'elevator',          // func_movelinear, the west elevator's car
+  elevatorMotor: 'elevator_motor', // point_soundevent riding the car
 } as const;
 
 export const THINK_SECONDS = 0.1;

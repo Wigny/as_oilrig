@@ -101,7 +101,7 @@ Timings below are from the CZ nav at 250 u/s (`reference/timings.txt`), to re-me
 | **Moon pool trap**: bots and players drown | Pool stays; real water you survive falling into; a stair from the water to the ledge; nav avoids water | Closed water volume and the stair done (walked out in game) |
 | **Falls off the rig** | Keep the lethal sea; rails or a lip on main-route edges; nav blockers at edges | Sea kill zone kept; helipad has a net barrier |
 | **Spawns that need a boost to leave** | Every spawn reachable and leavable on foot | Checked on the nav: every T spawn walks or drops to the deck (the Tower ones by its ladder). The two on the Stairwell tower roof top (224, no way up, a perch over the finish) moved one floor down to the stair's top landing (`map/data/spawn_fixes.json`) |
-| **The elevator**: crushes, sound plays when idle | Keep it; warning light and sound only while moving; no crushing | Mover and button in place; light, sound and no-crush to do |
+| **The elevator**: crushes, sound plays when idle | Keep it; warning light and sound only while moving; no crushing | Done: the script runs the cycle, motor sound only while moving, and the car backs off from a player under it (no crush, no pinning; tested). Warning light open (a switchable lamp drew no light) |
 | **Pink texture on the tower roof** (1.6 bug) | Fix, don't copy | Done |
 | Ts stuck at the top of the roof ladder by the zone (644, −456) | Check; stair with the area rebuild | Up, off and down work in CS2 |
 
@@ -222,15 +222,15 @@ Nothing may change the gameplay or hide footsteps: ambience stays quiet; moving 
 |---|---|---|
 | Helicopter | Lands on the pad at each round start (about 12 s, before the VIP can arrive at ~34 s even with no freeze time); takes off when the VIP escapes; rotors always turn. The zone is open from the first second (1.6 rule; not OrelStealth's timed arrival). The flight is an animation in our own model on a `prop_dynamic` (stock behaviour, no script movement); the moving model has no collision, a fixed clip box where it parks always does | Needs our model |
 | Flare | Burns all the time (stock `fire_large`), light on the boom tip only; check it dazzles nobody at sunset | Done (light check pending) |
-| Elevator | Moves only when pressed; warning light, motor sound only while moving | Mover done |
+| Elevator | Moves only when pressed; warning light, motor sound only while moving | Mover, motor sound (`mcp.oil_elevator`), checker-plate car, safety reversal done; light open |
 | Crane | Boom still; hook sways slightly | Planned |
 | Sea | Waves | Art pass |
 | Topside | Wind gusts, waves (`nuke.roof.wind`, `light_waves_lp_01` / `tuscan_waves_01`) | Done: wind loops at the helipad, Tower top and roofs; waves under the deck on all four sides |
-| Helipad | Rotor idle, louder close by: the zone's beacon as in 1.6 (`hel1`/`hel2` or a CC0 recording) | Planned |
+| Helipad | Rotor idle, louder close by: the zone's beacon as in 1.6 (`hel1`/`hel2` or a CC0 recording) | Done with `hel1` looped (`mcp.oil_rotor`); to follow the helicopter's flight later |
 | Flare boom | Low gas roar near the west edge (`fire_med_loop1` pitched down) | Done |
 | Interiors | Machinery hum, ventilation | Hum at the pump skid, the Basement and CT spawn's hold; ventilation planned |
 | Moon pool, Basement | Drips, water lapping (`overpass.Inside.Drips1`, `drip_loop1`) | Drips done |
-| Groan triggers | Metal creaks at the original's three places | Planned |
+| Groan triggers | Metal creaks at the original's three places | Done: the 1.6 trigger boxes, `metal_stress1..5` at the pump skid 2 s later, every 10 s at most |
 
 Every source is a quiet 3D loop with distance falloff (`map/areas/sounds.mjs`, events `mcp.oil_*` in `addon/soundevents/`), so each player hears the bed of where they stand: Workshop Tools plays no soundscape, and switching room loops is global, wrong for multiplayer. Stock sound names are candidates, to listen
 to in game.

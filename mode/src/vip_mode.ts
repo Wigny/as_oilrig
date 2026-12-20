@@ -9,6 +9,7 @@ import { DEFAULT_CT_MODEL, ENT, TAG, TEAM_CT, TEAM_T, THINK_SECONDS } from './co
 import { RULES } from './rules';
 import { vipMayHold } from './weapons';
 import * as hud from './hud';
+import * as elevator from './elevator';
 
 const log = (msg: string): void => Instance.Msg(`${TAG} ${msg}`);
 
@@ -174,6 +175,7 @@ Instance.OnActivate(() => { precacheModel(); log('vip_mode: activated'); });
 // and a held stake goes back before the engine's own money reset.
 Instance.OnBeginRoundRestart(() => {
   releaseVipMoney();
+  elevator.reset();
   if (vipSlot !== null) previousVipSlot = vipSlot;
   vipSlot = null;
 });
@@ -185,6 +187,7 @@ Instance.OnRoundStart(() => {
   lastRoundsPlayed = played;
 
   roundOver = false;
+  elevator.reset();
   pendingBanner = null;
   hud.resetHud();
   zoneHinted.clear();
@@ -282,6 +285,7 @@ Instance.SetThink(() => {
     if (GameRules.GetRoundRemainingTime() <= 0) endRound('timeout');
   }
   reopenWeapons();
+  elevator.think();
   Instance.SetNextThink(Instance.GetGameTime() + THINK_SECONDS);
 });
 
@@ -292,4 +296,5 @@ Console.RegisterCheatCommand('vip_status', () => {
       (vipPawn() ? ` vip_pos=${[vipPawn()!.GetAbsOrigin().x, vipPawn()!.GetAbsOrigin().y, vipPawn()!.GetAbsOrigin().z].map(Math.round).join(' ')}` : ''));
 });
 
+elevator.init();
 log('vip_mode: loaded');

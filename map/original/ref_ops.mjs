@@ -159,10 +159,15 @@ for (const [mi, e] of Object.entries(modelEnt)) {
     // sends it up, it waits 5 s and comes back. Here the mover starts at the bottom and goes up.
     const travel = (b.maxs[2] - b.mins[2]) - Number(e.lip);
     const mins = [b.mins[0], b.mins[1], b.mins[2] - travel], maxs = [b.maxs[0], b.maxs[1], b.maxs[2] - travel];
-    eops.push({ op: 'add_mover', targetname: 'elevator', mins, maxs, to: [0, 0, travel], speed: Number(e.speed), call: 'script' });
+    // The car gets the stairs' checker plate (without a material the mover was the grey dev texture).
+    eops.push({ op: 'add_mover', targetname: 'elevator', mins, maxs, to: [0, 0, travel], speed: Number(e.speed), call: 'script', material: 'materials/de_nuke/nuke_metalfloor_01.vmat' });
   }
   if (e.classname === 'func_button' && e.targetname === 'elvbtnl') {
-    eops.push({ op: 'add_button', targetname: 'elvbtnl', mins: b.mins, maxs: b.maxs, targets: [{ name: 'elevator', input: 'Open', delay: 3 }, { name: 'elevator', input: 'Close', delay: 3 + 507 / 100 + 5 }], wait: 10 });
+    // The mode script runs the cycle (mode/src/elevator.ts): 1.6 timing, the motor sound only while moving, and it backs
+    // off from a player under the car instead of pinning them.
+    eops.push({ op: 'add_button', targetname: 'elvbtnl', mins: b.mins, maxs: b.maxs, wait: 1, targets: [
+      { name: 'vip_mode_script', input: 'RunScriptInput', param: 'elevator_call' },
+    ] });
   }
 }
 for (const a of spawnFix.add_t) eops.push({ op: 'add_entity', classname: 'info_player_terrorist', origin: [a.at[0], a.at[1], a.at[2] + 8], angles: [0, a.yaw, 0] });

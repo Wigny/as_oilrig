@@ -42,6 +42,20 @@ sloping hull at the north end of the gallery, not a passage; it goes with the Ba
 
 ### 2026-12-19
 
+- **The elevator backs off instead of crushing or pinning** (Claude). Design.md §2 says "no crushing", but a CS2
+  mover with no block damage that comes down onto a player pins them inside the car (tested: 100 health, stuck, could
+  not walk out), a trap. So the mode script runs the cycle (`mode/src/elevator.ts`, the button sends
+  `RunScriptInput elevator_call`): the 1.6 timing (up 3 s after the press, 5 s at the top), the motor sound only while
+  moving, and while the car goes down, a living player under it sends it back up; it tries again 3 s later, like a real
+  lift's safety edge. Tested: it reversed at 95 units with a player under it, then came down once they left.
+- **The elevator warning light is open** (Claude). A switchable lamp (`add_light` with `start_off`) moved into place
+  but drew no light in game, even at 2400 lumens 8 units from a wall. A likely cause is that its carrier parks 6000 units
+  below, far outside the world bounds (z −1172 to 454). Reported to the tool's author. The motor sound is the cue
+  meanwhile, as in 1.6.
+- **Area sounds are 3D loops** (Claude). Workshop Tools plays no soundscape, and switching a global loop per room is
+  wrong with several players, so every bed is a quiet point source with falloff (`map/areas/sounds.mjs`, events
+  `mcp.oil_*` in `addon/soundevents/`). The groans use the 1.6 trigger boxes. The rotor idle is the stock `hel1` looped.
+
 - **Big props are cover with a purpose; every prop is checked for clipping.** The owner, seeing a gas cylinder clip:
   props must sit correctly, and props that are not small details against walls must be useful for play, like the car
   on Inferno's banana. `dev/check_props.mjs` tests every placed model against the original's cells, our meshes and
