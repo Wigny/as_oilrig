@@ -432,4 +432,37 @@
 			[ 2200.0, 0.0, 0.0, 0.0, 0.0, 0.0 ],
 		]
 	}
+	mcp.oil_thunder = 
+	{
+		base = "amb.intermittent.atXYZ.base"
+		volume = 0.32
+		pitch = 1.0
+		vsnd_files_track_01 = 
+		[
+			"sounds/ambient/common/thunder/thunder_distant_01.vsnd",
+			"sounds/ambient/common/thunder/thunder_distant_02.vsnd",
+			"sounds/ambient/common/thunder/thunder_distant_03.vsnd",
+			"sounds/ambient/common/thunder/thunder_distant_04.vsnd",
+			"sounds/ambient/common/thunder/thunder_distant_05.vsnd",
+			"sounds/ambient/common/thunder/thunder_distant_06.vsnd",
+			"sounds/ambient/common/thunder/thunder_distant_07.vsnd",
+			"sounds/ambient/common/thunder/thunder_distant_08.vsnd",
+		]
+		delay = 0.0
+		volume_random_min = -0.08
+		volume_random_max = 0.0
+		pitch_random_min = -0.05
+		pitch_random_max = 0.05
+		use_world_position = false
+		position = [ 0.0, 0.0, 0.0 ]
+		position_relative_to_player = false
+		enable_retrigger = false
+		use_time_volume_mapping_curve = false
+		distance_volume_mapping_curve = 
+		[
+			[ 0.0, 1.0, 0.0, 0.0, 0.0, 0.0 ],
+			[ 2500.0, 0.8, 0.0, 0.0, 0.0, 0.0 ],
+			[ 6000.0, 0.0, 0.0, 0.0, 0.0, 0.0 ],
+		]
+	}
 }

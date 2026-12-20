@@ -42,6 +42,25 @@ sloping hull at the north end of the gallery, not a passage; it goes with the Ba
 
 ### 2026-12-20
 
+- **A distant storm, out at sea only** (Claude; the owner asked whether a real storm fits). It does: the 1.6 sky is a
+  storm, and a storm adds life without touching play. Every 25-60 s a strike flashes the sea haze twice; quiet distant
+  thunder (stock `thunder_distant_01..08`, event `mcp.oil_thunder`) follows 5-6 s later (`map/areas/storm.mjs`). No
+  screen flash, no light on the rig or players, thunder quiet and short (footsteps stay audible), no rain on the rig
+  (noise, and particle cost on low-end PCs). The visible bolts wait for the 3D skybox: the six stock lightning
+  effects (de_train's and the rain_fx storm set) are made for skybox scale and draw as specks in the 1:1 world (tested
+  at 2200 units, with and without an end point). Rain curtains on the horizon go there too.
+- **Sea haze and grading** (Claude; `map/areas/lighting.mjs`). A gradient fog in the sky's horizon purple-grey
+  (84 70 104): nothing within 1500, about 12 % across the rig, opaque by 13000, so the sea ends in haze instead of an
+  edge at the world's limit. It renders in this fast build (checked with a loud magenta test, then the real colour).
+  The template's stub post-process volume is disabled; one master volume covers the map with our own grading file
+  (`addon/postprocess/as_oilrig.vpost`, Valve's template with gentler bloom), exposure 0.8-1.2.
+- **Light probes written but not applied** (Claude). Probe volumes per room and one over the rig are generated as
+  `args_probes.json`, kept out of the package list until a baked build: unbaked, they turned every shadow and interior
+  black in the fast build (seen in game). Apply them with the first lighting build on the ray-tracing PC.
+- **The 1.6 lamp strips dimmed** (Claude). The `light1` faces (196) used an emissive material at brightness 40: a
+  white void that bloomed (the "white triangle" in the Basement). Now 3 (`addon/materials/mcp/ref_light/`, deployed by
+  `npm run deploy`); they read as lamp panels.
+
 - **The "official look" audit checked** (Claude; the owner passed on an outside audit of `abc1930` and asked whether
   it holds). Mostly true: no cubemaps or light probes; geometry still the 1.6 boxes (2 bevels in all generators); the
   dressing is generated, not composed; materials come from six maps plus legacy CS:GO plates and flat custom paints;

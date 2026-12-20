@@ -1,0 +1,75 @@
+// Lighting infrastructure (docs/design.md §2): what Valve's maps have and the map template only stubs.
+// - Light probes and cubemaps: one combined volume per interior and per deckhouse (fine, high priority), one coarse
+//   volume over the whole rig and the water under it (low priority), so props and players in every room take that
+//   room's bounce light and reflections instead of the open sky's. They only take effect after a baked build.
+// - Post-processing: one master volume over the whole map with our own grading (addon/postprocess/as_oilrig.vpost);
+//   the template's volume (a 32-unit box off the map, not master) is switched off.
+// - Fog toward the 1.6 storm: the template's cubemap fog (coloured by the sky) kept, retuned to start far out; a
+//   gradient haze in the sky's horizon purple-grey: nothing within 1500, about 12 % across the rig (no sightline
+//   lost), opaque by 13000 so the sea ends in haze instead of an edge at the world's limit (fog does not cover the
+//   sky itself, so the colour is matched to the sky just above the horizon).
+// Usage: imported by map/build.mjs → args_lighting.json. Node ids 73 (cubemap fog) and 74 (template post volume) are
+// the template's own entities.
+import fs from 'node:fs';
+import path from 'node:path';
+
+// Rooms from the nav places' extents (reference/nav_areas.json), padded to reach walls and ceilings.
+const ROOMS = [
+  ['Middle', [-575, -1225, -656], [25, -450, -143]],
+  ['Basement', [-100, -1125, -772], [1375, -150, -487]],
+  ['BackHall', [-575, -1325, -770], [875, -875, -512]],
+  ['LongHall', [-400, -650, -487], [1375, -125, -272]],
+  ['Ramp', [-375, -900, -512], [175, 300, -144]],
+  ['Stairwell', [-275, -675, -272], [75, -275, 72]],
+  ['CTSpawn', [-100, -250, -656], [600, 375, -384]],
+  ['SideHall', [-100, -125, -144], [625, 375, 28]],
+  ['Side', [75, -1800, -368], [875, -875, -224]],
+  ['Tower', [25, -1800, -256], [200, -1601, 232]],
+];
+const PAD = [48, 48, 24], TOP = 160;   // walls and floor a little beyond the walkable area; the ceiling well above it
+const RIG = [[-1400, -2400, -1200], [2600, 900, 700]];
+
+const probe = (name, lo, hi, voxel, level, bakefarz) => {
+  const c = lo.map((v, i) => Math.round((v + hi[i]) / 2));
+  return { op: 'add_entity', classname: 'env_combined_light_probe_volume', origin: c, keyvalues: {
+    targetname: name, clientSideEntity: '1', StartDisabled: '0', voxelize: '1', flood_fill: '1',
+    voxel_size: voxel, indoor_outdoor_level: level, bakefarz: String(bakefarz),
+    box_mins: lo.map((v, i) => v - c[i]).join(' '), box_maxs: hi.map((v, i) => v - c[i]).join(' ') } };
+};
+
+export function probes() {
+  const out = [];
+  for (const [name, lo, hi] of ROOMS) {
+    const a = lo.map((v, i) => v - PAD[i]), b = hi.map((v, i) => v + (i === 2 ? TOP : PAD[i]));
+    out.push(probe('probe_' + name.toLowerCase(), a, b, '24.0', '1', 2048));
+  }
+  out.push(probe('probe_rig', RIG[0], RIG[1], '48.0', '-1', 8192));
+  return out;
+}
+
+export function ops(fog = {}) {
+  const out = [];
+
+  // Post-processing: ours over everything, the template's off.
+  out.push({ op: 'update', id: 74, keyvalues: { StartDisabled: '1', master: '0' } });
+  out.push({ op: 'add_brush_entity', classname: 'post_processing_volume', shape: { shape: 'box', mins: [-16000, -16000, -4000], maxs: [16000, 16000, 6000] },
+    material: 'materials/tools_postprocess_volume.vmat', keyvalues: { targetname: 'rig_post', master: '1', StartDisabled: '0',
+      postprocessing: 'postprocess/as_oilrig.vpost', enableexposure: '1', minexposure: '0.8', maxexposure: '1.2', exposurespeedup: '1', exposurespeeddown: '1', fadetime: '1' } });
+
+  // Fog. The cubemap fog takes the sky's colour (the sunset band shows through it far out).
+  out.push({ op: 'update', id: 73, keyvalues: { StartDisabled: '0', cubemapfogsource: '1', cubemapfogstartdistance: '1200', cubemapfogenddistance: '30000',
+    cubemapfogfalloffexponent: '1', cubemapheightfog: '1', cubemapfogheightstart: '-2000', cubemapfogheightend: '6000', cubemapfogheightexponent: '1', cubemapfogmaxopacity: '0.9', cubemapfoglodbiase: '0.2' } });
+  out.push({ op: 'add_entity', classname: 'env_gradient_fog', origin: [600, -700, 600], keyvalues: { targetname: 'storm_haze', StartDisabled: '0',
+    fogcolor: '84 70 104', fogstrength: '1', fogmaxopacity: '1', fogstart: '1500', fogend: '13000', fogfalloffexponent: '1',
+    heightfog: '0', fadetime: '0.1', ...fog } });
+  return out;
+}
+
+// The probes are a package of their own (args_probes.json), applied only for a baked build: unbaked, they leave every
+// shadow and interior black in a fast build (seen in game), so the map stays playable and judgeable without them.
+export function write(outDir, fog) {
+  const o = ops(fog), p = probes();
+  fs.writeFileSync(path.join(outDir, 'args_lighting.json'), JSON.stringify({ package: 'lighting', needs: [], operations: o }));
+  fs.writeFileSync(path.join(outDir, 'args_probes.json'), JSON.stringify({ package: 'probes', needs: [], operations: p }));
+  return o.length + p.length;
+}
