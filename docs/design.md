@@ -152,7 +152,10 @@ purple glow in `lf`, sea painted below. Too low-res to reuse; rebuilt in CS2 qua
 otherwise built from a CC0 photo). The CS2 sun follows that sky: low (10–15°), warm orange, long shadows, against a
 deep blue-purple ambient (1.6: 38 56 130). Open: which world direction `ft` faces (check in 1.6 with `cl_showpos 1`).
 No main sightline looks straight into the sun. Below deck: dark, a cyan-blue light (0 153 244) in the moon pool, warm
-work lights elsewhere. Status: sky and sun not chosen yet; the map has the defaults.
+work lights elsewhere. Status: sky `sky_cbble_sunset` (Cobblestone's sunset: purple-blue clouds, a pink-orange band
+over an open horizon), picked in game against five other stock skies; sun at yaw 154 (the sky's bright spot), 12° up,
+warm (255 176 120), ambient 96 104 176 (`map/areas/sky.mjs`). Seen in preview lighting only; to judge again in a
+baked build.
 
 **Readability rules** (override decoration)
 - Players stand out: no large surfaces near player colours on main sightlines.
@@ -260,7 +263,7 @@ to in game.
 | Basement | Original structure; every wall facing into it lined by `map/areas/lining.mjs` (band and panels, openings kept, checked for narrowed passages), bell lights on cables hung from the real ceiling on a 230 grid; wear decals; a generator as cover outside the CT-spawn door, splitting the lane west of the moon pool |
 | Halls: Middle, BackHall, LongHall, Ramp, Stairwell, SideHall | Original structure, lined and lit the same way (`map/areas/halls.mjs`, boxes cut to each area's own walls so the outdoor deck stays bare). Lamps hang at most 256 below the ceiling; wear decals; electrical panels on walls. No lane here wants cover (`dev/cover_spots.mjs`) |
 | Roofs | Original structure. Radio gear on the Stairwell tower's roof top, now out of reach: a satellite dish and a mast with two dishes and a red obstruction light (`map/areas/roofs.mjs`). Open: AC units on the quarters, roof surfaces. A bot round logged one `CNavMesh::TestRayToMesh` ray warning after the deck crates and the generator went in; to look into with the next nav pass |
-| Sea and skybox | Still the original's |
+| Sea and skybox | Sky and sun done; the sea is still the original's |
 
 Order: the remaining areas; then sea, sky and light (lighting builds need a ray-tracing GPU).
 

@@ -42,6 +42,10 @@ sloping hull at the north end of the gallery, not a passage; it goes with the Ba
 
 ### 2026-12-19
 
+- **Sky: Cobblestone's sunset, sun low in the west-south-west** (Claude). The stock skies were compared in game from
+  the helipad. `sky_cbble_sunset` is the one that matches 1.6's `blue` (purple-blue clouds, a red-orange band, open
+  horizon); no new sky had to be built. The sun sits on the sky's bright spot, so the main west sightlines are
+  backlit, as in 1.6's sunset. (design.md §3)
 - **The elevator backs off instead of crushing or pinning** (Claude). Design.md §2 says "no crushing", but a CS2
   mover with no block damage that comes down onto a player pins them inside the car (tested: 100 health, stuck, could
   not walk out), a trap. So the mode script runs the cycle (`mode/src/elevator.ts`, the button sends

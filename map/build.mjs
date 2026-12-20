@@ -40,6 +40,8 @@ const roofs = await import('./areas/roofs.mjs');
 console.log(`roofs: ${roofs.write(outDir)} ops`);
 const sounds = await import('./areas/sounds.mjs');
 console.log(`sounds: ${sounds.write(outDir)} ops`);
+const sky = await import('./areas/sky.mjs');
+console.log(`sky: ${sky.write(outDir)} ops`);
 
 const replaced = path.join(outDir, 'replaced.json');
 fs.writeFileSync(replaced, JSON.stringify(regions));
