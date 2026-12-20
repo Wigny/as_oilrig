@@ -30,6 +30,19 @@ const K = {
   fuseTall: { model: 'models/de_overpass/overpass_fuse_box/overpass_fuse_box_07a.vmdl', back: 0, w: 29, d: 8, h: 33, yc: 6.5, lz: -18, m: 38, kind: 'wall' },
   plans: { model: 'models/props/de_train/hr_t/blue_prints/blue_prints01.vmdl', back: 0, w: 30, d: 1, h: 20, lz: -10, m: 54, kind: 'wall' },
   plans2: { model: 'models/props/de_train/hr_t/blue_prints/blue_prints02.vmdl', back: 0, w: 30, d: 1, h: 20, lz: -10, m: 54, kind: 'wall' },
+  lifering: { model: N + 'nuke_lifering/nuke_lifering.vmdl', back: -5, w: 46, d: 10, h: 49, lz: -24, m: 36, kind: 'wall' },
+  fan: { model: N + 'transformer_fan/transformer_fan_static.vmdl', back: 0, w: 30, d: 18, h: 30, lz: -15, m: 64, kind: 'wall' },
+  gasMeter: { model: N + 'gas_meter/gas_meter_02.vmdl', back: -2, w: 18, d: 14, h: 23, lz: -21, m: 34, kind: 'wall' },
+  vent: { model: N + 'nuke_vent_slats/nuke_vent_slats.vmdl', back: -4, w: 64, d: 10, h: 77, lz: 3, m: 10, kind: 'wall' },
+  meterBox: { model: 'models/generic/electrical_meters_01/emkit01_box_large_01.vmdl', back: 0, w: 20, d: 9, h: 41, lz: -20, m: 40, kind: 'wall' },
+  acUnit: { model: 'models/de_overpass/electrical/ac_street_2/ac_street_2.vmdl', back: 0, w: 32, d: 19, h: 28, lz: -3, m: 74, kind: 'wall' },
+  fuseDeep: { model: 'models/de_overpass/overpass_fuse_box/overpass_fuse_box_03.vmdl', back: 0, w: 18, d: 14, h: 31, lz: -20, m: 44, kind: 'wall' },
+  fuseSmall: { model: 'models/de_overpass/overpass_fuse_box/overpass_fuse_box_05.vmdl', back: 0, w: 19, d: 9, h: 32, yc: 0.5, lz: -20, m: 46, kind: 'wall' },
+  clipboard: { model: N + 'nuke_office_desk/nuke_clipboard_holder_wall.vmdl', back: 0, w: 12, d: 5, h: 16, lz: -8, m: 56, kind: 'wall' },
+  valve: { model: N + 'transformer_add_01/transformer_valve.vmdl', back: 0, w: 13, d: 19, h: 21, yc: 0.5, lz: -6, m: 30, kind: 'wall' },
+  palletBarrels: { model: 'models/props/de_train/pallet_barrels.vmdl', back: -30, w: 62, d: 59, h: 51, lz: 0, kind: 'stand' },
+  bucket: { model: N + 'nuke_paint_bucket/nuke_paint_bucket.vmdl', back: -8, w: 19, d: 16, h: 20, lz: 0, kind: 'stand' },
+  crate: { model: N + 'metal_crate_001/metal_crate_001_76.vmdl', back: -39, w: 76, d: 79, h: 83, lz: 0, kind: 'corner' },
   lockers: { model: N + 'nuke_locker/nuke_lockers_row.vmdl', back: -10, w: 64, d: 24, h: 96, lz: 0, kind: 'stand' },
   locker: { model: N + 'nuke_locker/nuke_lockers_single.vmdl', back: -10, w: 16, d: 23, h: 96, lz: 0, kind: 'stand' },
   lockerOpen: { model: N + 'nuke_locker/nuke_lockers_single_open.vmdl', back: -10, w: 16, d: 25, h: 96, lz: 0, kind: 'stand' },
@@ -45,19 +58,25 @@ const K = {
 };
 
 // Themes by nav place; the order is the pick weight (earlier items come up more).
-const MECH = ['powerbox', 'panelBig', 'panel', 'fuseTall', 'caution', 'extinguisher', 'buttons', 'acbox'];
+// Each place mixes many items and every item is used about as often as the others (signs, clocks and plans half as
+// often), so no wall repeats the one next to it.
+const MECH = ['powerbox', 'panelBig', 'panel', 'fuseTall', 'caution', 'extinguisher', 'buttons', 'acbox', 'meterBox', 'valve', 'fuseDeep', 'clipboard'];
 const THEMES = {
-  Middle: { wall: MECH, stand: ['computer', 'cabinet', 'shelf'], corner: ['machine', 'drum'] },
-  Basement: { wall: ['powerbox', 'panel', 'fuse', 'caution', 'acbox', 'extinguisher'], stand: ['shelf', 'barrel', 'bin'], corner: ['machine', 'generator', 'drum'] },
-  BackHall: { wall: ['fuse', 'fuseTall', 'panelSmall', 'plans', 'extinguisher', 'caution'], stand: ['lockers', 'shelf', 'locker'] },
-  LongHall: { wall: ['panel', 'plans', 'panelSmall', 'clock', 'authorised', 'extinguisher', 'plans2', 'firstAid'], stand: ['cabinet', 'lockers', 'computer'] },
-  SideHall: { wall: ['plans', 'clock', 'firstAid', 'panelSmall', 'extinguisher', 'plans2'], stand: ['lockers', 'lockerOpen', 'cabinet', 'snacks'] },
-  CTSpawn: { wall: ['clock', 'firstAid', 'plans', 'authorised', 'extinguisher', 'plans2'], stand: ['lockers', 'snacks', 'cabinet'] },
-  Side: { wall: ['powerbox', 'panel', 'caution', 'fuse', 'extinguisher'], stand: ['shelf', 'barrel'], corner: ['drum', 'generator'] },
-  Ramp: { wall: ['caution', 'fuse', 'extinguisher', 'panelSmall'] },
-  Stairwell: { wall: ['caution', 'extinguisher', 'fuse'] },
-  Tower: { wall: ['fuse', 'caution', 'extinguisher'] },
+  Middle: { wall: MECH, stand: ['computer', 'cabinet', 'shelf', 'bucket'], corner: ['machine', 'drum', 'crate'] },
+  Basement: { wall: ['powerbox', 'panel', 'fuse', 'caution', 'acbox', 'extinguisher', 'gasMeter', 'valve', 'vent', 'fuseDeep', 'meterBox'], stand: ['shelf', 'barrel', 'bin', 'palletBarrels', 'bucket'], corner: ['machine', 'generator', 'drum', 'crate'] },
+  BackHall: { wall: ['fuse', 'fuseTall', 'panelSmall', 'plans', 'extinguisher', 'caution', 'vent', 'fuseSmall', 'meterBox', 'clipboard'], stand: ['lockers', 'shelf', 'locker', 'bucket'] },
+  LongHall: { wall: ['panel', 'plans', 'panelSmall', 'clock', 'authorised', 'extinguisher', 'plans2', 'firstAid', 'clipboard', 'vent', 'fuseSmall'], stand: ['cabinet', 'lockers', 'computer'] },
+  SideHall: { wall: ['plans', 'clock', 'firstAid', 'panelSmall', 'extinguisher', 'plans2', 'clipboard', 'fuseSmall', 'vent'], stand: ['lockers', 'lockerOpen', 'cabinet', 'snacks', 'locker'] },
+  CTSpawn: { wall: ['clock', 'firstAid', 'plans', 'authorised', 'extinguisher', 'plans2', 'clipboard', 'fuseSmall'], stand: ['lockers', 'snacks', 'cabinet', 'lockerOpen'] },
+  Side: { wall: ['powerbox', 'panel', 'caution', 'fuse', 'extinguisher', 'gasMeter', 'valve', 'fan'], stand: ['shelf', 'barrel', 'palletBarrels'], corner: ['drum', 'generator', 'crate'] },
+  Ramp: { wall: ['caution', 'fuse', 'extinguisher', 'panelSmall', 'fuseSmall', 'meterBox'] },
+  Stairwell: { wall: ['caution', 'extinguisher', 'fuse', 'fuseSmall', 'clipboard'] },
+  Tower: { wall: ['fuse', 'caution', 'extinguisher', 'meterBox'] },
+  // Topside, on the deckhouses' outer walls: weather-proof gear, life rings, AC units and fans.
+  Outside: { wall: ['acUnit', 'fan', 'powerbox', 'lifering', 'gasMeter', 'meterBox', 'valve', 'fuseDeep', 'caution', 'extinguisher', 'vent'], stand: ['barrel', 'palletBarrels', 'bin'], corner: ['crate', 'drum'] },
+  Roof: { wall: ['acUnit', 'fan', 'vent', 'meterBox'] },
 };
+const HALF = new Set(['caution', 'authorised', 'firstAid', 'clock', 'plans', 'plans2', 'clipboard']);
 
 const hash = (...v) => { let h = 2166136261; for (const c of v.join()) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0) / 4294967296; };
 const LINING = 3;          // lining panels stand this far off the original walls
@@ -94,6 +113,7 @@ export function dressing({ cellsPath, carved = [], navPath, pkgDir, factsPath = 
   const onNav = (x, y, z) => nav.areas.some((a) => x >= a.lo[0] - 20 && x <= a.hi[0] + 20 && y >= a.lo[1] - 20 && y <= a.hi[1] + 20 && Math.abs(a.lo[2] - z) < 10);
   const ops = [];
   const counts = {};
+  const used = {};
   for (const A of nav.areas) {
     const place = nav.places[A.place - 1];
     const T = THEMES[place];
@@ -115,9 +135,10 @@ export function dressing({ cellsPath, carved = [], navPath, pkgDir, factsPath = 
         const lane = (() => { let s = 0; while (s < 1200 && !solidAt(cells, at(u, s + 4, fz + 48))) s += 8; return s; })();
         const tries = [];
         const sideWall = (uu) => solidAt(cells, at(uu, 24, fz + 40));
-        if (T.corner && (sideWall(u - 44) || sideWall(u + 44))) tries.push(T.corner[Math.floor(r * T.corner.length)]);
-        if (T.stand && r < 0.45) tries.push(T.stand[Math.floor((r / 0.45) ** 1.5 * T.stand.length)]);
-        if (r < 0.8) tries.push(T.wall[Math.floor(((r * 7.3) % 1) ** 1.6 * T.wall.length)]);
+        const pick = (list, seed) => list.map((k) => [k, (used[place + k] || 0) * (HALF.has(k) ? 2 : 1) + hash(seed, k)]).sort((x, y) => x[1] - y[1]).map((x) => x[0]);
+        if (T.corner && (sideWall(u - 44) || sideWall(u + 44))) tries.push(...pick(T.corner, r).slice(0, 2));
+        if (T.stand && r < 0.45) tries.push(...pick(T.stand, r).slice(0, 2));
+        if (r < 0.8) tries.push(...pick(T.wall, r).slice(0, 3));
         let placed = null;
         for (const key of tries) {
           const k = K[key];
@@ -152,6 +173,7 @@ export function dressing({ cellsPath, carved = [], navPath, pkgDir, factsPath = 
         ops.push({ op: 'add_model', model: k.model, origin: o.map((v) => Math.round(v * 10) / 10), angles: [0, yaw, 0] });
         blocked.push(grow(placed.lo, placed.hi, k.kind === 'wall' ? 12 : 20));
         counts[place] = (counts[place] || 0) + 1;
+        used[place + placed.key] = (used[place + placed.key] || 0) + 1;
         u = placed.uc + k.w / 2 + 24 + Math.floor(hash(r) * 120);
       }
     }
