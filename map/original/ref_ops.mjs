@@ -62,7 +62,10 @@ const material = (texIn) => {
   if (tex === 'nodraw') return 'materials/tools/toolsnodraw.vmat';
   // 1.6 bug (docs/design.md §1): the tower roof's top face is textured aaatrigger and shows pink; it gets the roof.
   if (tex === 'aaatrigger') tex = 'tsroof';
-  if (tex === 'sky') return 'materials/tools/toolsskybox.vmat';
+  // 1.6 sealed the map in sky brushes, with blocks under the hull. A CS2 sky face shows the sky texture, black below
+  // the horizon, so they hid the sea as black boxes. CS2 draws env_sky behind everything: they become invisible, still
+  // solid like 1.6's sky walls.
+  if (tex === 'sky') return 'materials/tools/toolsnodraw.vmat';
   const fam = FAMILY.find(([re]) => re.test(tex));
   const name = fam ? fam[1] : 'ref_tech';
   if (textured && STOCK[name]) return STOCK[name];
@@ -79,12 +82,19 @@ for (const e of ents) if (e.model?.startsWith('*')) modelEnt[+e.model.slice(1)] 
 const ops = [];
 let skipped = 0;
 let carved = 0;
+let underSky = 0;
 for (const g of cellModels) {
   g.cells.forEach((cell, i) => {
     const vertices = [];
     const index = new Map();
     const key = (v) => v.map((x) => Math.round(x * 100)).join(',');
     const faces = [];
+    // The moon pool's basin hangs below the hull into the sea (to z -1172, x -832..1392, y -1392..-80); 1.6 never drew
+    // its outside (sky or nodraw). Seen from the water now, those faces get the basin's own steel: a caisson in the sea.
+    const cellTop = Math.max(...cell.flatMap((f) => f.v.map((v) => v[2])));
+    const xs = cell.flatMap((f) => f.v.map((v) => v[0])), ys = cell.flatMap((f) => f.v.map((v) => v[1]));
+    const inBasin = Math.min(...xs) >= -840 && Math.max(...xs) <= 1400 && Math.min(...ys) >= -1400 && Math.max(...ys) <= -70;
+    const basin = g.classname === 'worldspawn' && inBasin && cellTop <= -640 && cell.some((f) => f.tex !== 'sky' && f.tex !== 'nodraw');
     for (const f of cell) {
       const ring = [];
       for (const v of f.v) {
@@ -96,12 +106,16 @@ for (const g of cellModels) {
       if (ring.length > 1 && ring[0] === ring[ring.length - 1]) ring.pop();
       // Water: every face of the volume carries a stock water material, which makes it real water in CS2
       // (falls survived, as in 1.6); a lone water face would only render (docs/design.md §7).
-      const mat = g.kind === 'water' ? 'materials/liquids/nuke_water.vmat' : material(f.tex);
+      const mat = g.kind === 'water' ? 'materials/liquids/nuke_water.vmat'
+        : basin && (f.tex === 'sky' || f.tex === 'nodraw') ? 'materials/de_overpass/metal/rusty_metal_1.vmat' : material(f.tex);
       if (ring.length >= 3) faces.push({ vertices: ring, material: mat, ...(textured ? { uv: { mode: 'world', scale: 'auto' } } : {}) });
     }
     if (faces.length < 4) { skipped++; return; }
     const lo = [0, 1, 2].map((k) => Math.min(...vertices.map((v) => v[k])));
     const hi = [0, 1, 2].map((k) => Math.max(...vertices.map((v) => v[k])));
+    // 1.6's sky blocks under the hull, below the sea kill planes (z -640): nobody reaches them, and CS2 cuts the sea
+    // surface (map/areas/sky.mjs) where it passes inside a solid, which showed as black holes at the waterline.
+    if (g.classname === 'worldspawn' && hi[2] <= -640 && cell.every((f) => f.tex === 'sky' || f.tex === 'nodraw') && cell.some((f) => f.tex === 'sky')) { underSky++; return; }
     const near = (a, b) => [0, 1, 2].every((k) => Math.abs(a[k] - b[k]) < 0.6);
     const rs = g.classname === 'worldspawn' && reshapes.find((r) => near(lo, r.cell[0]) && near(hi, r.cell[1]));
     if (rs) {
@@ -195,4 +209,4 @@ const kept = eops.filter((o) => { const c = centreOf(o); return !c || !inReplace
 eops.length = 0; eops.push(...kept);
 fs.writeFileSync(path.join(outDir, 'args_entities.json'), JSON.stringify({ package: 'entities', needs: [], operations: eops }));
 for (const r of reshapes) if (r.done !== 1) throw new Error(`reshape ${r.name}: matched ${r.done ?? 0} cells, expected 1`);
-console.log(`${prefix}: ${meshCount} cells (${skipped} degenerate, ${carved} replaced, ${reshaped} reshaped) in ${packages.join(', ')}; entities: ${eops.length} ops`);
+console.log(`${prefix}: ${meshCount} cells (${skipped} degenerate, ${carved} replaced, ${reshaped} reshaped, ${underSky} sky blocks under the hull dropped) in ${packages.join(', ')}; entities: ${eops.length} ops`);

@@ -42,6 +42,12 @@ sloping hull at the north end of the gallery, not a passage; it goes with the Ba
 
 ### 2026-12-19
 
+- **A real sea; the 1.6 sky shell made invisible** (Claude). 1.6 painted the sea into its sky and sealed the map in
+  sky brushes, with blocks under the hull. In CS2 a sky face shows the sky texture, which is black below the horizon,
+  and the compiler cuts a render mesh where it passes inside a solid. So: sky faces are `nodraw` (solid as before),
+  the 12 sky-only blocks below the kill planes are dropped, and the moon pool basin's undrawn outside gets its own
+  steel. The sea is an opaque `add_water_body` (`far`) 2 units under the moon pool water, out to ±14000. Seen from the
+  water: no black holes. Sunlight on the deck is unchanged.
 - **Sky: Cobblestone's sunset, sun low in the west-south-west** (Claude). The stock skies were compared in game from
   the helipad. `sky_cbble_sunset` is the one that matches 1.6's `blue` (purple-blue clouds, a red-orange band, open
   horizon); no new sky had to be built. The sun sits on the sky's bright spot, so the main west sightlines are

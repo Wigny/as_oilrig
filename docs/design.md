@@ -263,7 +263,7 @@ to in game.
 | Basement | Original structure; every wall facing into it lined by `map/areas/lining.mjs` (band and panels, openings kept, checked for narrowed passages), bell lights on cables hung from the real ceiling on a 230 grid; wear decals; a generator as cover outside the CT-spawn door, splitting the lane west of the moon pool |
 | Halls: Middle, BackHall, LongHall, Ramp, Stairwell, SideHall | Original structure, lined and lit the same way (`map/areas/halls.mjs`, boxes cut to each area's own walls so the outdoor deck stays bare). Lamps hang at most 256 below the ceiling; wear decals; electrical panels on walls. No lane here wants cover (`dev/cover_spots.mjs`) |
 | Roofs | Original structure. Radio gear on the Stairwell tower's roof top, now out of reach: a satellite dish and a mast with two dishes and a red obstruction light (`map/areas/roofs.mjs`). Open: AC units on the quarters, roof surfaces. A bot round logged one `CNavMesh::TestRayToMesh` ray warning after the deck crates and the generator went in; to look into with the next nav pass |
-| Sea and skybox | Sky and sun done; the sea is still the original's |
+| Sea and skybox | Done: sky, sun and an open sea to the horizon (opaque, render only; the kill planes are unchanged). The moon pool basin under the hull reads as a steel caisson in the water. Open: foam at the waterline, the 3D skybox's ship and buoys |
 
 Order: the remaining areas; then sea, sky and light (lighting builds need a ray-tracing GPU).
 
