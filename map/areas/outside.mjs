@@ -211,8 +211,19 @@ strut('south deck edge girder', [-704, -1864, -170], [-96, -1864, -170], 12, 20)
   const boomBase = [P[0] + dir[0] * 30, P[1] + dir[1] * 30, -110];
   const boomTip = [boomBase[0] + dir[0] * 620, boomBase[1] + dir[1] * 620, -110 + 360];
   lattice('crane boom', boomBase, boomTip, side, 20, 30, M.yellow);
-  rod('crane hook line', boomTip, [boomTip[0], boomTip[1], -260], 0.9, M.steelDark);
-  mesh('crane hook block', { shape: 'box', mins: [boomTip[0] - 8, boomTip[1] - 8, -284], maxs: [boomTip[0] + 8, boomTip[1] + 8, -260] }, M.steelDark, VISUAL);
+  // The hook line and block hang from the boom tip and sway slightly: two rotating doors hinged on the tip, swinging
+  // 2 degrees at 0.8 deg/s, each end held half a second; each door's own end outputs send it back (no script). Out over the sea,
+  // out of reach, so their collision never meets a player.
+  const T = boomTip.map((v) => Math.round(v));
+  const sway = (name, mins, maxs) => {
+    ops.push({ op: 'add_door', targetname: name, kind: 'rotate', mins, maxs, hinge: T, axis: 'x', rotation: 2, speed: 0.8, open_by: 'script', stay_open: true, texture: M.steelDark });
+    ops.push({ op: 'connect', from: name, output: 'OnFullyClosed', target: name, input: 'Open', delay: 0.5 });
+    ops.push({ op: 'connect', from: name, output: 'OnFullyOpen', target: name, input: 'Close', delay: 0.5 });
+    for (const output of ['OnMapSpawn', 'OnMultiNewRound']) ops.push({ op: 'connect', from: 'crane_hook_start', output, target: name, input: 'Open' });
+  };
+  ops.push({ op: 'add_entity', classname: 'logic_auto', origin: [T[0], T[1], -300], keyvalues: { targetname: 'crane_hook_start' } });
+  sway('crane_hook_line', [T[0] - 1, T[1] - 1, -260], [T[0] + 1, T[1] + 1, T[2]]);
+  sway('crane_hook_block', [T[0] - 8, T[1] - 8, -284], [T[0] + 8, T[1] + 8, -260]);
 
   // 4c. Lifeboats under the quarters (the north block, the CT and VIP start): two enclosed boats on davits on its
   // outer north wall, over the sea. Visual only.
