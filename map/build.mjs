@@ -37,6 +37,7 @@ console.log(`basement: ${basement.write(outDir, { cellsPath, carved, skip: handB
 const halls = await import('./areas/halls.mjs');
 console.log(`halls: ${halls.write(outDir, { cellsPath, carved, skip: [...handBuilt, basement.BOX] })} ops`);
 const roofs = await import('./areas/roofs.mjs');
+regions.push(...roofs.REGIONS);
 console.log(`roofs: ${roofs.write(outDir)} ops`);
 const sounds = await import('./areas/sounds.mjs');
 console.log(`sounds: ${sounds.write(outDir)} ops`);
