@@ -17,7 +17,8 @@ const SUN_HEIGHT = 12;      // degrees over the horizon
 
 export function write(outDir) {
   const ops = [
-    { op: 'update', id: 76, keyvalues: { skyname: SKY } },
+    // Toward the 1.6 storm: the stock sunset darkened and pulled to purple-grey (env_sky tint); the warm band stays.
+    { op: 'update', id: 76, keyvalues: { skyname: SKY, tint_color: '150 132 172', brightnessscale: '0.75' } },
     // light_environment angles are the direction the light travels: down from the sun, away from it.
     { op: 'update', id: 77, angles: [SUN_HEIGHT, (SUN_YAW + 180) % 360, 0],
       keyvalues: { color: '255 176 120', brightness: '1.8', skycolor: '96 104 176', skyintensity: '0.8' } },

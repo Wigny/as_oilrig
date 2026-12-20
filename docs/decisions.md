@@ -40,6 +40,26 @@ sloping hull at the north end of the gallery, not a passage; it goes with the Ba
 
 ## Log
 
+### 2026-12-20
+
+- **Every area its own surfaces, not one global texture swap** (Claude, after the owner: "on official cs2 maps … every
+  place is unique and distinguishable"; "I don't want to play inside a metal box"). Before, each 1.6 texture family took
+  one CS2 material everywhere (one rust on 630 faces, one hull plate on 492) and every interior had the same lining.
+  Now `map/areas/palettes.mjs` is the one source: each hall and the Basement have their own wall and floor materials
+  and lining; each topside building is clad (`exterior.mjs`) in tintable corrugated sheet in its own colour (yellow
+  stair tower, white quarters, orange elevator block, blue process shed, green south module), as real platforms paint
+  their modules; decks and roofs take worn plate. Blend materials get worn patches by vertex paint (bottom, corners,
+  noise). Tested on a material test map first: mesh tint shows on Nuke's hr_metal panels and the tintable corrugated
+  sheet only (multiplied over their own colour); Cache's red trim (01a) has no second layer, so no wear on it and no
+  area uses it. Still to do: the geometry is the 1.6 boxes (columns, beams, overhangs to break them), ceilings,
+  floor markings, and a look after a baked build (preview lighting turns everything blue-purple).
+- **Toward the 1.6 storm sky** (Claude, after the owner's references: heavy purple-grey storm clouds over a low
+  sunset band). No stock CS2 sky is a storm at sunset (all compared in game or by name; Rush's is plain daytime), and
+  CC0 libraries checked so far (Poly Haven, part of ambientCG) have overcast evenings but no storm sunset. For now the
+  Cobblestone sunset is darkened and pulled to purple-grey with the env_sky tint. Gradient fog (to hide the sea's edge
+  at the world limit and add haze) showed no effect in a fast build, so it is not kept. Open: a storm sky of our own
+  from a CC0 panorama (needs the owner's OK for the download), and the sea's visible far edge.
+
 ### 2026-12-19
 
 - **A real sea; the 1.6 sky shell made invisible** (Claude). 1.6 painted the sea into its sky and sealed the map in
