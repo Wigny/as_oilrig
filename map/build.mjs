@@ -36,6 +36,8 @@ const basement = await import('./areas/basement.mjs');
 console.log(`basement: ${basement.write(outDir, { cellsPath, carved, skip: handBuilt })} ops`);
 const halls = await import('./areas/halls.mjs');
 console.log(`halls: ${halls.write(outDir, { cellsPath, carved, skip: [...handBuilt, basement.BOX] })} ops`);
+const roofs = await import('./areas/roofs.mjs');
+console.log(`roofs: ${roofs.write(outDir)} ops`);
 
 const replaced = path.join(outDir, 'replaced.json');
 fs.writeFileSync(replaced, JSON.stringify(regions));

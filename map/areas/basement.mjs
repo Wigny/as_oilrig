@@ -9,9 +9,12 @@ import { lineInteriors, hangLights, loadCells } from './lining.mjs';
 export const REGIONS = [];
 export const BOX = { mins: [-110, -1140, -700], maxs: [1390, -140, -380] };
 
+// Cover, not filler (owner, 2026-12-19: big props must serve play, like Inferno's banana car). dev/cover_spots.mjs
+// finds one strong spot: outside the CT-spawn door, where the lane west of the moon pool runs 1288 units south to
+// BackHall. The generator stands in that lane along it: it breaks the line from the door, leaves about 128 free on
+// each side, and keeps the door and the north walkway clear.
 const EQUIPMENT = [
-  ['models/de_overpass/overpass_generator/overpass_generator.vmdl', [1360, -580, -656], 0],
-  ['models/props/de_vertigo/spoolwire.vmdl', [862, -1152, -656], 20],
+  ['models/de_overpass/overpass_generator/overpass_generator.vmdl', [41, -480, -656], 0],
 ];
 
 export function write(outDir, { cellsPath, carved, skip }) {
@@ -19,8 +22,6 @@ export function write(outDir, { cellsPath, carved, skip }) {
   const cells = loadCells(cellsPath, carved);
   // The main deck (-656) and the gallery (-512): lights every 256, offset off the 1.6 grid of walls.
   ops.push(...hangLights({ cells, grid: { x: [-40, 1340, 230], y: [-1080, -200, 230] }, fromZ: [-620, -480], boxes: [BOX], skip }));
-  // Equipment, only against walls and in corners off the routes (clearance measured on the cells):
-  // the east room's east wall (x 1395) and the dead end east of BackHall (x 898, y -1188).
   for (const [model, origin, yaw] of EQUIPMENT) ops.push({ op: 'add_model', model, origin, angles: [0, yaw, 0] });
   fs.writeFileSync(path.join(outDir, 'args_basement.json'), JSON.stringify({ package: 'basement', needs: [], operations: ops }));
   return ops.length;

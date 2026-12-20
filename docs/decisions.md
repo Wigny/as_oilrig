@@ -42,6 +42,19 @@ sloping hull at the north end of the gallery, not a passage; it goes with the Ba
 
 ### 2026-12-19
 
+- **Big props are cover with a purpose; every prop is checked for clipping.** The owner, seeing a gas cylinder clip:
+  props must sit correctly, and props that are not small details against walls must be useful for play, like the car
+  on Inferno's banana. `dev/check_props.mjs` tests every placed model against the original's cells, our meshes and
+  other models (sinking in, or standing on nothing). `dev/cover_spots.mjs` finds open floor with room on every side
+  on a long unbroken sightline: where a big prop splits a lane and leaves passages. In the Basement and the halls it
+  finds one strong spot, outside the CT-spawn door on the 1288-unit lane west of the moon pool, so the generator
+  stands there along the lane, about 128 free on each side. The corner filler (a cable spool, two Nuke machines,
+  propane tanks) is gone. Wall panels stay as dressing. Wear decals on the linings are placed by a hash of the
+  position, so rebuilds keep them in place.
+  On the main deck the finder's one open lane (y -944, x 900..1200) is the VIP's last run to the helipad. design.md §2
+  already asks for cover there (the Tower sees the whole finish), so it gets two large Nuke crates, placed by a
+  line-of-sight test from the Tower: 96 tall (a 50-tall piece hides nothing from 420 above; 96 cannot be jumped onto),
+  300 apart, each hiding a crouched player on its ramp side. The Tower still sees the ramp and the gaps.
 - **Interiors lined from the original's cells, not by hand.** Lining every wall by hand takes hours per area and misses faces. `map/areas/lining.mjs` samples just outside each axis-aligned wall face of the original, every 8 units, and lines only the parts that face open space inside an area's box. Glass, grates, vents, ducts, ladders, trims and doors are skipped, so every opening stays as it was. The same module hangs lights on a grid from the real ceiling. Rooms rebuilt by hand (Side, CT spawn) are excluded; SideHall's and the upper Stairwell's boxes are cut to their own walls, so the outdoor faces of those buildings stay as the Outside pass made them. Faces with less than a player's width open in front (cracks between cells) are left bare, and a check reports any lined spot that leaves under 34 units free; the few left are slots nobody can walk into. A lamp hangs at most 256 below its ceiling, so tall voids get no long cables. `dev/plan_slices.py` draws top-down plans of the cells, to read an area before working on it.
 
 - **CT spawn rebuilt as crew quarters, structure kept.** Its cells carry play (two floors, two ramps, a ladder, the two-level strip), so only the boxy parts were replaced: the square pillars by H-section columns on the same footprints, the flat rails by railings. Walls got linings with every door and window kept; furniture stands against walls, clear of all 15 CT spawns; chairs, the bench, pipes, lights and signs are non-solid. The train lockers are purple in CS2, so grey cabinets are used. **The window jump from the catwalk is closed in CS2 by player size**: the slot has a hazard bar across it, leaving gaps of 32 and 36, which a 36-tall crouched 1.6 player fit and a 54-tall CS2 player does not. That is the fix design.md asked for, so the window stays unchanged, as a sightline.

@@ -20,10 +20,22 @@ export const BOXES = [
   { name: 'SideHall', mins: [-120, -100, -150], maxs: [635, 395, 40] },
 ];
 
+// Equipment against walls and in corners, clearances measured on the cells (dev: probe floor and walls first).
+// Only wall panels here (12-13 deep, they narrow nothing): dev/cover_spots.mjs finds no lane in these halls that
+// cover would improve, and corner filler is not wanted.
+const NUKE = 'models/props/de_nuke';
+const EQUIPMENT = [
+  // Middle (x -580..52, y -1348..-580, floor -656): a panel on the west wall (its collision reaches 4 behind the origin).
+  [NUKE + '/electricalbox01.vmdl', [-572, -1000, -656], 0],
+  // LongHall's north wall (y -124, floor -384).
+  [NUKE + '/electricalbox02.vmdl', [1300, -127, -384], -90],
+];
+
 export function write(outDir, { cellsPath, carved, skip }) {
   const ops = lineInteriors({ cellsPath, boxes: BOXES, skip, carved });
   const cells = loadCells(cellsPath, carved);
   ops.push(...hangLights({ cells, grid: { x: [-560, 1380, 200], y: [-1320, 300, 200] }, fromZ: [-740, -620, -470, -330, -200, -100], boxes: BOXES, skip }));
+  for (const [model, origin, yaw] of EQUIPMENT) ops.push({ op: 'add_model', model, origin, angles: [0, yaw, 0] });
   fs.writeFileSync(path.join(outDir, 'args_halls.json'), JSON.stringify({ package: 'halls', needs: [], operations: ops }));
   return ops.length;
 }

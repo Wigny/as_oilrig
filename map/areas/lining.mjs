@@ -13,6 +13,13 @@ const M = {
   band: 'materials/de_train/hr_train_s2/hrts2_blend_metalpanelling01-painted_green_stripe.vmat',
 };
 const LINE = 2, BAND = 3, BAND_H = 48, STEP = 8;
+// Wear: stock decals, placed by a hash of the position so a rebuild puts them in the same places.
+const WEAR = {
+  leak: 'materials/shared_base/decals/leakage_rust_001/leakage_rust_001.vmat',
+  stain: 'materials/de_train/hr_train_s2/decals/hrts2_decal_wall_stains_01.vmat',
+  floor: 'materials/de_train/hr_train_s2/decals/hrts2_decal_floor_dirt_01.vmat',
+};
+const hash = (...v) => { let h = 2166136261; for (const c of v.join()) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0) / 4294967296; };
 const SKIP_TEX = /caution|glass|vent|grate|flrgrt|ladder|crte|light|sky|nodraw|clip|trigger|duct|shutter|^!|dr4c|bord|ibeam|cable|emerg|scaffold/i;
 const NONSOLID = /^(sky|nodraw|clip|aaatrigger|origin)$|^!/i;
 
@@ -101,6 +108,17 @@ export function lineInteriors({ cellsPath, boxes, skip = [], carved = [] }) {
             };
             if (floor) { piece(BAND, za, Math.min(zb, za + BAND_H), M.band); piece(LINE, za + BAND_H, zb, M.panel); }
             else piece(LINE, za, zb, M.panel);
+            // Wear along walls with a floor: about one mark per 200 units, none on short pieces.
+            if (floor && ub - ua >= 96 && zb - za >= 96) {
+              const normal = [0, 0, 0]; normal[ax] = sign;
+              for (let u = ua + 48; u < ub - 48; u += 200) {
+                const r = hash(ax, sign, plane, Math.round(u));
+                const on = (z, off) => at(u + (r - 0.5) * 80, z, off).map(Math.round);
+                if (r < 0.45) ops.push({ op: 'add_decal', material: WEAR.stain, origin: on(za + BAND_H + 30 + r * 60, LINE), normal, size: [80, 70] });
+                else if (r < 0.7 && zb - za >= 128) ops.push({ op: 'add_decal', material: WEAR.leak, origin: on(Math.min(zb, za + 200) - 40, LINE), normal, size: [28, 64] });
+                if (r > 0.6) ops.push({ op: 'add_decal', material: WEAR.floor, origin: on(za, 28), normal: [0, 0, 1], size: [72, 56] });
+              }
+            }
           }
         }
         i = k + 1;

@@ -132,6 +132,15 @@ for (const [name, cx, cy, yaw] of [['crate north', 352, -58, 0], ['crate centre'
   ops.push({ op: 'add_model', model: 'models/props/de_nuke/crate_small.vmdl', origin: [cx, cy, FLOOR], angles: [0, yaw, 0] });
 }
 
+// ---- 2b'. Cover on the VIP's last run (docs/design.md §2: the Tower sees the whole finish). From the Tower top
+// (128, -1706, 212) the east deck x 800..1400, y -450..-1150 is in view, and the run to the helipad ramp (x 1408..1536,
+// foot at y -752) crosses all of it. Two large Nuke crates (96: too tall to jump onto, tall enough to hide a crouched
+// player at that range; a 50-tall piece hides nothing from 420 above) stand on the open lane 300 apart: each hides
+// its north and east sides, the side toward the ramp, so the run has two stops; the ramp itself stays in view.
+for (const [cx, cy, yaw] of [[950, -944, 0], [1250, -800, 15]]) {
+  ops.push({ op: 'add_model', model: 'models/props/de_nuke/crate_large.vmdl', origin: [cx, cy, FLOOR], angles: [0, yaw, 0] });
+}
+
 // ---- 2c. Cantilevers over the sea, seen over the railings: knee braces under the west walkway (x -704..-592, from
 // the hull at x -592), and two more struts under the south deck beside the original's one (x -148), with edge girders.
 const ibeam = (w, h, t = 2.5) => [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, -h / 2 + t], [t / 2, -h / 2 + t], [t / 2, h / 2 - t], [w / 2, h / 2 - t], [w / 2, h / 2], [-w / 2, h / 2], [-w / 2, h / 2 - t], [-t / 2, h / 2 - t], [-t / 2, -h / 2 + t], [-w / 2, -h / 2 + t]];
