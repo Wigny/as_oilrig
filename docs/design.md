@@ -109,8 +109,7 @@ Targets for the block-out, checked in game: VIP to zone 30–40 s by the fastest
 within 12 s; helipad approaches within 25 % of each other; 45–55 % CT wins over bot matches.
 
 **Bots.** A hand-checked CS2 nav. No custom VIP bot behaviour: a human CT is VIP first (decisions.md). Known nav
-gap: the Side duct ladder (both ends are crouch ducts, which CS2's nav does not cover; a T shortcut bots skip). The
-moon-pool ladder lands on a pontoon at the waterline and is nav-linked.
+gaps: none; all 9 ladders are nav-linked (the moon-pool ladder lands on a pontoon at the waterline).
 
 ## 3. Style: a CS2 map, recognisably as_oilrig
 

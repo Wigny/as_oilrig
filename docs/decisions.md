@@ -41,18 +41,15 @@ sloping hull at the north end of the gallery, not a passage; it goes with the Ba
 
 ### 2026-12-21
 
-- **The two nav ladder warnings** (Claude). Ladder #1 (moon pool) ended 4 over open water (surface -916): no floor,
-  so no nav area at its foot. A steel pontoon landing at the waterline (fixes.mjs, 1b) gives it one, with a nav seed;
-  the nav build no longer reports it. Ladder #3 (Side duct) stays unlinked, by decision: CS2 builds its nav with Recast
-  for one standing hull (the build log: "1 hulls"), so the 64-high ducts at both of its ends get no nav, and the
-  56 x 52 shaft floor between them, less a player's width at each wall, is too small for an area. Seeds at its foot and
-  in both ducts changed nothing (tried and removed). Linking it means raising both ducts to standing height, which
-  would end the 1.6 crouch ducts; they stay, and bots skip this T shortcut.
-- **Basement: steel under its tall ceilings** (Claude). Where the main floor has 230+ of headroom, girders every 128
-  and purlins every 256 run under the flat 1.6 ceilings, each along one ceiling height and ending at the walls
-  (`basement.mjs`, found from the cells, visual only). In preview lighting the Basement's upper half is black, so the
-  frame, like the rest of the Basement's look, is judged after the bake on the GPU machine. The halls' ceilings are
-  130-170 high: no frame there, their lining and lamps stand.
+- **The two nav ladder warnings, both fixed** (Claude). Ladder #1 (moon pool) ended 4 over open water (surface
+  -916): no floor at its foot. A steel pontoon landing at the waterline (fixes.mjs, 1b) gives it one, with a nav seed.
+  Ladder #3 (Side duct) was a tool problem, not the ducts. My first explanation (CS2's nav skips crouch-only spaces)
+  was wrong, and was withdrawn after testing on a scratch map: nav runs through 56 x 64 crouch ducts. The real cause:
+  `add_ladder` puts the ladder surface on all six faces of its box, and the nav builder then takes the box's +x (thin
+  in x) or -y (thin in y) face as the front, whatever side the wall is on. Ladders facing -x or +y were linked on
+  their wall side, and the build reported the wall face as their end. Measured: a -x-facing ladder in an open room fails;
+  the same ladder with the surface on its front face only (invisible solid on the other five) links. ref_ops.mjs now
+  builds every ladder that way. The nav build reports no unconnected ladder.
 - **The elevator's warning light works** (Claude). CS2 lights are client-side entities by default
   (`clientSideEntity` 1), so no input ever reached them; the earlier parked-mover lamp drew nothing. An amber
   strobe on an alarm fitting over the lower landing is made a server entity (`clientSideEntity` 0, dynamic, starting
@@ -260,8 +257,7 @@ sloping hull at the north end of the gallery, not a passage; it goes with the Ba
   columns and belts on deck walls, stock crates, braces, derrick bracing.
 - **Helipad rebuilt as an offshore helideck** (Claude), with a net barrier on all edges but the west access side, a
   steel stair as the second way up, and a 120 × 300 escape strip. Walked in game: both ways up reach the zone.
-- **Ladders** (Claude): all 9 end flush with their floor; fine in CS2 (8 of 9 nav-linked since 2026-12-21; the Side
-  duct ladder isn't, see the log). Extending ladder tops was tried and reverted.
+- **Ladders** (Claude): all 9 end flush with their floor; fine in CS2, all nav-linked since 2026-12-21 (see the log). Extending ladder tops was tried and reverted.
 - **Bot VIP behaviour** (owner): not done; too complex (it means replacing every bot's behaviour tree). A human CT is
   VIP first.
 - **Recreation in CS2 style** (owner). The helipad was redone first.

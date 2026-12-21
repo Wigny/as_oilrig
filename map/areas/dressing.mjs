@@ -102,6 +102,10 @@ export function dressing({ cellsPath, carved = [], navPath, pkgDir, factsPath = 
       } else if (o.op === 'add_entity' && /^info_player/.test(o.classname)) blocked.push(grow([o.origin[0] - 16, o.origin[1] - 16, o.origin[2] - 8], [o.origin[0] + 16, o.origin[1] + 16, o.origin[2] + 72], 56));
       else if (o.op === 'add_light') blocked.push(grow(o.origin.map((v) => v - 12), o.origin.map((v) => v + 12), 0));
       else if (['add_ladder', 'add_button'].includes(o.op)) blocked.push(grow(o.mins, o.maxs, 48));
+      else if (o.op === 'add_mesh' && o.name === 'ladder') {   // ref_ops.mjs builds ladders as front-faced polyhedra
+        const v = o.shape.vertices;
+        blocked.push(grow([0, 1, 2].map((k) => Math.min(...v.map((p) => p[k]))), [0, 1, 2].map((k) => Math.max(...v.map((p) => p[k]))), 48));
+      }
       else if (o.op === 'add_mover') blocked.push(grow([o.mins[0], o.mins[1], -99999], [o.maxs[0], o.maxs[1], 99999], 24));
       else if (o.op === 'add_brush_entity' && o.classname === 'trigger_multiple') blocked.push(grow(o.shape.mins, o.shape.maxs, 16));
     }

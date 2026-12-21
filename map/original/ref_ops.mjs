@@ -185,6 +185,15 @@ for (const e of ents) {
   if (e.classname === 'info_player_deathmatch' && spawnFix.remove_t.some((r) => Math.hypot(...origin(e, -36).map((v, i) => v - r.at[i])) < 4)) continue;
   if (e.classname === 'info_player_deathmatch') eops.push({ op: 'add_entity', classname: 'info_player_terrorist', origin: origin(e, -36 + 8), angles: [0, 90, 0] });
 }
+// A ladder volume as a polyhedron: the ladder surface on its front face (outward direction `front`), invisible
+// solid on the others. Faces are counter-clockwise seen from outside.
+function ladderVolume([x0, y0, z0], [x1, y1, z1], front) {
+  const vertices = [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]];
+  const faces = { '-z': [0, 3, 2, 1], '+z': [4, 5, 6, 7], '-y': [0, 1, 5, 4], '+x': [1, 2, 6, 5], '+y': [2, 3, 7, 6], '-x': [3, 0, 4, 7] };
+  const sides = Object.keys(faces);
+  return { shape: 'polyhedron', vertices, faces: sides.map((k) => faces[k]),
+    face_materials: sides.map((k) => (k === front ? 'materials/tools/toolsinvisibleladder.vmat' : 'materials/tools/toolsinvisible.vmat')) };
+}
 for (const [mi, e] of Object.entries(modelEnt)) {
   const m = data.models[+mi];
   const b = box(m);
@@ -198,7 +207,11 @@ for (const [mi, e] of Object.entries(modelEnt)) {
     const wallLow = wall ? Math.abs(wall.m.maxs[thin] - b.mins[thin]) < 1 : true;
     const mins = [...b.mins], maxs = [...b.maxs];
     if (wallLow) maxs[thin] = mins[thin] + 12; else mins[thin] = maxs[thin] - 12;
-    eops.push({ op: 'add_ladder', mins, maxs, visual: 'none', wall: `${wallLow ? '-' : '+'}${'xy'[thin]}` });
+    // The ladder surface goes on the climbable (front) face only, invisible solid on the other five. add_ladder puts it
+    // on all six, and the nav builder then takes the box's +x (or -y) face as the front whatever the wall: ladders
+    // facing -x or +y were linked on their wall side ("Unconnected ladder", the Side duct ladder). Measured on a test
+    // map: the same ladder links once only its front carries the surface (docs/decisions.md, 2026-12-21).
+    eops.push({ op: 'add_mesh', name: 'ladder', shape: ladderVolume(mins, maxs, `${wallLow ? '+' : '-'}${'xy'[thin]}`) });
   }
   if (e.classname === 'trigger_hurt') eops.push({ op: 'add_zone', kind: 'hurt', mins: b.mins, maxs: b.maxs, params: { damage: 1000 } });
   if (e.classname === 'func_vip_safetyzone') {
@@ -241,7 +254,8 @@ eops.push({ op: 'add_entity', classname: 'custom_hud_layout', origin: [160, 104,
 for (const p of [[200, 0, -655], [150, 100, -383], [700, -700, -143], [1700, -500, -35], [400, -600, 65]]) eops.push({ op: 'add_entity', classname: 'point_nav_walkable', origin: p });
 // Entities inside a rebuilt area belong to that area's package (e.g. the escape zone to "helipad").
 const inReplaced = (p) => replaced.some((r) => [0, 1, 2].every((k) => p[k] >= r.mins[k] && p[k] <= r.maxs[k]));
-const centreOf = (o) => o.origin ?? (o.shape ? [0, 1, 2].map((k) => (o.shape.mins[k] + o.shape.maxs[k]) / 2) : o.mins ? [0, 1, 2].map((k) => (o.mins[k] + o.maxs[k]) / 2) : null);
+const centreOf = (o) => o.origin ?? (o.shape?.vertices ? [0, 1, 2].map((k) => (Math.min(...o.shape.vertices.map((v) => v[k])) + Math.max(...o.shape.vertices.map((v) => v[k]))) / 2)
+  : o.shape ? [0, 1, 2].map((k) => (o.shape.mins[k] + o.shape.maxs[k]) / 2) : o.mins ? [0, 1, 2].map((k) => (o.mins[k] + o.maxs[k]) / 2) : null);
 const kept = eops.filter((o) => { const c = centreOf(o); return !c || !inReplaced(c); });
 eops.length = 0; eops.push(...kept);
 fs.writeFileSync(path.join(outDir, 'args_entities.json'), JSON.stringify({ package: 'entities', needs: [], operations: eops }));
