@@ -40,7 +40,14 @@ sloping hull at the north end of the gallery, not a passage; it goes with the Ba
 
 ## Log
 
-### 2026-12-20
+### 2026-12-21
+
+- **3D skybox: the route is proven, content not built yet** (Claude). A second map `maps/as_oilrig_skybox.vmap` with a
+  `sky_camera` (scale 16) is linked from the main map by a `skybox_reference`; both compile in the fast build and
+  the skybox draws in game. The skybox map must carry its own `env_sky` (with ours copied in, the sky is back; without
+  it the sky is black). Stock storm-cloud effects there draw 16 times larger, as on de_train; the lightning bolts
+  were still not seen in one shot, to test again with timed shots. Kept as a local test (`args_skyref.json`, not in
+  the build list) until `map/areas/skybox.mjs` generates the skybox map from the repo.
 
 - **A distant storm, out at sea only** (Claude; the owner asked whether a real storm fits). It does: the 1.6 sky is a
   storm, and a storm adds life without touching play. Every 25-60 s a strike flashes the sea haze twice; quiet distant
