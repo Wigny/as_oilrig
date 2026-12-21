@@ -41,6 +41,11 @@ sloping hull at the north end of the gallery, not a passage; it goes with the Ba
 
 ### 2026-12-21
 
+- **Basement: steel under its tall ceilings** (Claude). Where the main floor has 230+ of headroom, girders every 128
+  and purlins every 256 run under the flat 1.6 ceilings, each along one ceiling height and ending at the walls
+  (`basement.mjs`, found from the cells, visual only). In preview lighting the Basement's upper half is black, so the
+  frame, like the rest of the Basement's look, is judged after the bake on the GPU machine. The halls' ceilings are
+  130-170 high: no frame there, their lining and lamps stand.
 - **The elevator's warning light works** (Claude). CS2 lights are client-side entities by default
   (`clientSideEntity` 1), so no input ever reached them; the earlier parked-mover lamp drew nothing. An amber
   strobe on an alarm fitting over the lower landing is made a server entity (`clientSideEntity` 0, dynamic, starting
