@@ -42,12 +42,15 @@ sloping hull at the north end of the gallery, not a passage; it goes with the Ba
 
 ### 2026-12-21
 
-- **3D skybox: the route is proven, content not built yet** (Claude). A second map `maps/as_oilrig_skybox.vmap` with a
-  `sky_camera` (scale 16) is linked from the main map by a `skybox_reference`; both compile in the fast build and
-  the skybox draws in game. The skybox map must carry its own `env_sky` (with ours copied in, the sky is back; without
-  it the sky is black). Stock storm-cloud effects there draw 16 times larger, as on de_train; the lightning bolts
-  were still not seen in one shot, to test again with timed shots. Kept as a local test (`args_skyref.json`, not in
-  the build list) until `map/areas/skybox.mjs` generates the skybox map from the repo.
+- **No visible bolts or distant rain: the storm stays flash and thunder** (Claude). Valve's own de_train storm (its
+  Pulse script, read with ValveResourceFormat) has no bolts either: thunder sounds plus lamps switched to the
+  "lightning" light style. Its `train_lightning` effect is unused. Lamps flashing would light players, so we flash
+  only the sea haze. Distant rain shafts were tried in a 3D skybox: five stock rain effects, with and without an end
+  point at sea level, loaded in game (`ent_find`) but drew nothing; they are made to fall around the camera. A
+  convincing rain curtain would need our own particle; not worth it for a far detail. **Recipe kept for the ship and
+  buoys:** a second map with a `sky_camera` (scale 16) and its own `env_sky` (else the sky draws black), linked by a
+  `skybox_reference` (`targetMapName` maps/<name>.vmap, `worldGroupID` skyboxWorldGroup0); both build fast. Removed
+  from the map until it has content.
 
 - **A distant storm, out at sea only** (Claude; the owner asked whether a real storm fits). It does: the 1.6 sky is a
   storm, and a storm adds life without touching play. Every 25-60 s a strike flashes the sea haze twice; quiet distant

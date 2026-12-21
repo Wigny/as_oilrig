@@ -1,7 +1,6 @@
 // The storm out at sea (docs/design.md §6), as in the 1.6 sky: lightning far over the water, seen as the haze
-// flickering, and thunder rolling in a few seconds later. Stock assets only. The bolts themselves wait for the 3D
-// skybox: the stock lightning effects (de_train's) are made for skybox scale and draw as specks in the 1:1 world
-// (tested: six effects, with and without an end point, at 2200 units).
+// flickering, and thunder rolling in a few seconds later. Stock assets only. No visible bolts, as in Valve's
+// de_train storm (thunder and a light flash only); no stock effect draws a bolt or distant rain here (docs/decisions.md).
 // Gameplay rules: nothing lights the rig or the players (no screen flash, no light entity: the flash is the haze's
 // colour, which is only seen far out); the thunder is quiet, distant and rare (one strike every 25-60 s), so it
 // never masks footsteps for long; no rain on the rig (it would hide footsteps and cost frames on low-end PCs).
@@ -10,7 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const CENTRE = [600, -700];
-// Strikes: distance in units; it sets how long the thunder takes (and, with the 3D skybox, where the bolt falls).
+// Strikes: distance in units; it sets how long the thunder takes.
 const STRIKES = [10000, 11500, 9500, 12000, 10500];
 const HAZE = '84 70 104', FLASH = '150 140 182';
 
