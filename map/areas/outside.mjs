@@ -95,6 +95,28 @@ for (const [face, plane, positions, top] of PILASTERS) {
   for (const s of positions) if (!kept.some((k) => Math.abs(k - s) < 48)) kept.push(s);
   for (const s of kept) iColumn(face, plane, s, FLOOR, top - BELT_H);
 }
+// Caged bulkhead lamps on the deckhouse walls (every real rig lights its decks from the module walls): in every other
+// bay between the columns, on walls at least 120 tall, 130 over the deck (above the pipe runs, out of reach of a
+// jump), with a small warm light. Visual, non-solid fittings.
+{
+  const LAMP = 'models/de_overpass/lights/industrial_lights/cage_light_wall_1_lit.vmdl';
+  const cols = new Map();
+  for (const [face, plane, positions] of PILASTERS) cols.set(face + plane, [...(cols.get(face + plane) || []), ...positions]);
+  for (const [face, plane, from, to, top] of BELTS) {
+    if (top - FLOOR < 120) continue;
+    const d = face[1] === '+' ? 1 : -1;
+    const at = [...new Set((cols.get(face + plane) || []).filter((c) => c >= from - 1 && c <= to + 1))].sort((p, q) => p - q);
+    const bays = at.slice(1).map((c, i) => [at[i], c]).filter(([p, q]) => q - p >= 96);
+    const yaw = face === 'x+' ? -90 : face === 'x-' ? 90 : face === 'y+' ? 0 : 180;
+    bays.forEach(([p, q], i) => {
+      if (i % 2) return;
+      const m = Math.round((p + q) / 2), z = Math.min(FLOOR + 130, top - 20);
+      const P = (out) => (face[0] === 'x' ? [plane + d * out, m, z] : [m, plane + d * out, z]);
+      ops.push({ op: 'add_model', model: LAMP, origin: P(0.5), angles: [0, yaw, 0], keyvalues: { solid: 0 } });
+      ops.push({ op: 'add_light', kind: 'wall', origin: P(12).map((v, k) => (k === 2 ? v - 6 : v)), temperature: 3200, brightness: 'dim', range: 320, model: false });
+    });
+  }
+}
 for (const [face, plane, from, to, top] of BELTS) {
   const d = face[1] === '+' ? 1 : -1;
   const [a, b] = [plane, plane + d * 6].sort((p, q) => p - q);

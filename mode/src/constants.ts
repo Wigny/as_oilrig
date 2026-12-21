@@ -11,6 +11,7 @@ export const ENT = {
   escapeRadar: 'vip_escape_radar', // radar_element over the escape zone
   elevator: 'elevator',          // func_movelinear, the west elevator's car
   elevatorMotor: 'elevator_motor', // point_soundevent riding the car
+  elevatorBeacon: 'elevator_beacon', // server-side light_omni2 at the lower landing, on while the car moves
 } as const;
 
 export const THINK_SECONDS = 0.1;

@@ -26,10 +26,19 @@ const M = {
   barrels: V + 'barrel_group_tintable_01.vmdl',
   drum: 'models/props/de_train/hr_t/barrel_a/barrel_a.vmdl',
   hatch: N + 'nuke_floor_hatch/nuke_floor_hatch_flat_64.vmdl',
+  boat: 'models/props/coop_cementplant/coop_inflatable_boat/coop_inflatable_boat.vmdl',
+  rope: 'models/props/de_venice/dock_ropes/dock_rope_1.vmdl',
+  hoseReel: 'models/cs_italy/props/hose/italy_hose_1.vmdl',
+  extCase: 'models/de_overpass/misc/fire_extinguisher_case/fire_extinguisher_case.vmdl',
+  extinguisher: N + 'nuke_fire_extinguisher/nuke_fire_extinguisher.vmdl',
+  alarmLight: N + 'nuke_fire_emergency/nuke_fire_alert_light.vmdl',
+  breakGlass: N + 'signs/sign_fire_break_glass_001.vmdl',
 };
 
-// [model, x, y, z of the model's origin, yaw]. Floors: interiors -656.
+// [model, x, y, z of the model's origin, yaw, hung]. Floors: interiors -656. hung: on the water or on a wall, so
+// nothing under it is checked (collision with everything else still is).
 const FLOOR = -656;
+const DECK = -144;   // the main deck
 export const SCENES = {
   // Middle: a repair under way at the long electrical cabinet on the west wall: stepladder, open tool chest, a spool
   // of conduit, cones with a warning lamp around the work.
@@ -53,6 +62,23 @@ export const SCENES = {
     [M.mug, -40, -28, FLOOR + 23.5, 35],
     [M.mug, -38, -96, FLOOR + 23.5, 200],
     [M.radio, -40, -58, FLOOR + 23.5, 0],
+  ],
+  // Moon pool (hole x 200..760, y -415..-745, water top -916): the rescue boat moored in the pool's east half, well
+  // clear of the ladder (x 210, y -500); an inspection hatch in the south walkway; two drums in the south-east corner.
+  'Moon pool': [
+    [M.boat, 600, -600, -913, 90, true],
+    [M.hatch, 330, -782, FLOOR, 0],
+    [M.drum, 798, -790, FLOOR, 0],
+    [M.drum, 838, -784, FLOOR, 0],
+  ],
+  // Helipad approach: the helideck's fire station on the skirt's west face (x 1536) at main-deck level, south of the
+  // HELIDECK sign, as on real helidecks (a hose reel and extinguishers at each access): all on the wall or in its foot.
+  'Helipad fire station': [
+    [M.hoseReel, 1535, -560, DECK + 58, 90, true],
+    [M.extCase, 1535, -610, DECK + 46, 90, true],
+    [M.extinguisher, 1528, -636, DECK + 14.2, 180],
+    [M.alarmLight, 1535, -560, DECK + 96, 180, true],
+    [M.breakGlass, 1535.5, -610, DECK + 74, 180, true],
   ],
   // Basement, east: the closet off the south wall holds ladder #8's foot (x 964..996), so only one drum, in its
   // west corner, clear of the ladder (an IBC and a drum group there left under 32 in front of it: nav lost the ladder).
@@ -87,7 +113,7 @@ export function scenes({ cellsPath, carved = [], pkgDir, factsPath }) {
   const ops = [], problems = [];
   for (const [name, props] of Object.entries(SCENES)) {
     const placed = [];
-    for (const [model, x, y, z, yaw] of props) {
+    for (const [model, x, y, z, yaw, hung] of props) {
       const h = hull(model, [x, y, z], yaw);
       const size = h.maxs.map((v, k) => v - h.mins[k]);
       const solid = Math.max(...size) >= SMALL && !!h.f.phys;
@@ -102,7 +128,7 @@ export function scenes({ cellsPath, carved = [], pkgDir, factsPath }) {
             }
         // Standing: something under the middle of its foot.
         const c = [(h.mins[0] + h.maxs[0]) / 2, (h.mins[1] + h.maxs[1]) / 2, h.mins[2] - 2];
-        if (!solidAt(cells, c) && !boxes.some((b) => inside(c, b)) && !placed.some((b) => inside(c, b, -1))) problems.push(`${name}: ${path.basename(model)} at ${x},${y} stands on nothing`);
+        if (!hung && !solidAt(cells, c) && !boxes.some((b) => inside(c, b)) && !placed.some((b) => inside(c, b, -1))) problems.push(`${name}: ${path.basename(model)} at ${x},${y} stands on nothing`);
         placed.push({ ...h, what: model });
       }
       ops.push({ op: 'add_model', model, origin: [x, y, z], angles: [0, yaw, 0], ...(solid ? {} : { keyvalues: { solid: 0 } }) });

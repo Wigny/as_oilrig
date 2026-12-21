@@ -198,19 +198,19 @@ wall, above head height or out of reach. No new cover in a fight lane without a 
 
 | Area | Props | Status |
 |---|---|---|
-| Interiors (all halls, Basement, quarters) | Wall dressing by place: panels, fuse and power boxes, signs, clocks, plans, extinguishers on the walls; lockers, cabinets, shelves, computers, barrels, a snack machine against them; machinery, drums and a generator in big rooms' corners (`dressing.mjs`) | Done (424 props, interiors and the deckhouses' outer walls; each model used about evenly). Composed scenes (`scenes.mjs`) in Middle (electrical repair, control seat), the quarters (changing corner) and the Basement (one drum in the closet: the rest of it holds ladder #8's foot); the moon pool and the helipad approach next |
-| Main deck | Original's 3 crates → stock Nuke crates; pipe runs; lamps, vents, extinguishers, cable runs, signs on walls; drums in dead corners | Crates, pipes done; rest planned |
+| Interiors (all halls, Basement, quarters) | Wall dressing by place: panels, fuse and power boxes, signs, clocks, plans, extinguishers on the walls; lockers, cabinets, shelves, computers, barrels, a snack machine against them; machinery, drums and a generator in big rooms' corners (`dressing.mjs`) | Done (424 props, interiors and the deckhouses' outer walls; each model used about evenly). Composed scenes (`scenes.mjs`) in Middle (electrical repair, control seat), the quarters (changing corner) and the Basement (one drum in the closet: the rest of it holds ladder #8's foot); the moon pool (moored boat, hatch, drums) and the helideck's fire station |
+| Main deck | Original's 3 crates → stock Nuke crates; pipe runs; lamps, vents, extinguishers, cable runs, signs on walls; drums in dead corners | Done: crates, pipes, wall dressing, 21 caged bulkhead lamps |
 | Roofs | AC units, antennas and dishes on the quarters (silhouette, out of reach) | Done: radio gear on the tower top; the 1.6 vent blocks are AC units on curbs |
-| Derrick | Floodlights, red aircraft warning light, ladder cage | Done: lattice crown on the tower roof, three warning lamps, three floodlights on the deck (`silhouette.mjs`); ladder cage planned |
-| Helideck | Lights, net, markings; fire monitor and extinguisher station; windsock | Lights etc. done; rest planned |
+| Derrick | Floodlights, red aircraft warning light, ladder cage | Done: lattice crown on the tower roof, three warning lamps, three floodlights on the deck (`silhouette.mjs`). No ladder cage: the ladder is inside the shaft |
+| Helideck | Lights, net, markings; fire monitor and extinguisher station; windsock | Done (fire station at the approach, windsock outside the net) |
 | Helicopter | Block-out stand-in until our own model | Needs a model |
 | Crane, flare boom, lifeboats, riser | See section 4 | Done |
 | CTSpawn (quarters) | Original's crates → stock; lockers, table, notice board, first-aid box against walls | Crates done |
 | Middle | Original's crates → stock; machinery, pumps, pipe bundles, valves against walls | Crates done |
 | Basement, machine rooms | Generators, machinery, tanks, cable drums, fluorescent tubes on the beams | Planned |
-| Moon pool | Inflatable boat, hazard barrels at the edge, floor hatch | Planned |
+| Moon pool | Inflatable boat, hazard barrels at the edge, floor hatch | Done (`scenes.mjs`) |
 | Sea | Supply ship, buoys | Done in the world, not a skybox (`seaview.mjs`; decisions.md): a mesh supply vessel ~9000 out, three buoys |
-| Rails | Life rings | Needs a model |
+| Rails | Life rings | Done (stock Nuke life ring, by `dressing.mjs`) |
 
 Order: wall props and lights first (no gameplay effect, needed for lighting); machinery in Middle and the Basement
 (no lane narrowed); roof and derrick dressing; models last. Every stock prop gets a look before placing (prop preview
@@ -229,13 +229,13 @@ Nothing may change the gameplay or hide footsteps: ambience stays quiet; moving 
 |---|---|---|
 | Helicopter | Lands on the pad at each round start (about 12 s, before the VIP can arrive at ~34 s even with no freeze time); takes off when the VIP escapes; rotors always turn. The zone is open from the first second (1.6 rule; not OrelStealth's timed arrival). The flight is an animation in our own model on a `prop_dynamic` (stock behaviour, no script movement); the moving model has no collision, a fixed clip box where it parks always does | Needs our model |
 | Flare | Burns all the time (stock `fire_large`), light on the boom tip only; check it dazzles nobody at sunset | Done (light check pending) |
-| Elevator | Moves only when pressed; warning light, motor sound only while moving | Mover, motor sound (`mcp.oil_elevator`), checker-plate car, safety reversal done; light open |
+| Elevator | Moves only when pressed; warning light, motor sound only while moving | Done: mover, motor sound (`mcp.oil_elevator`), checker-plate car, safety reversal, amber strobe while moving |
 | Crane | Boom still; hook sways slightly | Done: line and block are two rotating doors hinged on the boom tip, 2° at 0.8°/s, looped by their own end outputs and restarted each round |
 | Sea | Waves | Done: moving water (Valve's water shader, our wave maps), sunset glitter; wave sounds under the deck. No whitecaps or hull foam (tested: no stock way, and the hull's waterline is out of sight) |
 | Topside | Wind gusts, waves (`nuke.roof.wind`, `light_waves_lp_01` / `tuscan_waves_01`) | Done: wind loops at the helipad, Tower top and roofs; waves under the deck on all four sides |
 | Helipad | Rotor idle, louder close by: the zone's beacon as in 1.6 (`hel1`/`hel2` or a CC0 recording) | Done with `hel1` looped (`mcp.oil_rotor`); to follow the helicopter's flight later |
 | Flare boom | Low gas roar near the west edge (`fire_med_loop1` pitched down) | Done |
-| Interiors | Machinery hum, ventilation | Hum at the pump skid, the Basement and CT spawn's hold; ventilation planned |
+| Interiors | Machinery hum, ventilation | Hum at the pump skid, the Basement and CT spawn's hold; a vent loop in LongHall and BackHall (`mcp.oil_vent`) |
 | Moon pool, Basement | Drips, water lapping (`overpass.Inside.Drips1`, `drip_loop1`) | Drips done |
 | Groan triggers | Metal creaks at the original's three places | Done: the 1.6 trigger boxes, `metal_stress1..5` at the pump skid 2 s later, every 10 s at most |
 | Storm | Lightning far out at sea, thunder after it; never on the rig | Done: haze flashes every 25-60 s, quiet distant thunder 5-6 s later (`map/areas/storm.mjs`). As Valve's de_train: no visible bolts; no stock effect draws distant rain |

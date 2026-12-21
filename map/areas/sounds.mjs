@@ -11,6 +11,10 @@ const SOURCES = [
   ['oil_hum', [478, -937, -300], 'pump skid'],
   ['oil_hum', [700, -1000, -600], 'basement hum'],
   ['oil_hum', [250, 100, -600], 'ct hold hum'],
+  // Ventilation: air moving in the long corridors' ceiling ducts (stock Nuke vent loop, quieter than the hum).
+  ['oil_vent', [0, -390, -290], 'vent longhall west'],
+  ['oil_vent', [1000, -390, -290], 'vent longhall east'],
+  ['oil_vent', [150, -1100, -540], 'vent backhall'],
   // Water dripping into the moon pool.
   ['oil_drips', [480, -620, -760], 'moon pool drips'],
   // Waves against the legs, under the deck on each side.
@@ -30,9 +34,13 @@ const SOURCES = [
 
 export function write(outDir) {
   const ops = SOURCES.map(([event, origin, name]) => ({ op: 'add_sound', event: `mcp.${event}`, origin, name: name.replace(/ /g, '_'), start: true }));
-  // The elevator (docs/design.md §2: sound only while moving): a winch loop riding the car, started and stopped by
-  // the button's timers (map/original/ref_ops.mjs). The warning light is open: a switchable lamp (dynamic light on a
-  // parked mover) reached its place in game but drew no light.
+  // The elevator (docs/design.md §2: sound and light only while moving): a winch loop riding the car, and an amber
+  // strobe on an alarm fitting on Middle's west wall over the lower landing; the mode script (mode/src/elevator.ts)
+  // switches both. CS2 lights are client-side entities by default, which inputs never reach: this one is made a
+  // server entity (clientSideEntity 0), fully dynamic, starting disabled.
+  ops.push({ op: 'add_model', model: 'models/props/de_nuke/hr_nuke/nuke_fire_emergency/nuke_fire_alert_light.vmdl', origin: [-584.5, -1020, -548], angles: [0, 0, 0], keyvalues: { solid: 0 } });
+  ops.push({ op: 'add_light', kind: 'wall', name: 'elevator_beacon', ref: 'beacon', origin: [-574, -1020, -548], color: [255, 140, 20], brightness: 'normal', range: 420, style: 'slow_strobe', size: 3, model: false, shadows: false });
+  ops.push({ op: 'update', id: '@beacon', keyvalues: { clientSideEntity: '0', enabled: '0', directlight: '2' } });
   ops.push({ op: 'add_sound', event: 'mcp.oil_elevator', origin: [-268, -1020, -620], name: 'elevator_motor', start: false, parent: 'elevator' });
   // The original's three groans (reference/entities_summary.txt): walking through one of three boxes makes the Side
   // machine (now the pump skid) groan 2 s later, at most every 10 s, heard by everyone near it as in 1.6.

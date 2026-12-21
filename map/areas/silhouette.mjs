@@ -2,12 +2,15 @@
 // highest point, with red aircraft-warning lights at its top and mid-height, and floodlights on it that light the main
 // deck as on any working platform at night. Everything here is out of reach (the roof is 126 units over the tower's
 // top floor, with no way up) and drawn only: no collision, no new perch or sightline.
+// Also the helideck's windsock, outside the net.
 // Usage: imported by map/build.mjs → args_silhouette.json.
 import fs from 'node:fs';
 import path from 'node:path';
 
 const BEAM = 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_beams_rusted_01.vmat';
 const DARK = 'materials/metal/hr_metal/hr_metal_panel_001.vmat';
+const ORANGE = 'materials/mcp/rig_heli_orange/rig_heli_orange.vmat';
+const WHITE = 'materials/mcp/rig_paint_white/rig_paint_white.vmat';
 const FLOOD = 'models/props/de_nuke/hr_nuke/nuke_light_fixture/nuke_twin_spot.vmdl';
 const VISUAL = { physicsType: 'none' };
 
@@ -51,6 +54,18 @@ export function ops() {
     const yaw = Math.round(Math.atan2(d[1], d[0]) * 180 / Math.PI), pitch = Math.round(Math.atan2(-d[2], Math.hypot(d[0], d[1])) * 180 / Math.PI);
     out.push({ op: 'add_model', model: FLOOD, origin: [Math.round(p[0]), Math.round(p[1]), p[2] + 6], angles: [0, yaw, 0], keyvalues: { solid: 0 } });
     out.push({ op: 'add_light', kind: 'spot', origin: [Math.round(p[0]), Math.round(p[1]), p[2]], angles: [pitch, yaw, 0], temperature: 4300, brightness: 'bright', range: 1800, model: false });
+  }
+  // The helideck's windsock (required on every helideck), outside the net at the north-east chamfer, out of reach:
+  // a mast from the deck structure, the sock in five orange and white bands, tapering and drooping a little downwind.
+  {
+    const P = [2096, -176], top = -36 + 128;
+    out.push({ op: 'add_mesh', name: 'windsock mast', shape: { shape: 'cylinder', center: P, radius: 2.5, z0: -36 - 40, z1: top + 6, sides: 8 }, material: DARK, options: VISUAL });
+    const dir = [-0.82, -0.57], seg = 15;
+    for (let i = 0; i < 5; i++) {
+      const a = [P[0] + dir[0] * (4 + seg * i), P[1] + dir[1] * (4 + seg * i), top - 2 * i];
+      const b = [P[0] + dir[0] * (4 + seg * (i + 1)), P[1] + dir[1] * (4 + seg * (i + 1)), top - 2 * (i + 1)];
+      out.push({ op: 'add_mesh', name: 'windsock band', shape: { shape: 'extrude', profile: tube(7.5 - 0.9 * i, 10), start: a, end: b, caps: true }, material: i % 2 ? WHITE : ORANGE, options: VISUAL });
+    }
   }
   return out;
 }

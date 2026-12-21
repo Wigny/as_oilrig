@@ -27,6 +27,8 @@ let baseZ = 0;                          // the car's origin z at the bottom
 let topWait = TOP_WAIT;                 // TOP_WAIT, or RETRY_WAIT after backing off from a player
 
 const fire = (name: string, input: string): void => Instance.EntFireAtName({ name, input });
+/** The car's motor sound and the landing's warning beacon run together, only while the car moves. */
+const motor = (on: boolean): void => { fire(ENT.elevatorMotor, on ? 'StartSound' : 'StopSound'); fire(ENT.elevatorBeacon, on ? 'Enable' : 'Disable'); };
 
 function carEntity(): Entity | undefined {
   if (car && car.IsValid()) return car;
@@ -54,7 +56,7 @@ function goUp(now: number): void {
   // From wherever it is: the remaining distance at SPEED.
   const done = e ? Math.min(Math.max((e.GetAbsOrigin().z - baseZ) / TRAVEL, 0), 1) : 0;
   fire(ENT.elevator, 'Open');
-  fire(ENT.elevatorMotor, 'StartSound');
+  motor(true);
   setState('up');
   until = now + TRIP * (1 - done);
 }
@@ -69,7 +71,7 @@ export function call(): void {
 
 /** Round restart puts the mover back at the bottom: forget the cycle. */
 export function reset(): void {
-  if (state !== 'idle') fire(ENT.elevatorMotor, 'StopSound');
+  if (state !== 'idle') motor(false);
   setState('idle');
 }
 
@@ -84,13 +86,13 @@ export function think(): void {
       if (now >= until) { topWait = TOP_WAIT; goUp(now); }
       break;
     case 'up':
-      if (now >= until) { fire(ENT.elevatorMotor, 'StopSound'); setState('top'); until = now + topWait; }
+      if (now >= until) { motor(false); setState('top'); until = now + topWait; }
       break;
     case 'top':
       if (now >= until) {
         if (playerUnderCar(baseZ + lift - CAR_HALF)) { until = now + RETRY_WAIT; break; }
         fire(ENT.elevator, 'Close');
-        fire(ENT.elevatorMotor, 'StartSound');
+        motor(true);
         setState('down');
         until = now + TRIP;
       }
@@ -102,7 +104,7 @@ export function think(): void {
         goUp(now);
         break;
       }
-      if (now >= until && lift <= 1) { fire(ENT.elevatorMotor, 'StopSound'); setState('idle'); }
+      if (now >= until && lift <= 1) { motor(false); setState('idle'); }
       break;
   }
 }

@@ -41,6 +41,16 @@ sloping hull at the north end of the gallery, not a passage; it goes with the Ba
 
 ### 2026-12-21
 
+- **The elevator's warning light works** (Claude). CS2 lights are client-side entities by default
+  (`clientSideEntity` 1), so no input ever reached them; the earlier parked-mover lamp drew nothing. An amber
+  strobe on an alarm fitting over the lower landing is made a server entity (`clientSideEntity` 0, dynamic, starting
+  disabled) and the mode script enables it with the motor sound (seen in game: Middle pulses amber while the car moves).
+- **More scenes and fittings** (Claude). The moon pool: the rescue boat moored in the pool's east half (clear of the
+  ladder), an inspection hatch, two drums in the south-east corner. The helideck's fire station at the foot of the
+  approach (hose reel, break-glass sign, extinguisher cabinet and extinguisher). Caged bulkhead lamps on the
+  deckhouse walls, every other bay, 130 over the deck (21, each with a small warm light). A windsock outside the
+  helideck net. Ventilation loops in LongHall and BackHall. The derrick's tall ladder runs inside the tower shaft, so
+  no cage (it would never be seen); life rings were already on the rails.
 - **Composed scenes in the hero spots** (Claude; from the audit). Hand-placed groups that tell what happened there, in
   `map/areas/scenes.mjs`, each checked by a validator (no prop in a wall, another prop or the floor; every foot
   supported): Middle's electrical repair (open ladder, lockbox, cable spool, cones, a safety lamp on a cone) and its

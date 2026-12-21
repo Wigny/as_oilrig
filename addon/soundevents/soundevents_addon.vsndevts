@@ -261,6 +261,28 @@
 			[ 700.0, 0.0, 0.0, 0.0, 0.0, 0.0 ],
 		]
 	}
+	mcp.oil_vent = 
+	{
+		base = "amb.looping.atXYZ.base"
+		volume = 0.22
+		pitch = 1.0
+		vsnd_files_track_01 = "sounds/ambient/nuke/vent_02.vsnd"
+		delay = 0.0
+		volume_random_min = 0.0
+		volume_random_max = 0.0
+		pitch_random_min = 0.0
+		pitch_random_max = 0.0
+		use_world_position = false
+		position = [ 0.0, 0.0, 0.0 ]
+		position_relative_to_player = false
+		enable_retrigger = false
+		use_time_volume_mapping_curve = false
+		distance_volume_mapping_curve = 
+		[
+			[ 0.0, 1.0, 0.0, 0.0, 0.0, 0.0 ],
+			[ 700.0, 0.0, 0.0, 0.0, 0.0, 0.0 ],
+		]
+	}
 	mcp.oil_drips = 
 	{
 		base = "amb.looping.atXYZ.base"
