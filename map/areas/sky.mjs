@@ -12,6 +12,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const SKY = 'materials/skybox/sky_cbble_sunset.vmat';
+// The storm sea: moving waves on Valve's water shader, opaque (addon/materials/oilrig/sea_storm.vmat).
+const SEA_MATERIAL = 'materials/oilrig/sea_storm.vmat';
 const SUN_YAW = 154;        // where the sun sits on the sky (world yaw)
 const SUN_HEIGHT = 12;      // degrees over the horizon
 
@@ -23,7 +25,7 @@ export function write(outDir) {
     { op: 'update', id: 77, angles: [SUN_HEIGHT, (SUN_YAW + 180) % 360, 0],
       keyvalues: { color: '255 176 120', brightness: '1.8', skycolor: '96 104 176', skyintensity: '0.8' } },
     { op: 'add_water_body', name: 'sea', kind: 'sea', bounds: { mins: [-14000, -14000, -982], maxs: [14000, 14000, -918] },
-      water_level: -918, depth: 64, water_style: 'far', shore_axis: 'x', shore_side: -1, shore_width: 4 },
+      water_level: -918, depth: 64, water_style: 'far', material: SEA_MATERIAL, shore_axis: 'x', shore_side: -1, shore_width: 4 },
   ];
   fs.writeFileSync(path.join(outDir, 'args_sky.json'), JSON.stringify({ package: 'sky', needs: [], operations: ops }));
   return ops.length;

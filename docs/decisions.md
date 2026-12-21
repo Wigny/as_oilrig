@@ -42,6 +42,17 @@ sloping hull at the north end of the gallery, not a passage; it goes with the Ba
 
 ### 2026-12-21
 
+- **The sea moves** (Claude; the owner asked about waves). It was a still ripple print. Now Valve's water shader
+  (`csgo_water_fancy`) on the settings of Anubis's skybox water, which has no refraction, so its deep-water colour keeps
+  it opaque (nothing under it shows) and it is cheap: our own `addon/materials/oilrig/sea_storm.vmat`, storm colours,
+  large slow swell, and a sunset glitter path that moves. Valve's wave images aren't installed and a compiled
+  `.vtex` can't be referenced, so the wave maps are ours (`dev/make_sea_textures.py`: tileable swell and chop).
+  Not done, after tests: whitecaps (this shader's foam showed nothing on open sea; it seems to follow water depth,
+  which the opaque variant lacks), foam at the hull (stock foam effects showed nothing there, and the deck hides that
+  waterline from every play space), and 3D swells (CS2 water can't displace; moving a plane would be a workaround).
+  Seen straight down the water is a calm dark gradient: this variant reflects a flat sky colour, so waves show only
+  as glitter; judge again with baked cubemaps.
+
 - **No visible bolts or distant rain: the storm stays flash and thunder** (Claude). Valve's own de_train storm (its
   Pulse script, read with ValveResourceFormat) has no bolts either: thunder sounds plus lamps switched to the
   "lightning" light style. Its `train_lightning` effect is unused. Lamps flashing would light players, so we flash

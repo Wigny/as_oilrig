@@ -228,7 +228,7 @@ Nothing may change the gameplay or hide footsteps: ambience stays quiet; moving 
 | Flare | Burns all the time (stock `fire_large`), light on the boom tip only; check it dazzles nobody at sunset | Done (light check pending) |
 | Elevator | Moves only when pressed; warning light, motor sound only while moving | Mover, motor sound (`mcp.oil_elevator`), checker-plate car, safety reversal done; light open |
 | Crane | Boom still; hook sways slightly | Done: line and block are two rotating doors hinged on the boom tip, 2° at 0.8°/s, looped by their own end outputs and restarted each round |
-| Sea | Waves | Art pass |
+| Sea | Waves | Done: moving water (Valve's water shader, our wave maps), sunset glitter; wave sounds under the deck. No whitecaps or hull foam (tested: no stock way, and the hull's waterline is out of sight) |
 | Topside | Wind gusts, waves (`nuke.roof.wind`, `light_waves_lp_01` / `tuscan_waves_01`) | Done: wind loops at the helipad, Tower top and roofs; waves under the deck on all four sides |
 | Helipad | Rotor idle, louder close by: the zone's beacon as in 1.6 (`hel1`/`hel2` or a CC0 recording) | Done with `hel1` looped (`mcp.oil_rotor`); to follow the helicopter's flight later |
 | Flare boom | Low gas roar near the west edge (`fire_med_loop1` pitched down) | Done |
