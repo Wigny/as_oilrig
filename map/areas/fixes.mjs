@@ -8,6 +8,7 @@ const M = {
   stair: 'materials/metal/hr_metal/hr_metal_floor_001.vmat',
   hazard: 'materials/props/hazardstrip001a.vmat',
   clip: 'materials/tools/toolsplayerclip.vmat',
+  float: 'materials/metal/hr_metal/hr_metal_panel_001.vmat',
 };
 const ops = [];
 export const REGIONS = [];
@@ -22,6 +23,13 @@ ops.push({ op: 'add_mesh', name: 'moon pool east rail', shape: { shape: 'box', m
 ops.push({ op: 'add_mesh', name: 'moon pool east rail post', shape: { shape: 'box', mins: [756, -684, -772], maxs: [764, -676, -728] }, material: M.hazard });
 ops.push({ op: 'add_mesh', name: 'moon pool east rail clip', shape: { shape: 'box', mins: [756, -680, -772], maxs: [764, -416, -708] }, material: M.clip });
 
+// 1b. Moon pool landing: the ladder on the west wall (x 204..216, y -516..-484) ended 4 over open water (surface -916),
+// with no floor at its foot, so the bot nav could not join it ("Unconnected ladder #1"). A steel pontoon landing at
+// the waterline, as real moon pools have for their boats, gives the ladder a floor; a nav seed on it makes its area.
+ops.push({ op: 'add_mesh', name: 'moon pool landing', shape: { shape: 'box', mins: [216, -548, -920], maxs: [312, -452, -912] }, material: M.stair });
+ops.push({ op: 'add_mesh', name: 'moon pool landing float', shape: { shape: 'box', mins: [222, -542, -940], maxs: [306, -458, -920] }, material: M.float, options: { physicsType: 'none' } });
+ops.push({ op: 'add_mesh', name: 'moon pool landing edge', shape: { shape: 'box', mins: [312, -548, -920], maxs: [314, -452, -912] }, material: M.hazard, options: { physicsType: 'none' } });
+ops.push({ op: 'add_entity', classname: 'point_nav_walkable', origin: [270, -500, -911] });
 // 3. Ladders to stairs (gameplay-risks 2.2). A stair runs along the ladder's wall, its top step beside the ladder top,
 // so players step across onto the upper floor; the ladder stays. Only ladders with a free footprint get one here
 // (found by measuring the geometry); the others wait for their area's rebuild (docs/decisions.md).
