@@ -9,10 +9,10 @@ import path from 'node:path';
 
 const M = {
   deckTop: 'materials/mcp/rig_deck_green/rig_deck_green.vmat',
-  steel: 'materials/metal/metalhull003a.vmat',
-  steelDark: 'materials/de_overpass/metal/rusty_metal_1.vmat',
+  steel: 'materials/metal/hr_metal/hr_metal_panel_001.vmat',
+  steelDark: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_beams_rusted_01.vmat',
   deck: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_treadplate_01.vmat',
-  grate: 'materials/de_nuke/nuke_metalfloor_01.vmat',
+  grate: 'materials/metal/hr_metal/hr_metal_floor_001.vmat',
   net: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_grate_rusted_01.vmat',
   beam: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_beams_rusted_01.vmat',
   hazard: 'materials/props/hazardstrip001a.vmat',

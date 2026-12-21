@@ -18,5 +18,11 @@
 			<Label class="VipTitle" text="VIP" />
 			<Label id="vip_name" class="VipName" text="{s:name}" />
 		</Panel>
+		<!-- Never shown: referencing the radar images makes resourcecompiler build them as
+		     panorama/images/overheadmaps/as_oilrig[_lower]_radar_psd.vtex_c, the names CS2's radar loads (dev/radar.py). -->
+		<Panel class="Hidden" hittest="false">
+			<Image src="file://{images}/overheadmaps/as_oilrig_radar.psd" />
+			<Image src="file://{images}/overheadmaps/as_oilrig_lower_radar.psd" />
+		</Panel>
 	</Panel>
 </root>

@@ -11,14 +11,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const M = {
-  hull: 'materials/metal/metalhull003a.vmat',
-  roof: 'materials/de_overpass/buildings/roof_metal_painted_1.vmat',
+  hull: 'materials/metal/hr_metal/hr_metal_panel_001.vmat',
+  roof: 'materials/de_train/hr_train_s2/hrts2_blend_roofmetal01_roofmetal01rusted.vmat',
   floor: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_treadplate_01.vmat',
   panel: 'materials/de_train/hr_train_s2/metal/hrts2_metal_panelling_02_paint.vmat',
   band: 'materials/de_train/hr_train_s2/hrts2_blend_metalpanelling01-painted_green_stripe.vmat',
   ceiling: 'materials/metal/hr_metal/hr_metal_panel_001.vmat',
   beam: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_beams_rusted_01.vmat',
-  steelDark: 'materials/de_overpass/metal/rusty_metal_1.vmat',
+  steelDark: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_beams_rusted_01.vmat',
   yellow: 'materials/mcp/rig_paint_yellow/rig_paint_yellow.vmat',
   motor: 'materials/metal/hr_metal/hr_metal_panel_002.vmat',
   casing: 'materials/de_train/hr_train_s2/metal/hrts2_metal_panelling_01_paint.vmat',

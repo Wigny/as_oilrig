@@ -12,11 +12,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const M = {
-  hull: 'materials/metal/metalhull003a.vmat',
+  hull: 'materials/metal/hr_metal/hr_metal_panel_001.vmat',
   panel: 'materials/de_train/hr_train_s2/metal/hrts2_metal_panelling_02_paint.vmat',
   band: 'materials/de_train/hr_train_s2/hrts2_blend_metalpanelling01-painted_green_stripe.vmat',
   beam: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_beams_rusted_01.vmat',
-  steelDark: 'materials/de_overpass/metal/rusty_metal_1.vmat',
+  steelDark: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_beams_rusted_01.vmat',
 };
 const PIPE = 'models/props/de_nuke/hr_nuke/metal_pipe_001/';
 const LIGHT = 'models/props/de_nuke/hr_nuke/nuke_light_fixture/';

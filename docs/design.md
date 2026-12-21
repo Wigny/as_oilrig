@@ -164,6 +164,9 @@ baked build.
 - Clutter on walls and above head height; route floors clean; simple collision on anything that blocks.
 - Wayfinding by colour: Tower red derrick, Ramp yellow hazard, moon pool blue light, CT block white accommodation,
   helipad green deck with a yellow circle and white H; big painted signs at junctions.
+  Signs done (`map/areas/signs.mjs`): stencilled place names (MOON POOL, CREW QUARTERS, LOWER DECK, PUMP ROOM,
+  HELIDECK, MAIN DECK), the rig's "56" on the derrick, the moon pool's swimming notice.
+- Radar: two layers, topside and below deck (`dev/radar.py`).
 
 ## 4. Real oil rigs as reference
 
@@ -195,10 +198,10 @@ wall, above head height or out of reach. No new cover in a fight lane without a 
 
 | Area | Props | Status |
 |---|---|---|
-| Interiors (all halls, Basement, quarters) | Wall dressing by place: panels, fuse and power boxes, signs, clocks, plans, extinguishers on the walls; lockers, cabinets, shelves, computers, barrels, a snack machine against them; machinery, drums and a generator in big rooms' corners (`dressing.mjs`) | Done (427 props, interiors and the deckhouses' outer walls; each model used about evenly). Next: composed scenes in Middle, the Basement, the moon pool, the quarters and the helipad approach |
+| Interiors (all halls, Basement, quarters) | Wall dressing by place: panels, fuse and power boxes, signs, clocks, plans, extinguishers on the walls; lockers, cabinets, shelves, computers, barrels, a snack machine against them; machinery, drums and a generator in big rooms' corners (`dressing.mjs`) | Done (424 props, interiors and the deckhouses' outer walls; each model used about evenly). Composed scenes (`scenes.mjs`) in Middle (electrical repair, control seat), the quarters (changing corner) and the Basement (one drum in the closet: the rest of it holds ladder #8's foot); the moon pool and the helipad approach next |
 | Main deck | Original's 3 crates → stock Nuke crates; pipe runs; lamps, vents, extinguishers, cable runs, signs on walls; drums in dead corners | Crates, pipes done; rest planned |
 | Roofs | AC units, antennas and dishes on the quarters (silhouette, out of reach) | Done: radio gear on the tower top; the 1.6 vent blocks are AC units on curbs |
-| Derrick | Floodlights, red aircraft warning light, ladder cage | Planned |
+| Derrick | Floodlights, red aircraft warning light, ladder cage | Done: lattice crown on the tower roof, three warning lamps, three floodlights on the deck (`silhouette.mjs`); ladder cage planned |
 | Helideck | Lights, net, markings; fire monitor and extinguisher station; windsock | Lights etc. done; rest planned |
 | Helicopter | Block-out stand-in until our own model | Needs a model |
 | Crane, flare boom, lifeboats, riser | See section 4 | Done |
@@ -206,7 +209,7 @@ wall, above head height or out of reach. No new cover in a fight lane without a 
 | Middle | Original's crates → stock; machinery, pumps, pipe bundles, valves against walls | Crates done |
 | Basement, machine rooms | Generators, machinery, tanks, cable drums, fluorescent tubes on the beams | Planned |
 | Moon pool | Inflatable boat, hazard barrels at the edge, floor hatch | Planned |
-| Sea, 3D skybox | Supply ship, buoys, a distant rig | Needs models |
+| Sea | Supply ship, buoys | Done in the world, not a skybox (`seaview.mjs`; decisions.md): a mesh supply vessel ~9000 out, three buoys |
 | Rails | Life rings | Needs a model |
 
 Order: wall props and lights first (no gameplay effect, needed for lighting); machinery in Middle and the Basement
@@ -257,7 +260,7 @@ to in game.
 | Area | Status |
 |---|---|
 | Helipad | Rebuilt as an offshore helideck (thin deck on girders and struts, net, lights, markings, skirt, ramp, steel stair, stand-in helicopter) |
-| Outside | First pass: stock pipe railings with clip, steel columns and belts on the deck walls, crates, braces, derrick bracing, pipe runs, the real-rig pieces. Open: roof overhangs and chamfers (change standing areas; after an in-game look), north-west exterior stairs, south-west platform |
+| Outside | First pass: stock pipe railings with clip, steel columns and belts on the deck walls, crates, braces, derrick bracing, pipe runs, the real-rig pieces; roof and platform edges framed by a steel fascia (`massing.mjs`, drawn only). Overhangs that widen roofs: not done (they change standing areas) |
 | Interiors | First pass: 23 ceiling I-beams in the tall rooms (only where the ceiling is 160+ above the floor and nothing to jump from within 64), stock crates. Walls are treated area by area (pilasters would narrow corridors) |
 | Side | Rebuilt (`map/areas/side.mjs`). Upper compartment: a pump room with the same rooms, doors and duct mouth; lined walls (dark lower band, painted panels), steel columns, ceiling ribs, door frames, a pipe run with a valve, an electrical cabinet, fluorescent lights, walkway lines, rust and dirt decals. Lower walkway: lined walls, columns, I-beams, bell lights, a hazard band at the open edge; the 1.6 machine is now a pump skid (motor, coupling guard, casing) in the same footprint and height, its pipe north over the Basement walkable as the 1.6 beam was. All routes walked in game |
 | Fixes | Moon-pool stair, Basement ladder stair, four vents lifted to 64, a step into the upper duct |
@@ -269,5 +272,5 @@ to in game.
 
 Order: the remaining areas; then sea, sky and light (lighting builds need a ray-tracing GPU).
 
-**Performance** (integrated-GPU dev PC): fog and distance fade on the sea, detail props fade out, cheap 3D skybox;
+**Performance** (integrated-GPU dev PC): fog and distance fade on the sea, detail props fade out, no 3D skybox;
 check frame time in every playtest.

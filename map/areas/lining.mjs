@@ -121,14 +121,14 @@ export function lineInteriors({ cellsPath, boxes, skip = [], carved = [], palett
             };
             if (floor) { piece(BAND, za, Math.min(zb, za + BAND_H), P.band, P.bandTint, P.blend); piece(LINE, za + BAND_H, zb, P.panel, P.panelTint, P.blend); }
             else piece(LINE, za, zb, P.panel, P.panelTint, P.blend);
-            // Wear along walls with a floor: about one mark per 200 units, none on short pieces.
+            // Wear along walls with a floor: grime above the kick band and dirt where the floor meets the wall, about one
+            // mark per 200 units. Rust leaks are not scattered here: wear.mjs runs them down from what leaks.
             if (decals && floor && ub - ua >= 96 && zb - za >= 96) {
               const normal = [0, 0, 0]; normal[ax] = sign;
               for (let u = ua + 48; u < ub - 48; u += 200) {
                 const r = hash(ax, sign, plane, Math.round(u));
                 const on = (z, off) => at(u + (r - 0.5) * 80, z, off).map(Math.round);
                 if (r < 0.45) ops.push({ op: 'add_decal', material: WEAR.stain, origin: on(za + BAND_H + 30 + r * 60, LINE), normal, size: [80, 70] });
-                else if (r < 0.7 && zb - za >= 128) ops.push({ op: 'add_decal', material: WEAR.leak, origin: on(Math.min(zb, za + 200) - 40, LINE), normal, size: [28, 64] });
                 if (r > 0.6) ops.push({ op: 'add_decal', material: WEAR.floor, origin: on(za, 28), normal: [0, 0, 1], size: [72, 56] });
               }
             }

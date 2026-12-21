@@ -19,7 +19,7 @@ export const REGIONS = VENTS.map(([name, x, y, z, w, d]) => ({ name, mins: [x - 
 const CURB = 6;
 const AC = 'models/props/de_train/acunit1.vmdl';
 const TOP = 224;
-const M = { steel: 'materials/de_overpass/metal/rusty_metal_1.vmat' };
+const M = { steel: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_beams_rusted_01.vmat' };
 const VISUAL = { physicsType: 'none' };
 const KIT = 'models/generic/antenna_kit_01/';
 

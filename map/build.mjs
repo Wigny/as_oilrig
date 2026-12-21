@@ -42,6 +42,12 @@ console.log(`exterior: ${exterior.write(outDir, { cellsPath, carved, skip: [...h
 const roofs = await import('./areas/roofs.mjs');
 regions.push(...roofs.REGIONS);
 console.log(`roofs: ${roofs.write(outDir)} ops`);
+const massing = await import('./areas/massing.mjs');
+console.log(`massing: ${massing.write(outDir, { cellsPath, carved })} fascia runs`);
+const seaview = await import('./areas/seaview.mjs');
+console.log(`seaview: ${seaview.write(outDir)} ops`);
+const silhouette = await import('./areas/silhouette.mjs');
+console.log(`silhouette: ${silhouette.write(outDir)} ops`);
 const sounds = await import('./areas/sounds.mjs');
 console.log(`sounds: ${sounds.write(outDir)} ops`);
 const sky = await import('./areas/sky.mjs');
@@ -55,7 +61,15 @@ const replaced = path.join(outDir, 'replaced.json');
 fs.writeFileSync(replaced, JSON.stringify(regions));
 execFileSync(process.execPath, [path.join(here, 'original', 'ref_ops.mjs'), facesPath, cellsPath, outDir, replaced, 'original', path.join(here, 'data', 'spawn_fixes.json')], { stdio: 'inherit' });
 
-// Last: set dressing reads every other package to keep clear of what they place.
+// Composed scenes, then set dressing: each reads the packages before it to keep clear of what they place.
+const scenes = await import('./areas/scenes.mjs');
+const factsPath = path.join(outDir, '..', '..', '..', 'src', 'cs2map', 'data', 'props', 'facts.jsonl');
+console.log(`scenes: ${scenes.write(outDir, { cellsPath, carved, factsPath })} props`);
 const dressing = await import('./areas/dressing.mjs');
 dressing.write(outDir, { cellsPath, carved, navPath: path.join(here, '..', 'reference', 'nav_areas.json'),
-  factsPath: path.join(outDir, '..', '..', '..', 'src', 'cs2map', 'data', 'props', 'facts.jsonl') });
+  factsPath });
+const signs = await import('./areas/signs.mjs');
+console.log(`signs: ${signs.write(outDir, { cellsPath, carved })}`);
+// Wear with a cause, from everything placed above.
+const wear = await import('./areas/wear.mjs');
+wear.write(outDir, { factsPath });

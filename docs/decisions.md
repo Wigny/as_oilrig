@@ -25,8 +25,7 @@ Superseded decisions are removed (git history has them).
    model. Open only to confirm.
 2. **Helipad**: the deck colour (green; real helidecks are green or grey); whether the net should let players fall (1.6
    had rails on two sides); whether the second way up (the stair) changes the feel too much (easy to move).
-3. **Outside silhouettes**: roof overhangs and chamfers after an in-game look (they change roof standing areas).
-4. **Publishing**: MacMan's permission and credit (MacMan, and Agent Orange for the 1.6 helicopter); the existing
+3. **Publishing**: MacMan's permission and credit (MacMan, and Agent Orange for the 1.6 helicopter); the existing
    port 3104677430's files are not reused.
 
 ## Pending in-game tests
@@ -41,6 +40,44 @@ sloping hull at the north end of the gallery, not a passage; it goes with the Ba
 ## Log
 
 ### 2026-12-21
+
+- **Composed scenes in the hero spots** (Claude; from the audit). Hand-placed groups that tell what happened there, in
+  `map/areas/scenes.mjs`, each checked by a validator (no prop in a wall, another prop or the floor; every foot
+  supported): Middle's electrical repair (open ladder, lockbox, cable spool, cones, a safety lamp on a cone) and its
+  control seat; the quarters' changing corner (locker, cooler, mugs and a radio on the bench). The Basement's
+  chemical store shrank to one drum: its closet holds ladder #8's foot, and an IBC and a drum group there left under
+  32 units in front of it (the nav build lost the ladder). Not done: the moon pool and the helipad approach.
+- **Wear with a cause** (Claude). The random rust leaks are gone; `map/areas/wear.mjs` puts a rust streak on the wall
+  under every leaking fitting (valves, meters, AC units, transformer fans, life rings) and an oil stain under every
+  machine, generator, IBC, barrel group, cable drum and gas tank (57 streaks, 23 stains). Grime at wall bases stays.
+- **Three material families** (Claude). Nuke's hr_metal, Train's hr_train_s2 and Cache's trims and diamond plate;
+  the CS:GO legacy plates (metalhull003a, metalwall031a, rusty_metal_1, steel_ground_plate_1, roof_metal_painted_1,
+  rush diamond, the Italy rust band, Overpass trims, nuke_metalfloor_01) are swapped for their nearest member. Middle's
+  floor is Train concrete. The moon pool gets its own dark water (`moonpool_water.vmat`, a sea variant for indoors).
+- **The elevator drew a developer texture** (Claude): `add_mover` reads `texture`, not `material`, and ignored
+  the field silently (reported to the MCP's author). It is diamond plate now; like every moving part it stays dark
+  until the lighting bake (it is lit by probes).
+- **Signage** (Claude): stencil names on the walls where a player asks "where am I": MOON POOL, CREW QUARTERS,
+  LOWER DECK, PUMP ROOM, HELIDECK, MAIN DECK, each placed by marching to the wall and checked in game; the rig's
+  "56" big on the derrick shaft over the main deck, and the 1.6 swimming notice as a red-on-cream plate at the moon
+  pool (`map/areas/signs.mjs`; artwork from `decal_create`, in `addon/materials/mcp_decals` and `mcp`).
+  A CONTROL sign was dropped (the overhead platform hides it; the seat and panels say it).
+- **Silhouette** (Claude): a real derrick's tapering lattice crown on the tower roof (to z 700, out of reach, drawn
+  only), red aircraft-warning lamps at its top and mid-height, and three floodlights on it aimed at the main deck
+  (`map/areas/silhouette.mjs`).
+- **Outside massing** (Claude; open item 3 settled without changing standing areas): every open roof and platform
+  edge found in the 1.6 cells gets a steel fascia under its top with a drip lip and knee brackets
+  (`map/areas/massing.mjs`, 97 runs). Drawn only, 2 under the top: no ledge, perch or new collision. Overhangs that
+  would widen roofs stay out (they would change standing areas).
+- **A supply ship and buoys, in the world, not a 3D skybox** (Claude). The world's sea and haze reach 14000; a
+  skybox ship would sit past the sea's edge with no matching water or fog. So a platform supply vessel (no stock
+  ship exists: a few prisms in the classic shape, bridge forward, containers and pipes aft, mast lights) stands
+  ~9000 units east-south-east in the same haze, and three navigation buoys float nearer in (`map/areas/seaview.mjs`).
+  The 3D skybox recipe stays logged below for the storm bolts.
+- **Radar in two layers** (Claude): topside and below deck, split at z −200, like Nuke
+  (`dev/radar.py` → `addon/resource/overviews/as_oilrig.txt` and two images compiled through a hidden HUD
+  reference). Drawn from the 1.6 cells and the remake's solid meshes, height-shaded with walls and steps outlined.
+  The MCP's one-layer radar hid every room under the deck. A hand-painted radar can replace it before release.
 
 - **The sea moves** (Claude; the owner asked about waves). It was a still ripple print. Now Valve's water shader
   (`csgo_water_fancy`) on the settings of Anubis's skybox water, which has no refraction, so its deep-water colour keeps

@@ -1,0 +1,9 @@
+{
+  "kind": "decal",
+  "sign": {
+    "text": "MAIN DECK",
+    "style": "stencil",
+    "aspect": 4.0,
+    "font": "impact.ttf"
+  }
+}

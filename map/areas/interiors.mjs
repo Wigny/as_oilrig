@@ -57,7 +57,7 @@ for (const [name, cx, cy, z, yaw] of CRATES) {
 {
   const [x, y] = [448, -442];
   ops.push({ op: 'add_mesh', name: 'moon pool riser', shape: { shape: 'cylinder', center: [x, y], radius: 12, z0: -1108, z1: -772, sides: 16 }, material: 'materials/mcp/rig_paint_yellow/rig_paint_yellow.vmat' });
-  for (const z of [-1040, -880]) ops.push({ op: 'add_mesh', name: 'moon pool riser flange', shape: { shape: 'cylinder', center: [x, y], radius: 17, z0: z, z1: z + 6, sides: 16 }, material: 'materials/de_overpass/metal/rusty_metal_1.vmat' });
+  for (const z of [-1040, -880]) ops.push({ op: 'add_mesh', name: 'moon pool riser flange', shape: { shape: 'cylinder', center: [x, y], radius: 17, z0: z, z1: z + 6, sides: 16 }, material: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_beams_rusted_01.vmat' });
 }
 
 export function write(outDir) {

@@ -4,6 +4,12 @@ The stock models and materials that fit the rig, by section (design.md §5 says 
 2026-12-19 with `asset_search`; all paths are stock CS2.
 **Top pick** in each table is marked ★.
 
+**In use since 2026-12-21: three material families only** (Nuke `hr_metal`, Train `hr_train_s2`, Cache trims and
+diamond plate; decisions.md). The legacy CS:GO and Overpass picks below (`metalhull003a`, `metalwall031a`,
+`rusty_metal_1`, `steel_ground_plate_1`, `roof_metal_painted_1`, `nuke_metalfloor_01`, the Italy and Overpass trims)
+were replaced by their nearest family member; the tables stay as the survey.
+There is no stock ship or buoy: the supply ship and buoys are our own meshes (`map/areas/seaview.mjs`).
+
 How the assets were judged:
 - **Materials:** I exported each colour texture (`material_preview texture=true`, which does not start the game) and looked at contact sheets.
   These are flat, unlit textures. Some materials are tinted in their `.vmat`. Their base texture is white or grey (for example

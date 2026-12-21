@@ -43,18 +43,18 @@ const FAMILY = [
 // The remake's first look: each family takes the stock CS2 material picked in docs/assets.md.
 // The reference copy keeps the flat colours (prefix "world"), so the two can be told apart.
 const STOCK = {
-  ref_hull_light: 'materials/metal/metalhull003a.vmat',
-  ref_hull_dark: 'materials/de_overpass/metal/rusty_metal_1.vmat',
+  ref_hull_light: 'materials/metal/hr_metal/hr_metal_panel_001.vmat',
+  ref_hull_dark: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_beams_rusted_01.vmat',
   ref_deck: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_treadplate_01.vmat',
-  ref_grate: 'materials/de_nuke/nuke_metalfloor_01.vmat',
+  ref_grate: 'materials/metal/hr_metal/hr_metal_grating_001.vmat',
   ref_caution: 'materials/props/hazardstrip001a.vmat',
   ref_beam: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_beams_rusted_01.vmat',
-  ref_red: 'materials/shared_base/metal/metal_rust_001.vmat',
-  ref_rust: 'materials/de_overpass/metal/steel_ground_plate_1.vmat',
-  ref_roof: 'materials/de_overpass/buildings/roof_metal_painted_1.vmat',
-  ref_moss: 'materials/de_overpass/metal/rusty_metal_1.vmat',
+  ref_red: 'materials/de_train/hr_train_s2/hrts2_blend_metalpanelling03-painted.vmat',
+  ref_rust: 'materials/de_cache/metal/ch2_metal_diamondplate_rust_dirt_blend.vmat',
+  ref_roof: 'materials/de_train/hr_train_s2/hrts2_blend_roofmetal01_roofmetal01rusted.vmat',
+  ref_moss: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_beams_rusted_01.vmat',
   ref_concrete: 'materials/de_train/train_cement_floor_01.vmat',
-  ref_duct: 'materials/metal/metalwall031a.vmat',
+  ref_duct: 'materials/metal/hr_metal/hr_metal_duct_001.vmat',
   ref_tech: 'materials/de_train/hr_train_s2/metal/hrts2_metal_panelling_02_paint.vmat',
 };
 const textured = prefix !== 'world';
@@ -113,10 +113,10 @@ for (const g of cellModels) {
         if (ring[ring.length - 1] !== id) ring.push(id);
       }
       if (ring.length > 1 && ring[0] === ring[ring.length - 1]) ring.pop();
-      // Water: every face of the volume carries a stock water material, which makes it real water in CS2
+      // Water: every face of the volume carries a water material, which makes it real water in CS2
       // (falls survived, as in 1.6); a lone water face would only render (docs/design.md §7).
-      const mat = g.kind === 'water' ? 'materials/liquids/nuke_water.vmat'
-        : basin && (f.tex === 'sky' || f.tex === 'nodraw') ? 'materials/de_overpass/metal/rusty_metal_1.vmat' : material(f.tex);
+      const mat = g.kind === 'water' ? 'materials/oilrig/moonpool_water.vmat'   // the sea seen indoors
+        : basin && (f.tex === 'sky' || f.tex === 'nodraw') ? 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_beams_rusted_01.vmat' : material(f.tex);
       let fmat = mat;
       // In an area with its own palette, the face takes the area's wall or floor (the space in front decides).
       if (textured && ring.length >= 3 && g.kind !== 'water' && g.classname === 'worldspawn') {
@@ -211,7 +211,7 @@ for (const [mi, e] of Object.entries(modelEnt)) {
     const travel = (b.maxs[2] - b.mins[2]) - Number(e.lip);
     const mins = [b.mins[0], b.mins[1], b.mins[2] - travel], maxs = [b.maxs[0], b.maxs[1], b.maxs[2] - travel];
     // The car gets the stairs' checker plate (without a material the mover was the grey dev texture).
-    eops.push({ op: 'add_mover', targetname: 'elevator', mins, maxs, to: [0, 0, travel], speed: Number(e.speed), call: 'script', material: 'materials/de_nuke/nuke_metalfloor_01.vmat' });
+    eops.push({ op: 'add_mover', targetname: 'elevator', mins, maxs, to: [0, 0, travel], speed: Number(e.speed), call: 'script', texture: 'materials/metal/hr_metal/hr_metal_floor_001.vmat' });   // add_mover reads 'texture'
   }
   if (e.classname === 'func_button' && e.targetname === 'elvbtnl') {
     // The mode script runs the cycle (mode/src/elevator.ts): 1.6 timing, the motor sound only while moving, and it backs

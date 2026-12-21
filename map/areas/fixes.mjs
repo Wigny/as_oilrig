@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const M = {
-  stair: 'materials/de_nuke/nuke_metalfloor_01.vmat',
+  stair: 'materials/metal/hr_metal/hr_metal_floor_001.vmat',
   hazard: 'materials/props/hazardstrip001a.vmat',
   clip: 'materials/tools/toolsplayerclip.vmat',
 };

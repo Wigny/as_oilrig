@@ -12,7 +12,7 @@ import path from 'node:path';
 
 const M = {
   beam: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_beams_rusted_01.vmat',
-  steelDark: 'materials/de_overpass/metal/rusty_metal_1.vmat',
+  steelDark: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_beams_rusted_01.vmat',
   yellow: 'materials/mcp/rig_paint_yellow/rig_paint_yellow.vmat',
   orange: 'materials/mcp/rig_heli_orange/rig_heli_orange.vmat',
   white: 'materials/mcp/rig_paint_white/rig_paint_white.vmat',

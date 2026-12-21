@@ -1,0 +1,9 @@
+{
+  "kind": "opaque",
+  "sign": {
+    "text": "ATTENTION\nSWIM AT YOUR OWN RISK\nNOT PATROLLED BY LIFEGUARDS",
+    "style": "plate",
+    "aspect": 2.0,
+    "font": "arialbd.ttf"
+  }
+}

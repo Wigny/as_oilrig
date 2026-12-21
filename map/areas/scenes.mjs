@@ -1,0 +1,119 @@
+// Composed scenes in the main spots (docs/design.md §5): small hand-placed groups that tell what happens there, where
+// the generated dressing only lines the walls. Each stands in a dead corner or against a wall, never in a lane; set
+// dressing (dressing.mjs) runs after this package and keeps clear of it.
+// Every solid prop is checked here: nothing inside a wall, floor, mesh or another prop, and each stands on something.
+// Usage: imported by map/build.mjs → args_scenes.json.
+import fs from 'node:fs';
+import path from 'node:path';
+import { loadCells, solidAt } from './lining.mjs';
+
+const V = 'models/props/de_vertigo/';
+const N = 'models/props/de_nuke/hr_nuke/';
+const M = {
+  lockbox: V + 'tool_lockbox_open.vmdl',
+  ladder: 'models/de_overpass/construction/ladder/ladder_stand_open_1.vmdl',
+  conduit: V + 'flexconduit_spool.vmdl',
+  cone: V + 'trafficcone_clean.vmdl',
+  lamp: V + 'construction_safety_lamp.vmdl',
+  chair: N + 'nuke_chair/nuke_chair.vmdl',
+  clipboard: N + 'nuke_office_desk/nuke_clipboard.vmdl',
+  shirt: N + 'nuke_clothes/nuke_tank_top_locker.vmdl',
+  cooler: 'models/de_overpass/decorations/food/food_cooler_closed.vmdl',
+  mug: N + 'nuke_office_desk/nuke_office_desk_mug.vmdl',
+  radio: 'models/props/cs_office/radio.vmdl',
+  ibc: V + 'ibc/ibc_1_metal.vmdl',
+  ibcPlastic: V + 'ibc/ibc_1_plastic.vmdl',
+  barrels: V + 'barrel_group_tintable_01.vmdl',
+  drum: 'models/props/de_train/hr_t/barrel_a/barrel_a.vmdl',
+  hatch: N + 'nuke_floor_hatch/nuke_floor_hatch_flat_64.vmdl',
+};
+
+// [model, x, y, z of the model's origin, yaw]. Floors: interiors -656.
+const FLOOR = -656;
+export const SCENES = {
+  // Middle: a repair under way at the long electrical cabinet on the west wall: stepladder, open tool chest, a spool
+  // of conduit, cones with a warning lamp around the work.
+  'Middle electrical repair': [
+    [M.ladder, -536, -930, FLOOR, 0],
+    [M.lockbox, -520, -1160, FLOOR, 90],
+    [M.conduit, -505, -1060, FLOOR, 30],
+    [M.cone, -488, -892, FLOOR + 14.9, 0],
+    [M.lamp, -488, -892, FLOOR + 32.9, 0],
+    [M.cone, -478, -1102, FLOOR + 14.9, 20],
+  ],
+  // Middle: the operator's seat at the control buttons, a clipboard left on it.
+  'Middle control seat': [
+    [M.chair, -540, -693, FLOOR, 180],
+  ],
+  // Crew quarters: the changing corner by the lockers: a shirt hung on a locker, a cool box, mugs and a radio on the
+  // bench.
+  'Quarters changing corner': [
+    [M.shirt, -89, -20, FLOOR, 0],
+    [M.cooler, -60, 42, FLOOR + 9.6, 90],
+    [M.mug, -40, -28, FLOOR + 23.5, 35],
+    [M.mug, -38, -96, FLOOR + 23.5, 200],
+    [M.radio, -40, -58, FLOOR + 23.5, 0],
+  ],
+  // Basement, east: the closet off the south wall holds ladder #8's foot (x 964..996), so only one drum, in its
+  // west corner, clear of the ladder (an IBC and a drum group there left under 32 in front of it: nav lost the ladder).
+  'Basement chemical store': [
+    [M.drum, 938, -1104, FLOOR, 20],
+  ],
+};
+
+const SMALL = 6;   // props under this size in every direction are left non-solid: nothing to get caught on
+
+export function scenes({ cellsPath, carved = [], pkgDir, factsPath }) {
+  const cells = loadCells(cellsPath, carved);
+  const facts = new Map();
+  for (const l of fs.readFileSync(factsPath, 'utf8').trim().split('\n')) { const p = JSON.parse(l); facts.set(p.model, p); }
+  const hull = (model, o, yaw, phys = true) => {
+    const f = facts.get(model);
+    if (!f) throw new Error('scenes: unknown model ' + model);
+    const lo = (phys && f.phys?.lo) || f.lo, hi = (phys && f.phys?.hi) || f.hi, t = (yaw * Math.PI) / 180;
+    const xs = [], ys = [];
+    for (const x of [lo[0], hi[0]]) for (const y of [lo[1], hi[1]]) { xs.push(o[0] + x * Math.cos(t) - y * Math.sin(t)); ys.push(o[1] + x * Math.sin(t) + y * Math.cos(t)); }
+    return { mins: [Math.min(...xs), Math.min(...ys), o[2] + lo[2]], maxs: [Math.max(...xs), Math.max(...ys), o[2] + hi[2]], f };
+  };
+  // What is already there: our meshes (boxes) and every other package's models, as boxes.
+  const boxes = [];
+  for (const file of fs.readdirSync(pkgDir).filter((n) => /^args_.*\.json$/.test(n) && !/^args_(scenes|dressing|original0|probes)\.json$/.test(n))) {
+    for (const o of JSON.parse(fs.readFileSync(path.join(pkgDir, file), 'utf8')).operations || []) {
+      if (o.op === 'add_mesh' && o.shape?.shape === 'box' && o.options?.physicsType !== 'none' && !/clip/.test(o.material || '')) boxes.push({ ...o.shape, what: file });
+      if (o.op === 'add_model' && o.origin && facts.has(o.model) && !facts.get(o.model).empty) boxes.push({ ...hull(o.model, o.origin, o.angles?.[1] || 0), what: o.model });
+    }
+  }
+  const inside = (p, b, g = 0) => p.every((v, k) => v > b.mins[k] + g && v < b.maxs[k] - g);
+  const ops = [], problems = [];
+  for (const [name, props] of Object.entries(SCENES)) {
+    const placed = [];
+    for (const [model, x, y, z, yaw] of props) {
+      const h = hull(model, [x, y, z], yaw);
+      const size = h.maxs.map((v, k) => v - h.mins[k]);
+      const solid = Math.max(...size) >= SMALL && !!h.f.phys;
+      if (solid) {
+        // Clear: sample the inside of the box (1 unit in from each face).
+        for (let sx = h.mins[0] + 1; sx <= h.maxs[0] - 1; sx += Math.max(1, (size[0] - 2) / 6))
+          for (let sy = h.mins[1] + 1; sy <= h.maxs[1] - 1; sy += Math.max(1, (size[1] - 2) / 6))
+            for (let sz = h.mins[2] + 2; sz <= h.maxs[2] - 1; sz += Math.max(1, (size[2] - 3) / 4)) {
+              const p = [sx, sy, sz];
+              const hit = solidAt(cells, p) ? 'the level' : (boxes.find((b) => inside(p, b, 0.5)) || placed.find((b) => inside(p, b, 0.5)))?.what;
+              if (hit) { problems.push(`${name}: ${path.basename(model)} at ${x},${y} runs into ${path.basename(hit)}`); sx = sy = sz = Infinity; }
+            }
+        // Standing: something under the middle of its foot.
+        const c = [(h.mins[0] + h.maxs[0]) / 2, (h.mins[1] + h.maxs[1]) / 2, h.mins[2] - 2];
+        if (!solidAt(cells, c) && !boxes.some((b) => inside(c, b)) && !placed.some((b) => inside(c, b, -1))) problems.push(`${name}: ${path.basename(model)} at ${x},${y} stands on nothing`);
+        placed.push({ ...h, what: model });
+      }
+      ops.push({ op: 'add_model', model, origin: [x, y, z], angles: [0, yaw, 0], ...(solid ? {} : { keyvalues: { solid: 0 } }) });
+    }
+  }
+  if (problems.length) throw new Error('scenes:\n' + problems.join('\n'));
+  return ops;
+}
+
+export function write(outDir, opts) {
+  const ops = scenes({ ...opts, pkgDir: outDir });
+  fs.writeFileSync(path.join(outDir, 'args_scenes.json'), JSON.stringify({ package: 'scenes', needs: [], operations: ops }));
+  return ops.length;
+}

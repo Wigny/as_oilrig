@@ -1,0 +1,16 @@
+"as_oilrig"
+{
+	"material"	"overviews/as_oilrig"
+	"pos_x"		"-1000"
+	"pos_y"		"1000"
+	"scale"		"3.300"
+	"CTSpawn_x"	"0.29"
+	"CTSpawn_y"	"0.25"
+	"TSpawn_x"	"0.54"
+	"TSpawn_y"	"0.56"
+	"verticalsections"
+	{
+		"default"	{ "AltitudeMax" "10000" "AltitudeMin" "-200" }
+		"lower"		{ "AltitudeMax" "-200" "AltitudeMin" "-10000" }
+	}
+}
