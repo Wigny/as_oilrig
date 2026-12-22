@@ -60,8 +60,10 @@ export const solidAt = (cells, p) => cells.some((c) => p[0] > c.lo[0] && p[0] < 
   && c.planes.every(({ n, d }) => dot(n, p) - d < -0.5));
 
 // paletteAt(front, back): optional; picks the palette from the points in front of and behind a face (null: not lined).
+// leaveOpen(area): there, a face that fills little of its rectangle (the side of a sloped slab) is not lined: the rectangle would
+// wall up the open air above and below a stair.
 // owner + only: the area each flat wall belongs to (ownership.mjs), and which of them this call lines.
-export function lineInteriors({ cellsPath, boxes, skip = [], carved = [], paletteAt = null, owner = null, only = () => true, decals = true, bare = [] }) {
+export function lineInteriors({ cellsPath, boxes, skip = [], carved = [], paletteAt = null, owner = null, only = () => true, decals = true, bare = [], leaveOpen = () => false }) {
   const cells = loadCells(cellsPath, carved);
   const inside = (p) => boxes.some((b) => inBox(p, b)) && !skip.some((b) => inBox(p, b));
   const ops = [];
@@ -76,6 +78,8 @@ export function lineInteriors({ cellsPath, boxes, skip = [], carved = [], palett
       const u0 = Math.min(...f.v.map((v) => v[ux])), u1 = Math.max(...f.v.map((v) => v[ux]));
       const z0 = Math.min(...f.v.map((v) => v[2])), z1 = Math.max(...f.v.map((v) => v[2]));
       if (u1 - u0 < 16 || z1 - z0 < 32) continue;
+      const area = Math.abs(f.v.reduce((s, v, i) => { const w = f.v[(i + 1) % f.v.length]; return s + v[ux] * w[2] - w[ux] * v[2]; }, 0)) / 2;
+      const sliver = area < 0.5 * (u1 - u0) * (z1 - z0);
       const key = [ax, sign, plane, u0, u1, z0, z1].join();
       if (seen.has(key)) continue;
       seen.add(key);
@@ -110,6 +114,7 @@ export function lineInteriors({ cellsPath, boxes, skip = [], carved = [], palett
             const mid = at((ua + ub) / 2, (za + Math.min(zb, za + 64)) / 2);
             const mine = owner && owner(ax, sign, plane, (ua + ub) / 2, mid[2]);
             if (owner && (!mine || !only(mine))) continue;
+            if (sliver && mine && leaveOpen(mine)) continue;
             const P = mine ? mine.palette : paletteAt ? paletteAt(mid, at((ua + ub) / 2, (za + Math.min(zb, za + 64)) / 2, -4)) : boxes.find((b) => inBox(mid, b))?.palette || DEFAULT_PALETTE;
             if (!P) continue;
             // Panels start on the band of the floor under them, the bands on the floor: seams line up all round a room.

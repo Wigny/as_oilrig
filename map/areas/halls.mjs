@@ -35,7 +35,8 @@ const EQUIPMENT = [
 
 export function write(outDir, { cellsPath, carved, skip, hand, owner }) {
   const cells = loadCells(cellsPath, carved);
-  const ops = lineInteriors({ cellsPath, boxes: AREAS, skip: hand, carved, owner, only: (a) => a.name !== 'Basement', bare: columns(cells) });
+  const ops = lineInteriors({ cellsPath, boxes: AREAS, skip: hand, carved, owner, only: (a) => a.name !== 'Basement', bare: columns(cells),
+    leaveOpen: (a) => FINISHED.includes(a.name) });
   ops.push(...hangLights({ cells, grid: { x: [-560, 1380, 200], y: [-1320, 300, 200] }, fromZ: [-740, -620, -470, -330, -200, -100], boxes: BOXES, skip: [...skip, ...BOXES.filter((b) => FINISHED.includes(b.name))] }));   // lamps.mjs lights the finished rooms
   zoneStripes(ops);
   for (const [model, origin, yaw] of EQUIPMENT) ops.push({ op: 'add_model', model, origin, angles: [0, yaw, 0] });
