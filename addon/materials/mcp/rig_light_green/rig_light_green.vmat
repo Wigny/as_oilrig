@@ -27,7 +27,7 @@ Layer0
 	F_TRANSLUCENT 0
 	F_SELF_ILLUM 1
 	g_flSelfIllumScale "1.000"
-	g_flSelfIllumBrightness "40.000000"
+	g_flSelfIllumBrightness "4.000000"
 	g_flSelfIllumAlbedoFactor "1"
 	g_vSelfIllumTint "[1 1 1 0]"
 	TextureSelfIllumMask "materials/mcp/rig_light_green/rig_light_green_illum.png"

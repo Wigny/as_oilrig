@@ -50,6 +50,12 @@ roof and back down (the 1.6 stuck spot is gone). The Basement "walkway" at 48 he
   engine's round clock reads 0 until both teams have a player, and the mode ended every round at once as a T win. The mode
   now remembers when the round is due and runs on its own time while the engine's clock reads 0. Tested in game: full
   round, real timeout, back to the engine's clock once both teams are filled.
+- **Sea and horizon under baked light** (Claude). Water takes its light and reflections only from a probe volume: the
+  open sea and the moon pool have their own now (in the rig's volume the water reflected the yellow LongHall and looked
+  like sand). A volume fills from its origin, so that must lie in the open space it is for, or props turn black. Distance
+  fog now takes the sky's colour in each direction, so the sea ends in the sky, not in a pale band. The helideck's edge
+  lights were ten times too bright (white blobs) and are green again.
+- **Map icon** (Claude): a derrick over the sea, our own drawing (`addon/panorama/images/map_icons`).
 - **Sun and sky** (Claude). Shade on the deck is lit by the sky's own picture (`skytexturescale` 2.2; `skycolor` and
   `skyintensity` do nothing with a sky texture). The sun is stationary, so players and the helicopter cast its shadow.
 - **Checked on the baked build** (Claude): all nine ladders walked up and off (the Side duct one crouched, as in 1.6), a
