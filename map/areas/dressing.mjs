@@ -162,6 +162,9 @@ export function dressing({ cellsPath, carved = [], navPath, pkgDir, factsPath = 
           for (let uu = ua; uu <= ub && ok; uu += 8) for (let o = 2; o <= d && ok; o += 6) for (const z of [z0 + 4, (z0 + z1) / 2, z1 - 2]) if (solidAt(cells, at(uu, o, z))) ok = false;
           if (!ok) { why(k.kind, 'open'); continue; }
           if (k.kind !== 'wall' && ![[ua, 4], [ub, 4], [ua, d], [ub, d]].every(([uu, o]) => { const p = at(uu, o, fz); return onNav(p[0], p[1], fz); })) { why(k.kind, 'nav'); continue; }
+          // Solid floor under the whole foot: the nav check alone let one stand half over an edge.
+          if (k.kind !== 'wall') for (let uu = ua; uu <= ub && ok; uu += 8) for (let o = 4; o <= d && ok; o += 6) if (!solidAt(cells, at(uu, o, fz - 3))) ok = false;
+          if (!ok) { why(k.kind, 'floor'); continue; }
           const c1 = at(ua, 0, z0), c2 = at(ub, d, z1);
           const lo = [0, 1, 2].map((i) => Math.min(c1[i], c2[i])), hi = [0, 1, 2].map((i) => Math.max(c1[i], c2[i]));
           if (overlaps(lo, hi)) { why(k.kind, 'blocked'); continue; }

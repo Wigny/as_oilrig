@@ -10,12 +10,9 @@ removed; git history has them.
   first-person hands with pistol and knife, the defuse kit.
 - Two fixes are in the test copy only and must go into the model's own files: ragdoll joints (without them a dead VIP
   stayed on its feet) and a black rim-light mask on the trousers (white gave a pale patch on the inner thigh).
-- Still to test: jumping, head and chest hits, a full match with bots.
+- Also seen in game and good: jumping, body shots, a one-bullet headshot, death by gunfire, a bot match.
 
 **2. The map**
-- A faint orange line on the storm-side sea horizon. Lowering and widening the sea's light probe did not remove it.
-- A snack machine in SideHall (-3, 206, -8) stands half over an edge (`dev/check_props.mjs`): move or drop it.
-- The flare's glare at sunset: check that it dazzles nobody.
 - Owner's walk-through of the whole map (F8 at each problem, then Y, a note, Enter), then fix the marks.
 - Balance, never measured (design.md §2, targets): VIP to zone 30-40 s, no T at the CT exits within 12 s, helipad
   approaches within 25 % of each other, 45-55 % CT wins; round time (start at 2:30) and cover on the pad follow from it.
@@ -116,6 +113,9 @@ removed; git history has them.
   distant bolts or rain, and none on the rig would be fair to footsteps or low-end PCs.
 - **Ship and buoys stand in the world, not in a 3D skybox** (2026-12-21): the sea and haze reach 14000, so a skybox ship
   would have no matching water.
+- **A second sea surface under the water** (2026-12-22, `sea_far.vmat`): Valve's water shader fades itself out about
+  10000 units from the origin on each axis, however the mesh is cut. The surface below had been bare concrete, the orange
+  line on the storm-side horizon; it now carries our waves and reflections.
 - **The sea** (2026-12-21) is Valve's water shader, opaque, with our own wave maps. No whitecaps or hull foam: stock ways
   showed nothing, and the waterline is out of sight.
 
