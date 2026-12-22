@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { loadCells, solidAt } from './lining.mjs';
 import { ACCENT } from './palettes.mjs';
+import { MAT } from './materials.mjs';
 
 const V = 'models/props/de_vertigo/';
 const N = 'models/props/de_nuke/hr_nuke/';
@@ -86,7 +87,7 @@ export const SCENES = {
   ],
   // Middle: the elevator's call panel, over its button (ref_ops.mjs, elvbtnl) on the shaft's south wall.
   'Middle elevator call': [
-    [M.callPanel, -267.5, -1188.5, -600, 90, true],
+    [M.callPanel, -267.5, -1185.5, -600, 90, true],
   ],
   // Middle: gas bottles for hot work, stored together under their sign with an extinguisher to hand.
   'Middle gas bottles': [
@@ -204,6 +205,8 @@ export function scenes({ cellsPath, carved = [], pkgDir, factsPath }) {
       ops.push({ op: 'add_model', model, origin: [x, y, z], angles: [0, yaw, 0], ...(solid ? {} : { keyvalues: { solid: 0 } }) });
     }
   }
+  // The call panel's modules have gaps between them: a plate behind, drawn only.
+  ops.push({ op: 'add_mesh', name: 'call panel plate', shape: { shape: 'box', mins: [-286.5, -1190, -618], maxs: [-250, -1186.5, -581] }, material: MAT.darkSteel, options: { physicsType: 'none' } });
   for (const [[start, end], r, material] of PIPES) {
     ops.push({ op: 'add_mesh', name: 'scene pipe', shape: { shape: 'extrude', profile: tube(r), start: grown(end, start, r), end: grown(start, end, r), caps: true }, material, options: { physicsType: 'none' } });
   }

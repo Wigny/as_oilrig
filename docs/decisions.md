@@ -133,6 +133,8 @@ first-person hands with pistol and knife, the defuse kit, body shots, a one-bull
   change collision and timings. Nothing in it stands out more than 5, and no deck edge or purlin reaches into the elevator's shaft.
 - **Fewer props, each with a reason** (2026-12-22): a finished room's standing props are groups that say what is done there,
   within 60 of a wall where a lane passes: the repair's cable reel stood in the lane to BackHall.
+- **Finished rooms are lit near white** (2026-12-22): next to Nuke and Vertigo at eye height, 3300-4000 K lamps turned the white
+  walls beige and the steel brown. Purposes still differ, between 4200 and 6500 K.
 - **The elevator's button has a call panel** (2026-12-22): the wall's lining had covered the button, so nothing showed where to
   press and use could not reach it.
 - **One rig, one accent per zone** (2026-12-22): panels, bands and steel are the same neutral set in every room; only the

@@ -153,7 +153,8 @@ Ours (`map/sky/grade_sky.py`, graded from a CC0 photo) has silver-lit cloud with
 side, closed indigo storm with one violet gap on the other. The sun follows it (`sky.mjs`): yaw 154, 12° up, warm
 (255 176 120), stationary, so long shadows run east; the shade takes its colour from the sky's picture. Fog takes the
 sky's colour in each direction, so the sea ends in the sky (`lighting.mjs`). Below deck: work lights at 4300 K; in finished
-rooms by purpose (`lamps.mjs`): exits neutral and brightest (4000 K), elevators cool (5400 K), stairs warm (3300 K).
+rooms by purpose (`lamps.mjs`): exits brightest and neutral (5000 K), work places the same (5200 K), elevators cool (6500 K),
+stairs warm (4200 K).
 One light probe volume per room and deckhouse, one over the rig, one each for the sea and the moon pool.
 
 **Readability rules** (override decoration)
