@@ -7,9 +7,10 @@ style.
 
 ![The helideck and Outside, offline preview](docs/img/real_rig_offline.jpg)
 
-**Status:** in development, not published. The VIP mode works. The map builds and plays: the helipad and the main
-deck have their first CS2 pass; the interiors are still mostly the original's shapes. Not yet: the remaining areas,
-the sky and lighting, sounds, our own helicopter model.
+**Status:** in development, not published. The VIP mode works and its in-game tests pass. Every area has its CS2 pass
+(structure, linings, props, signs, wear, scenes), with sky, storm, sea, sounds and the radar; all nine ladders walk
+and nav-link; bots play full rounds. Not yet: the baked lighting (needs a ray-tracing GPU), our own helicopter and VIP
+models (need Blender), the owner's open points in docs/decisions.md, publishing.
 
 ## Documents
 
@@ -53,9 +54,23 @@ points: `src/vip_mode.ts` (the mode) and `src/probe.ts` (API probes, test map on
 **The map** (`map/`): `node map/build.mjs <faces.json> <cells.json> <out dir>` writes the cs2map packages
 (`args_*.json`), which are applied in order with the MCP's `map_edit` and built with `map_build`. The two inputs are
 read from the original BSP by `map/original/bsp_cells.mjs` and `bsp_extract.mjs`; they contain MacMan's geometry, so
-they and the 1:1 reference map `oilrig_ref` stay on the development PC and are never committed or released.
+they and the 1:1 reference map `oilrig_ref` stay on the development PC and are never committed or released. Make them
+on a new PC from CS 1.6's `cstrike/maps/as_oilrig.bsp` (the output is identical byte for byte):
 
-**Workshop Tools on this PC** (Intel Iris Xe): start them with `dev/launch-tools.ps1 -Addon as_oilrig [-Map as_oilrig]`
+```powershell
+node map/original/bsp_extract.mjs <as_oilrig.bsp> <work>/oilrig_faces.json
+node map/original/bsp_cells.mjs <as_oilrig.bsp> <work>/oilrig_cells.json
+node map/build.mjs <work>/oilrig_faces.json <work>/oilrig_cells.json <cs2-map-mcp>/my/maps/as_oilrig
+```
+
+Then apply the 23 packages in this order (`original0`, `entities`, `helipad`, `fixes`,
+`outside`, `interiors`, `side`, `ctspawn`, `basement`, `halls`, `exterior`, `roofs`, `massing`, `silhouette`,
+`seaview`, `sounds`, `sky`, `lighting`, `storm`, `scenes`, `dressing`, `signs`, `wear`) with `map_edit` on a map
+`as_oilrig` in the addon `as_oilrig`, and build. The materials the map made with the MCP (`materials/mcp/*`: the rig
+paints, deck green, sea, water, glass, lights) are in `addon/`, so `npm run deploy` in `mode/` puts them in place.
+`.mcp.json` holds this PC's paths to the MCP: change them on another PC.
+
+**Workshop Tools on the laptop** (Intel Iris Xe): start them with `dev/launch-tools.ps1 -Addon as_oilrig [-Map as_oilrig]`
 (`-dx11`), never with the launcher's buttons: they add `-gpuraytracing`, which crashes this GPU. The MCP runs with the
 patch in `dev/cs2-map-mcp-renderer.patch` (a `renderer: dx11` setting; `git am` onto upstream e1be853) and the settings
 `addon: as_oilrig`, `renderer: dx11`, `game_focus: input_only`, `build_priority: low`, `restart_hung_cs2: true`. This
