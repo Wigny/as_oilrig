@@ -1,12 +1,14 @@
-// The finishing pieces of the lined rooms: a skirting on the floor, a cap over the band, a joint under the ceiling and
-// steel posts in the corners and round openings, so no lining ends in a bare edge. Worked out from the linings that
+// The finishing pieces of the lined rooms: a skirting on the floor, a cap over the band, a joint under the ceiling, a
+// cover strip per wall bay and steel posts in the corners and round openings, so no lining ends in a bare edge. Worked out from the linings that
 // halls.mjs and basement.mjs wrote, so they follow every wall. Drawn only: no collision, no ledge, nothing to catch on.
 // Usage (after the linings, before scenes and dressing): write(outDir, { cellsPath, carved, areas: ['Middle'] })
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadCells, solidAt } from './lining.mjs';
+import { bar } from './kit.mjs';
 import { MAT } from './materials.mjs';
-import { areaAt } from './palettes.mjs';
+import { columns } from './ownership.mjs';
+import { areaAt, area as zone } from './palettes.mjs';
 
 const DEPTH = 4.5;            // proud of the band's 3
 const SKIRT = 5, CAP = 2, JOINT = 5, POST = 5, BAND_H = 48;
@@ -58,11 +60,16 @@ export function write(outDir, { cellsPath, carved, areas }) {
     }
     for (const r of runs) {
       const { ax, sign, plane, ua, ub, z0, z1 } = r, out = plane + sign * DEPTH, um = (ua + ub) / 2;
-      if (r.foot) box('trim skirting', ax, plane, out, ua, ub, z0, z0 + SKIRT, MAT.structural);
-      if (r.foot && z1 > z0 + BAND_H + CAP) box('trim cap', ax, plane, out, ua, ub, z0 + BAND_H, z0 + BAND_H + CAP, MAT.structural);
+      // Bevelled: the skirting and the cap slope back to the wall.
+      if (r.foot) ops.push(bar('trim skirting', ax, [[plane, z0], [out, z0], [out, z0 + SKIRT - 1.5], [plane + sign * 3, z0 + SKIRT], [plane, z0 + SKIRT]], ua, ub, MAT.structural));
+      if (r.foot && z1 > z0 + BAND_H + CAP) ops.push(bar('trim cap', ax, [[plane, z0 + BAND_H - 0.5], [out, z0 + BAND_H - 0.5], [out, z0 + BAND_H + 0.7], [plane, z0 + BAND_H + CAP + 1]], ua, ub, MAT.structural));
+      // Wall bays: a cover strip over the panels every 192 on long walls, on one grid so facing walls line up.
+      if (r.panel && ub - ua >= 256 && z1 - z0 >= 96)
+        for (let u = Math.ceil((ua + 40) / 192) * 192; u < ub - 40; u += 192)
+          ops.push(bar('trim bay strip', 1 - ax, [[u - 4, r.foot ? z0 + BAND_H + CAP : z0], [u + 4, r.foot ? z0 + BAND_H + CAP : z0], [u + 4, z1], [u - 4, z1]], Math.min(plane, plane + sign * 3.5), Math.max(plane, plane + sign * 3.5), MAT.structural));
       if (r.panel && solid(ax, plane + sign * 8, um, z1 + 6)) box('trim ceiling joint', ax, plane, out, ua, ub, z1 - JOINT, z1, MAT.structural);
       // Over an opening, or where the panels stop above a step: a header along the bottom edge.
-      if (!r.foot && !solid(ax, plane + sign * 8, um, z0 - 6)) box('trim header', ax, plane, out, ua, ub, z0, z0 + SKIRT, MAT.structural);
+      if (!r.foot && !solid(ax, plane + sign * 8, um, z0 - 6)) box('trim header', ax, plane, out, ua, ub, z0 - 0.5, z0 + SKIRT, MAT.structural);
       // Posts where the wall ends: an inside corner (something solid stands in front just past the end) or an outside
       // corner or opening (nothing solid behind it there). A wall that just goes on gets none.
       for (const [u, dir] of [[ua, -1], [ub, 1]]) {
@@ -78,6 +85,28 @@ export function write(outDir, { cellsPath, carved, areas }) {
       }
     }
   }
+  // Slits between two linings on one wall, too narrow for a panel (floor slabs end there): a pilaster closes them.
+  const walls = new Map(), whole = columns(cells);
+  for (const f of [...stacks.values()].flat()) { const k = [f.ax, f.sign, f.plane].join(); (walls.get(k) ?? walls.set(k, []).get(k)).push(f); }
+  for (const list of walls.values()) {
+    const { ax, sign, plane } = list[0], slits = new Map();
+    for (const a of list) for (const b of list) {
+      const gap = b.ua - a.ub, z0 = Math.max(a.z0, b.z0), z1 = Math.min(a.z1, b.z1), um = (a.ub + b.ua) / 2;
+      if (gap < 1 || gap > 32 || z1 <= z0) continue;
+      if (list.some((f) => f.ua < b.ua - 0.5 && f.ub > a.ub + 0.5 && f.z0 < z1 - 0.5 && f.z1 > z0 + 0.5)) continue;   // a panel is there
+      const zs = [0.2, 0.5, 0.8].map((t) => z0 + (z1 - z0) * t);
+      if (!zs.every((z) => solid(ax, plane - sign * 4, um, z) && !solid(ax, plane + sign * 6, um, z))) continue;
+      const back = [0, 0, zs[1]]; back[ax] = plane - sign * 4; back[1 - ax] = um;
+      if (whole.some((c) => back.every((v, k) => v > c.lo[k] && v < c.hi[k]))) continue;      // a column, cased by the kit
+      const k = [a.ub, b.ua].join();
+      (slits.get(k) ?? slits.set(k, []).get(k)).push([z0, z1]);
+    }
+    for (const [k, spans] of slits) {
+      const [u0, u1] = k.split(',').map(Number), merged = [];
+      for (const s of spans.sort((x, y) => x[0] - y[0])) { const l = merged[merged.length - 1]; if (l && s[0] <= l[1] + 0.6) l[1] = Math.max(l[1], s[1]); else merged.push([...s]); }
+      for (const [z0, z1] of merged) if (z1 - z0 >= 32) box('trim pilaster', ax, plane, plane + sign * (DEPTH + 0.5), u0 - 1, u1 + 1, z0, z1, MAT.structural);
+    }
+  }
   for (const { c, inner, spans, legs } of posts.values()) {
     spans.sort((a, b) => a[0] - b[0]);
     const merged = [];
@@ -90,7 +119,9 @@ export function write(outDir, { cellsPath, carved, areas }) {
         const a = inner ? c[k] : c[k] - legs[k] * POST, b = c[k] + legs[k] * (POST + 0.25);
         lo[k] = Math.min(a, b); hi[k] = Math.max(a, b);
       }
-      ops.push({ op: 'add_mesh', name: inner ? 'trim corner' : 'trim jamb', shape: { shape: 'box', mins: lo, maxs: hi }, material: MAT.structural, options: VISUAL });
+      // The sides of a doorway (door high, standing on a floor) are its frame, in the room's colour.
+      const door = !inner && z1 - z0 >= 112 && z1 - z0 <= 136 && [-1, 1].some((k) => solidAt(cells, [c[0] - k * 3 * legs[0], c[1] - k * 3 * legs[1], z0 - 4]));
+      ops.push({ op: 'add_mesh', name: inner ? 'trim corner' : door ? 'trim door frame' : 'trim jamb', shape: { shape: 'box', mins: lo, maxs: hi }, material: door ? zone(areas[0]).accent : MAT.structural, options: VISUAL });
     }
   }
   fs.writeFileSync(path.join(outDir, 'args_trim.json'), JSON.stringify({ package: 'trim', needs: [], operations: ops }));

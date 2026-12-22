@@ -8,7 +8,6 @@
 import { MAT, paint } from './materials.mjs';
 const HR = 'materials/metal/hr_metal/';
 const DIAMOND_WET = MAT.deckPlateWet, DIAMOND_DUST = MAT.deckPlateWorn;
-const CONCRETE = 'materials/de_train/hr_train_s2/concrete/hrts2_concrete_floor_01.vmat';   // hr_metal_floor_001_dark draws a dev placeholder
 const OFF_WHITE = [1, 0.985, 0.95];
 
 // The zones' accents. The two hand-built areas (ctspawn.mjs, side.mjs) take theirs from here too.
@@ -24,9 +23,15 @@ export const CEILING = HR + 'hr_metal_corrugated_002.vmat';
 // Boxes are the nav places' extents (halls.mjs and basement.mjs had them first). Order matters: the first box that
 // holds a point wins.
 export const AREAS = [
-  // The elevator core and machine hall: concrete floor.
-  { name: 'Middle', mins: [-585, -1235, -660], maxs: [35, -440, -150],
-    floor: CONCRETE, accent: ACCENT.Middle, lining: { panel: HR + 'hr_metal_wall_003.vmat', panelTint: OFF_WHITE } },
+  // The elevator core and machine hall, up to its east wall (x 48): steel deck plate like the rest of the rig.
+  { name: 'Middle', mins: [-585, -1235, -660], maxs: [47, -440, -150],
+    floor: MAT.deckPlate, accent: ACCENT.Middle, lining: { panel: HR + 'hr_metal_wall_003.vmat', panelTint: OFF_WHITE } },
+  // The same room's head: the elevator shaft above the main deck, up to its roof. Inside walls, not deckhouse cladding.
+  { name: 'Middle', mins: [-580, -1196, -150], maxs: [-88, -726, 76],
+    floor: MAT.deckPlate, accent: ACCENT.Middle, lining: { panel: HR + 'hr_metal_wall_003.vmat', panelTint: OFF_WHITE } },
+  // And its lobby on the main deck, where the elevator arrives.
+  { name: 'Middle', mins: [-78, -1191, -146], maxs: [32, -832, -19],
+    floor: MAT.deckPlate, accent: ACCENT.Middle, lining: { panel: HR + 'hr_metal_wall_003.vmat', panelTint: OFF_WHITE } },
   // The south corridor: steel floor with drains.
   { name: 'BackHall', mins: [-585, -1335, -780], maxs: [885, -865, -500],
     floor: HR + 'hr_metal_floor_002.vmat', accent: ACCENT.BackHall, lining: { panel: HR + 'hr_metal_wall_002.vmat', panelTint: OFF_WHITE } },

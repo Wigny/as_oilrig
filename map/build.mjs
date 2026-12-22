@@ -70,6 +70,10 @@ const replaced = path.join(outDir, 'replaced.json');
 fs.writeFileSync(replaced, JSON.stringify(regions));
 execFileSync(process.execPath, [path.join(here, 'original', 'ref_ops.mjs'), facesPath, cellsPath, outDir, replaced, 'original', path.join(here, 'data', 'spawn_fixes.json')], { stdio: 'inherit' });
 
+// The kit keeps clear of the elevator, which the original's entities above place.
+const kit = await import('./areas/kit.mjs');
+console.log(`kit: ${kit.write(outDir, { cellsPath, carved })} pieces`);
+
 // Composed scenes, then set dressing: each reads the packages before it to keep clear of what they place.
 const scenes = await import('./areas/scenes.mjs');
 const factsPath = path.join(outDir, '..', '..', '..', 'src', 'cs2map', 'data', 'props', 'facts.jsonl');

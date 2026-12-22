@@ -140,7 +140,7 @@ that look (CS2's PBR materials and wear). Plastic-looking or off-style models ar
 | Water | #001b25 | 15 % | Storm-dark sea with a slow swell; darker water in the moon pool |
 | Gratings | #434249 | 8 % | Modelled grating (limit see-through sightlines) |
 | Moss on wet steel | #4f620b | 5 % | Rusted steel; no stock moss blend exists |
-| Rust-red steel and floors | #543b27, #663921 | 8 % | Rusted beams everywhere; red-painted steel in Middle |
+| Rust-red steel and floors | #543b27, #663921 | 8 % | Bare rust only in the splash zone and at leaks; painted or galvanised steel elsewhere |
 | Caution stripes | #6a3c15 | <1 %, iconic | Clean hazard paint at edges, ladders, the elevator, stairs |
 
 Real-rig practice adds: grey or white modules, yellow cranes, rails and stairs, orange survival craft.
