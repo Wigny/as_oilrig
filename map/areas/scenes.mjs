@@ -78,7 +78,7 @@ export const SCENES = {
     [M.extCase, 1535, -610, DECK + 46, 90, true],
     [M.extinguisher, 1528, -636, DECK + 14.2, 180],
     [M.alarmLight, 1535, -560, DECK + 96, 180, true],
-    [M.breakGlass, 1535.5, -610, DECK + 74, 180, true],
+    [M.breakGlass, 1534.4, -610, DECK + 74, 180, true],
   ],
   // Basement, east: the closet off the south wall holds ladder #8's foot (x 964..996), so only one drum, in its
   // west corner, clear of the ladder (an IBC and a drum group there left under 32 in front of it: nav lost the ladder).

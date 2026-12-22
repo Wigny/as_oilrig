@@ -226,7 +226,7 @@ strut('south deck edge girder', [-704, -1864, -170], [-96, -1864, -170], 12, 20)
   // 98 above the deck and 50 out from the rail: out of jump reach.
   const P = [1290, -1200];
   mesh('crane pedestal', { shape: 'cylinder', center: P, radius: 40, z0: -400, z1: -150, sides: 16 }, M.yellow);
-  mesh('crane pedestal ring', { shape: 'cylinder', center: P, radius: 46, z0: -158, z1: -150, sides: 16 }, M.steelDark);
+  mesh('crane pedestal ring', { shape: 'cylinder', center: P, radius: 46, z0: -158, z1: -149, sides: 16 }, M.steelDark);
   ops.push({ op: 'add_model', model: 'models/props/de_nuke/hr_nuke/nuke_crane_cab/nuke_crane_cab.vmdl', origin: [P[0], P[1], -150 + 47], angles: [0, -60, 0] });
   // The boom: a lattice rising 30° south-south-east from the cab's foot, out over the sea, with a hook line. Visual only.
   const yaw = (-60 * Math.PI) / 180, dir = [Math.cos(yaw), Math.sin(yaw), 0], side = [-Math.sin(yaw), Math.cos(yaw), 0];

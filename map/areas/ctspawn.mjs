@@ -120,12 +120,12 @@ box('ct hole rail mid', [-110, 318, DECK + 20], [-40, 320, DECK + 22], M.steelDa
 // ---- 4. Lights: fluorescent fittings under the deck's ceiling, caged bell lights under the deck in the hold ----
 for (const [x, y] of [[40, 0], [40, 220], [250, 0], [250, 220], [500, -90]]) {
   model(`${LIGHT}nuke_fluorescent_light_64.vmdl`, [x, y, -168], [0, 0, 0], false);
-  ops.push({ op: 'add_light', kind: 'ceiling', origin: [x, y, -180], temperature: 4800, brightness: 'normal', range: 380, model: false });
+  ops.push({ op: 'add_light', kind: 'ceiling', origin: [x, y, -180], temperature: 4800, brightness: 1800, range: 380, model: false });
 }
 for (const [x, y, top] of [[40, -100, -400], [40, 200, -400], [250, -100, -400], [250, 100, -400], [500, -170, -528], [480, 280, -528]]) {
   model(`${LIGHT}nuke_bell_light_cable16.vmdl`, [x, y, top - 16], [0, 0, 0], false);
   model(`${LIGHT}nuke_bell_light.vmdl`, [x, y, top - 16], [0, 0, 0], false);
-  ops.push({ op: 'add_light', kind: 'ceiling', origin: [x, y, top - 50], temperature: 4300, brightness: 1600, range: 340, model: false });
+  ops.push({ op: 'add_light', kind: 'ceiling', origin: [x, y, top - 50], temperature: 4300, brightness: 2400, range: 340, model: false });
 }
 
 // ---- 5. Furniture (clear of the 15 CT spawns at -372 and -640, and of every doorway) ----
@@ -136,7 +136,7 @@ for (const y of [-56, 32]) model(CAB, [-112 + BAND, y, DECK], [0, -90, 0]);
 model(CAB, [330, 384 - BAND, DECK], [0, 180, 0]);
 model('models/de_cache_s2/table_01/ch2_table_01.vmdl', [300, 262, DECK], [0, 0, 0]);
 for (const [dx, dy, yaw] of [[-40, 0, 0], [40, 0, 180], [0, -40, 90], [0, 40, 270]]) model('models/de_cache_s2/table_01/ch2_chair_01_frame.vmdl', [300 + dx, 262 + dy, DECK], [0, yaw, 0], false);
-model('models/props/cs_office/offcorkboarda.vmdl', [440, -112 + LINE, DECK + 64], [0, 0, 0], false);
+model('models/props/cs_office/offcorkboarda.vmdl', [440, -110.8 + LINE, DECK + 64], [0, 0, 0], false);
 model('models/de_overpass/misc/fire_extinguisher_case/fire_extinguisher_case.vmdl', [20, -112 + LINE, DECK + 56], [0, 0, 0], false);
 // Hold: crew lockers (the same grey cabinets; the train lockers are purple) along the west wall with a bench in front, shelving on the north wall west of the ramp.
 for (const y of [-150, -60]) model(CAB, [-112 + BAND, y, LF], [0, -90, 0]);
@@ -152,7 +152,7 @@ for (const [nm, ax, plane, dir, a, b] of [['vent housing south', 1, 312, -1, -32
   fb(4, -236, -232, M.steelDark);
 }
 for (const x of [20, 90, 150]) box('vent housing rib', [x - 3, 306, DECK + BAND_H], [x + 3, 310, -236], M.steelDark, VISUAL);
-model('models/props/de_nuke/hr_nuke/signs/sign_fire_extinguisher_001.vmdl', [175, 310, DECK + 70], [0, -90, 0], false);
+model('models/props/de_nuke/hr_nuke/signs/sign_fire_extinguisher_001.vmdl', [175, 308.8, DECK + 70], [0, -90, 0], false);
 
 // ---- 6. Pipes under the deck along the hold's south wall, over the Basement door (visual) ----
 {

@@ -202,7 +202,7 @@ wall, above head height or out of reach. No new cover in a fight lane without a 
 | Roofs | AC units, antennas and dishes on the quarters (silhouette, out of reach) | Done: radio gear on the tower top; the 1.6 vent blocks are AC units on curbs |
 | Derrick | Floodlights, red aircraft warning light, ladder cage | Done: lattice crown on the tower roof, three warning lamps, three floodlights on the deck (`silhouette.mjs`). No ladder cage: the ladder is inside the shaft |
 | Helideck | Lights, net, markings; fire monitor and extinguisher station; windsock | Done (fire station at the approach, windsock outside the net) |
-| Helicopter | Block-out stand-in until our own model (`map/models/helicopter.py`) | Done: in the map, lands each round, takes off on escape |
+| Helicopter | Our own model (`map/models/helicopter.py`) | Done: in the map, lands each round, takes off on escape |
 | Crane, flare boom, lifeboats, riser | See section 4 | Done |
 | CTSpawn (quarters) | Original's crates → stock; lockers, table, notice board, first-aid box against walls | Done: crates, crew lockers, mess table, shelving, pipes, signs (`ctspawn.mjs`) |
 | Middle | Original's crates → stock; machinery, pumps, pipe bundles, valves against walls | Done: crates, a three-line pipe bundle with a valve along the south wall, machine-room kit on the walls (shelves, gas bottles, drums; no corner wide enough for a machine with 224 free in front) |
@@ -258,7 +258,7 @@ to in game.
 
 | Area | Status |
 |---|---|
-| Helipad | Rebuilt as an offshore helideck (thin deck on girders and struts, net, lights, markings, skirt, ramp, steel stair, stand-in helicopter) |
+| Helipad | Rebuilt as an offshore helideck (thin deck on girders and struts, net, lights, markings, skirt, ramp, steel stair, our own helicopter) |
 | Outside | First pass: stock pipe railings with clip, steel columns and belts on the deck walls, crates, braces, derrick bracing, pipe runs, the real-rig pieces; roof and platform edges framed by a steel fascia (`massing.mjs`, drawn only). Overhangs that widen roofs: not done (they change standing areas) |
 | Interiors | First pass: 23 ceiling I-beams in the tall rooms (only where the ceiling is 160+ above the floor and nothing to jump from within 64), stock crates. Walls are treated area by area (pilasters would narrow corridors) |
 | Side | Rebuilt (`map/areas/side.mjs`). Upper compartment: a pump room with the same rooms, doors and duct mouth; lined walls (dark lower band, painted panels), steel columns, ceiling ribs, door frames, a pipe run with a valve, an electrical cabinet, fluorescent lights, walkway lines, rust and dirt decals. Lower walkway: lined walls, columns, I-beams, bell lights, a hazard band at the open edge; the 1.6 machine is now a pump skid (motor, coupling guard, casing) in the same footprint and height, its pipe north over the Basement walkable as the 1.6 beam was. All routes walked in game |

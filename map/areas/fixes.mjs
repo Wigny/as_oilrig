@@ -13,6 +13,9 @@ const M = {
 const ops = [];
 export const REGIONS = [];
 
+// The 2-thick plate on the Basement lift block (x 406..486, y -470): the wall lining now covers that face in its plane.
+REGIONS.push({ name: 'basement block plate', mins: [405, -471, -647], maxs: [487, -467, -581] });
+
 // 1. Moon pool: a stair out of the water (deep water stops jumping; the only way out was one ladder).
 // The opening is x 204..756, y -744..-416; the ledge around it is the sub-deck at -772, with a rail 40 above it.
 // The stair runs along the opening's south edge from the pool floor (-1108) up to the east ledge (x 760).
@@ -42,8 +45,8 @@ ops.push({ op: 'add_mesh', name: 'basement ladder stair', shape: { shape: 'stair
 export const RESHAPES = [];
 const lift = (name, cell, to) => RESHAPES.push({ name, cell, to });
 // 2a. Side upper duct (floor -224, ceiling -172 → 48): the ceiling rises to the deck's underside (-160); the old plates move into the deck slab.
-lift('upper duct ceiling west', [[352, -1344, -176], [408, -1240, -172]], [[352, -1344, -160], [408, -1240, -156]]);
-lift('upper duct ceiling east', [[408, -1300, -176], [548, -1240, -172]], [[408, -1300, -160], [548, -1240, -156]]);
+lift('upper duct ceiling west', [[352, -1344, -176], [408, -1240, -172]], [[352, -1344, -160.5], [408, -1240, -156]]);
+lift('upper duct ceiling east', [[408, -1300, -176], [548, -1240, -172]], [[408, -1300, -160.5], [548, -1240, -156]]);
 lift('upper duct exit ceiling', [[320, -1368, -176], [632, -1344, -144]], [[320, -1368, -160], [632, -1344, -144]]);
 lift('upper duct wall w', [[352, -1344, -228], [356, -1240, -176]], [[352, -1344, -228], [356, -1240, -160]]);
 lift('upper duct wall step', [[404, -1344, -228], [408, -1296, -176]], [[404, -1344, -228], [408, -1296, -160]]);

@@ -22,8 +22,10 @@ export function write(outDir) {
     // Toward the 1.6 storm: the stock sunset darkened and pulled to purple-grey (env_sky tint); the warm band stays.
     { op: 'update', id: 76, keyvalues: { skyname: SKY, tint_color: '150 132 172', brightnessscale: '0.75' } },
     // light_environment angles are the direction the light travels: down from the sun, away from it.
+    // The shade is lit by the sky's own picture (skytexture, from the template), so its scale is the knob: skycolor and
+    // skyintensity do nothing. directlight 3 (stationary): players and the helicopter cast the sun's shadow.
     { op: 'update', id: 77, angles: [SUN_HEIGHT, (SUN_YAW + 180) % 360, 0],
-      keyvalues: { color: '255 176 120', brightness: '2.4', skycolor: '104 110 176', skyintensity: '1' } },
+      keyvalues: { color: '255 176 120', brightness: '2.4', skytexturescale: '2.2', directlight: '3' } },
     { op: 'add_water_body', name: 'sea', kind: 'sea', bounds: { mins: [-14000, -14000, -982], maxs: [14000, 14000, -918] },
       water_level: -918, depth: 64, water_style: 'far', material: SEA_MATERIAL, shore_axis: 'x', shore_side: -1, shore_width: 4 },
   ];

@@ -153,7 +153,7 @@ for (const [u0, u1, z0, z1] of [[352, 356, -228, -156], [404, 408, -228, -156], 
   model(`${kit}electrical_box_01_large_door_01.vmdl`, [cx - 23, cy + 25, F + 57], [0, 180, 0], false);
 }
 model('models/generic/electrical_boxes_kit_01/electrical_box_01_medium_01.vmdl', [390, -1496 - LINE, F + 52], [0, 0, 0], false);
-model('models/props/de_nuke/hr_nuke/signs/sign_fire_extinguisher_001.vmdl', [328 + LINE, -1600, F + 64], [0, 0, 0], false);
+model('models/props/de_nuke/hr_nuke/signs/sign_fire_extinguisher_001.vmdl', [329.2 + LINE, -1600, F + 64], [0, 0, 0], false);
 
 // ---- 7. Lights: fluorescent fittings under the ceiling (visual) and their lamps ----
 for (const [x, y] of [[480, -1720], [480, -1580], [480, -1428]]) {
@@ -196,7 +196,7 @@ decal(D.dark, [350, -1680, F], [0, 0, 1], [40, 56]);
   const LFACES = [
     ['walkway south', 1, -1136, +1, 64, 896, [[484, 548, -284]]],
     ['walkway east', 0, 896, -1, -1136, EDGE, []],
-    ['walkway west', 0, 64, +1, -1136, EDGE, []],
+    ['walkway west', 0, 64, +1, -1136, -912, []],
   ];
   for (const [name, ax, plane, dir, from, to, gaps] of LFACES) {
     const a = ax === 1 ? from + BAND : from + BAND, b = ax === 1 ? to - BAND : to;
@@ -238,7 +238,7 @@ decal(D.dark, [350, -1680, F], [0, 0, 1], [40, 56]);
   // casing (yellow, chamfered) the pipe leaves from. All solid, within the 1.6 block's footprint and height (-288).
   const H0 = LF + 10, ax = 478, az = -326;
   const oct = (r) => Array.from({ length: 8 }, (_, i) => { const t = Math.PI / 8 + (i * Math.PI) / 4; return [az + r * Math.sin(t), ax + r * Math.cos(t)]; });
-  ops.push({ op: 'add_mesh', name: 'pump motor', shape: { shape: 'prism', axis: 'y', z0: -1030, z1: -988, polygon: oct(30).map(([z, x]) => [z, x]) }, material: M.motor });
+  ops.push({ op: 'add_mesh', name: 'pump motor', shape: { shape: 'prism', axis: 'y', z0: -1029, z1: -988, polygon: oct(30).map(([z, x]) => [z, x]) }, material: M.motor });
   for (const y of [-1030, -996]) ops.push({ op: 'add_mesh', name: 'pump motor rib', shape: { shape: 'prism', axis: 'y', z0: y, z1: y + 4, polygon: oct(32) }, material: M.steelDark, options: VISUAL });
   box('pump motor foot', [ax - 26, -1026, H0], [ax + 26, -992, az - 24], M.steelDark);
   box('pump motor terminal box', [ax + 24, -1020, -330], [ax + 36, -1000, -310], M.motor);

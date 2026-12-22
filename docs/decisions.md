@@ -46,6 +46,14 @@ roof and back down (the 1.6 stuck spot is gone). The Basement "walkway" at 48 he
   walkable spots and adds stock ceiling fittings where a spot gets too little: 490 dim spots became 53 with 38
   fittings, the rest duct mouths and corners. Work lamps went from 3800 K to 4300 K and 1000 to 1600 lumens (rust
   turned every room orange), the sun from 1.8 to 2.4.
+- **Round clock guard in the mode** (Claude). After everyone goes to spectator mid-match and one player joins again, the
+  engine's round clock reads 0 until both teams have a player, and the mode ended every round at once as a T win. The mode
+  now remembers when the round is due and runs on its own time while the engine's clock reads 0. Tested in game: full
+  round, real timeout, back to the engine's clock once both teams are filled.
+- **Sun and sky** (Claude). Shade on the deck is lit by the sky's own picture (`skytexturescale` 2.2; `skycolor` and
+  `skyintensity` do nothing with a sky texture). The sun is stationary, so players and the helicopter cast its shadow.
+- **Checked on the baked build** (Claude): all nine ladders walked up and off (the Side duct one crouched, as in 1.6), a
+  real VIP escape by the pad's stair (CT win, the helicopter flies off), a competitive bot playtest without errors.
 - **Overlapping faces** (Claude; from `check_map`). The roof fascia was also drawn inside the stairwell tower (a landing
   is no roof edge), belts and door frames shared planes with the cladding, and one SideHall lamp hung twice in the
   same place. Fixed in the generators.

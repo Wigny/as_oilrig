@@ -54,7 +54,7 @@ function frame(cells, skip) {
   // girders: I-beams along y (flanges 10 wide, 14 deep)
   for (let x = -64; x <= 1344; x += 128)
     for (const [a, b, z] of runs(1, x, BOX.mins[1], BOX.maxs[1])) {
-      box('basement girder flange', [x - 5, a, z - 2], [x + 5, b, z]);
+      box('basement girder flange', [x - 5, a, z - 2.5], [x + 5, b, z]);
       box('basement girder web', [x - 1, a, z - 12], [x + 1, b, z - 2]);
       box('basement girder flange', [x - 5, a, z - 14.5], [x + 5, b, z - 12]);
     }

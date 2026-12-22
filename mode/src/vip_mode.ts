@@ -19,6 +19,8 @@ let vipSlot: number | null = null;       // controller slot of this round's VIP
 let previousVipSlot: number | null = null;
 let roundOver = false;
 let lastRoundsPlayed = 0;
+let roundEndsAt: number | null = null;    // game time this round runs out, once its clock has been read
+let clockFixed = false;                   // the engine's clock was found at 0 too early this round
 let escapeOutput: number | undefined;
 let pendingBanner: { title: string; body: string; team: number } | null = null;
 // The VIP can't buy (1.6 rule). CS2 has no per-player buy block, so the VIP's money is held for the round:
@@ -188,6 +190,8 @@ Instance.OnRoundStart(() => {
   lastRoundsPlayed = played;
 
   roundOver = false;
+  roundEndsAt = null;
+  clockFixed = false;
   elevator.reset();
   helicopter.land();
   pendingBanner = null;
@@ -282,11 +286,28 @@ Instance.OnWeaponPickup(({ weapon }) => {
   });
 });
 
-Instance.SetThink(() => {
-  if (isLive() && !GameRules.IsFreezePeriod()) {
-    if (GameRules.GetRoundRemainingTime() <= 0) endRound('timeout');
+/**
+ * Has the round run out? The engine's round clock can't be trusted alone: when everyone has left mid-match and someone
+ * joins again, it reads 0 until both teams have a player, and every round would end at once as a T win (seen in game,
+ * docs/decisions.md 2026-12-22). Then the round runs on the mode's own time.
+ */
+function roundTimeIsUp(): boolean {
+  const now = Instance.GetGameTime();
+  const remaining = GameRules.GetRoundRemainingTime();
+  if (remaining > 0) { roundEndsAt = now + remaining; return false; }
+  if (roundEndsAt === null) roundEndsAt = now + (Console.GetConvarNumber('mp_roundtime') ?? 2) * 60;
+  const left = roundEndsAt - now;
+  if (left <= 1) return true;
+  if (!clockFixed) {
+    clockFixed = true;
+    GameRules.SetRoundRemainingTime(left);
+    log(`engine round clock at 0 with ${left.toFixed(1)} s left: using the mode's own`);
   }
-  reopenWeapons();
+  return false;
+}
+
+Instance.SetThink(() => {
+  if (isLive() && !GameRules.IsFreezePeriod() && roundTimeIsUp()) endRound('timeout');  reopenWeapons();
   elevator.think();
   Instance.SetNextThink(Instance.GetGameTime() + THINK_SECONDS);
 });
