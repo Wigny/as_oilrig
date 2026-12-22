@@ -41,6 +41,12 @@ function walk(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]);
 }
 const addonSrc = join(root, '..', 'addon');
+for (const n of ['as_oilrig_radar', 'as_oilrig_lower_radar']) {   // generated, not committed; the HUD layout fails to compile without them
+  if (!existsSync(join(addonSrc, 'panorama/images/overheadmaps', `${n}.psd`))) {
+    console.error(`${n}.psd is missing: run dev/radar.py first (usage in its header)`);
+    process.exit(1);
+  }
+}
 for (const f of walk(addonSrc)) {
   const d = join(contentRoot, relative(addonSrc, f));
   mkdirSync(dirname(d), { recursive: true });

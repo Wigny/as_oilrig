@@ -9,8 +9,8 @@ style.
 
 **Status:** in development, not published. The VIP mode works and its in-game tests pass. Every area has its CS2 pass
 (structure, linings, props, signs, wear, scenes), with sky, storm, sea, sounds and the radar; all nine ladders walk
-and nav-link; bots play full rounds. Not yet: the baked lighting (needs a ray-tracing GPU), our own helicopter and VIP
-models (need Blender), the owner's open points in docs/decisions.md, publishing.
+and nav-link; bots play full rounds. Not yet: the baked lighting, our own helicopter in the map
+(modelled and animated) and VIP model, the owner's open points in docs/decisions.md, publishing.
 
 ## Documents
 
@@ -45,6 +45,9 @@ npm run all        # copy Valve's typings, type-check, bundle, deploy into the a
 npm run deploy     # deploy only (after npm run build)
 ```
 
+The HUD layout needs the two radar images, which are generated: run `dev/radar.py` (usage in its header) once the map
+packages below exist, before the first deploy.
+
 `types/point_script.d.ts` is Valve's file, copied from `content/csgo_addons/cs_script_demo/maps/scripts/` by
 `npm run typings`; it isn't committed (it changes with CS2 updates: re-copy and fix type errors after one).
 `npm run deploy` copies `dist/<name>.js` to `maps/scripts/as_oilrig/` in the `as_oilrig` addon and everything under
@@ -66,7 +69,8 @@ node map/build.mjs <work>/oilrig_faces.json <work>/oilrig_cells.json <cs2-map-mc
 Then apply the 23 packages in this order (`original0`, `entities`, `helipad`, `fixes`,
 `outside`, `interiors`, `side`, `ctspawn`, `basement`, `halls`, `exterior`, `roofs`, `massing`, `silhouette`,
 `seaview`, `sounds`, `sky`, `lighting`, `storm`, `scenes`, `dressing`, `signs`, `wear`) with `map_edit` on a map
-`as_oilrig` in the working addon, and build. On a new PC name the working addon `as_oilrig_dev` (MCP setting `addon`,
+`as_oilrig` made with `map_create`'s `basic` template (not `empty`: `sky` and `lighting` update the template's own
+sky, sun, fog and post-process volume by id) in the working addon, and build. On a new PC name the working addon `as_oilrig_dev` (MCP setting `addon`,
 and `CS2_ADDON=as_oilrig_dev` for `npm run deploy`): the MCP's release step writes the Workshop addon `as_oilrig`. The materials the map made with the MCP (`materials/mcp/*`: the rig
 paints, deck green, sea, water, glass, lights) are in `addon/`, so `npm run deploy` in `mode/` puts them in place.
 `.mcp.json` holds this PC's paths to the MCP: change them on another PC.
@@ -78,7 +82,8 @@ patch in `dev/cs2-map-mcp-renderer.patch` (a `renderer: dx11` setting; `git am` 
 PC can only make `fast` and `nav` builds: baking light needs a GPU with hardware ray tracing (RTX 20 or newer, Radeon
 RX 6000 or newer, Intel Arc). CS2 renders nothing while the screen is locked, so in-game tests need it unlocked.
 
-Still needed in the environment: Blender (models, prop previews) and a ray-tracing GPU for the final lighting.
+**The GPU machine** (Radeon RX 6600, Blender 5.3) bakes the light and builds the models; its MCP runs unpatched. A
+running MCP server keeps the addon it started with: after changing `addon`, reconnect it.
 
 ## Credits and permissions
 
