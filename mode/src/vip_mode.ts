@@ -10,6 +10,7 @@ import { RULES } from './rules';
 import { vipMayHold } from './weapons';
 import * as hud from './hud';
 import * as elevator from './elevator';
+import * as helicopter from './helicopter';
 
 const log = (msg: string): void => Instance.Msg(`${TAG} ${msg}`);
 
@@ -86,7 +87,7 @@ function endRound(outcome: Outcome): void {
   const reason = winner === TEAM_CT ? CSRoundEndReason.CTS_WIN : CSRoundEndReason.TERRORISTS_WIN;
   GameRules.AddTeamScore(winner, 1);
   GameRules.AddTeamMoney(winner, CSTeamMoneyReason.NONE, RULES.winMoney);
-  if (outcome === 'escaped') vipController()?.AddMoneySpendableNow(RULES.vipEscapeBonus);
+  if (outcome === 'escaped') { vipController()?.AddMoneySpendableNow(RULES.vipEscapeBonus); helicopter.takeOff(); }
   GameRules.TerminateRound(reason, Console.GetConvarNumber('mp_round_restart_delay') ?? 7);
   if (pendingBanner) hud.showBanner(text.title, text.body, text.team);
 }
@@ -188,6 +189,7 @@ Instance.OnRoundStart(() => {
 
   roundOver = false;
   elevator.reset();
+  helicopter.land();
   pendingBanner = null;
   hud.resetHud();
   zoneHinted.clear();

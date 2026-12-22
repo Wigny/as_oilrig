@@ -24,8 +24,7 @@ const SOURCES = [
   ['oil_waves', [2200, -500, -500], 'waves east'],
   // The flare's low gas roar at the boom tip.
   ['oil_flare', [-1361, -980, 60], 'flare roar'],
-  // The helicopter's rotor idling on the pad: the escape zone's beacon, as the 1.6 rotor loop was.
-  ['oil_rotor', [1760, -400, 60], 'rotor idle'],
+  // (The helicopter's rotor rides the helicopter: helipad.mjs.)
   // Wind on the exposed tops: the helipad, the Tower top and the roofs.
   ['oil_wind', [1640, -410, 40], 'wind helipad'],
   ['oil_wind', [128, -1706, 260], 'wind tower'],

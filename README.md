@@ -9,8 +9,7 @@ style.
 
 **Status:** in development, not published. The VIP mode works and its in-game tests pass. Every area has its CS2 pass
 (structure, linings, props, signs, wear, scenes), with sky, storm, sea, sounds and the radar; all nine ladders walk
-and nav-link; bots play full rounds. Not yet: the baked lighting, our own helicopter in the map
-(modelled and animated) and VIP model, the owner's open points in docs/decisions.md, publishing.
+and nav-link; bots play full rounds. Our own helicopter lands and takes off. Not yet: the baked lighting, our own VIP model, the owner's open points in docs/decisions.md, publishing.
 
 ## Documents
 
@@ -73,6 +72,8 @@ Then apply the 23 packages in this order (`original0`, `entities`, `helipad`, `f
 sky, sun, fog and post-process volume by id) in the working addon, and build. On a new PC name the working addon `as_oilrig_dev` (MCP setting `addon`,
 and `CS2_ADDON=as_oilrig_dev` for `npm run deploy`): the MCP's release step writes the Workshop addon `as_oilrig`. The materials the map made with the MCP (`materials/mcp/*`: the rig
 paints, deck green, sea, water, glass, lights) are in `addon/`, so `npm run deploy` in `mode/` puts them in place.
+The helicopter's model is made once per PC, after the deploy: copy `map/models/helicopter.py` under `<cs2-map-mcp>/my/` and
+run the MCP's `actor_build` with it, name `oilrig_helicopter`.
 `.mcp.json` holds this PC's paths to the MCP: change them on another PC.
 
 **Workshop Tools on the laptop** (Intel Iris Xe): start them with `dev/launch-tools.ps1 -Addon as_oilrig [-Map as_oilrig]`

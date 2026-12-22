@@ -18,11 +18,10 @@ const M = {
   hazard: 'materials/props/hazardstrip001a.vmat',
   yellow: 'materials/mcp/rig_paint_yellow/rig_paint_yellow.vmat',
   white: 'materials/mcp/rig_paint_white/rig_paint_white.vmat',
-  orange: 'materials/mcp/rig_heli_orange/rig_heli_orange.vmat',
-  glass: 'materials/mcp/ref_glass/ref_glass.vmat',
   light: 'materials/mcp/rig_light_green/rig_light_green.vmat',
   trigger: 'materials/tools/toolstrigger.vmat',
   clip: 'materials/tools/toolsplayerclip.vmat',
+  invisible: 'materials/tools/toolsinvisible.vmat',
 };
 const RAIL = (n) => `models/props/de_nuke/hr_nuke/metal_railing_001/metal_railing_001_${n}.vmdl`;
 const VISUAL = { physicsType: 'none' };
@@ -171,28 +170,24 @@ ops.push({ op: 'add_brush_entity', classname: 'trigger_multiple', shape: { shape
 ops.push({ op: 'add_entity', classname: 'radar_element', origin: [1640, -410, TOP + 8], keyvalues: { targetname: 'vip_escape_radar', element_type: '0', element_color: '6', team_filter: '0' } });
 ops.push({ op: 'add_entity', classname: 'point_nav_walkable', origin: [1640, -700, TOP + 1] });
 
-// ---- H. The helicopter (stand-in until a model exists: needs Blender), where the original's stood, nose north ----
+// ---- H. The helicopter (map/models/helicopter.py, built with actor_build), on the original's spot, nose north ----
+// The mode script plays `landing` at round start and `takeoff` on the VIP's escape (mode/src/helicopter.ts). Its solid
+// parts are fixed boxes where it parks: flying it has none. It is down 11.4 s into the round, inside the freeze time.
 {
-  const X = 1760, Y = -600, Z = 30;
-  mesh('helicopter fuselage', { shape: 'revolve', origin: [X, Y, Z], axis: [0, 1, 0], segments: 20, profile: [[0, 0], [34, 8], [50, 40], [56, 120], [56, 300], [46, 384], [26, 424], [0, 436]] }, M.orange, null, 'heli');
-  ops.push({ op: 'texture_faces', id: '@heli', faces: { mins: [X - 80, Y - 10, Z - 80], maxs: [X + 80, Y + 450, Z - 18] }, material: M.white });
-  ops.push({ op: 'texture_faces', id: '@heli', faces: { mins: [X - 80, Y + 330, Z + 6], maxs: [X + 80, Y + 450, Z + 80] }, material: M.glass });
-  mesh('helicopter tail boom', { shape: 'revolve', origin: [X, Y + 10, Z + 26], axis: [0, -1, 0], segments: 12, profile: [[0, 0], [20, 0], [15, 130], [8, 250], [0, 256]] }, M.orange);
-  mesh('helicopter tail fin', { shape: 'prism', axis: 'x', polygon: [[Y - 236, Z + 30], [Y - 196, Z + 30], [Y - 226, Z + 120], [Y - 256, Z + 120]].map(([y, z]) => [y, z]), z0: X - 3, z1: X + 3 }, M.orange, VISUAL);
-  mesh('helicopter tail rotor', { shape: 'revolve', origin: [X + 5, Y - 236, Z + 100], axis: [1, 0, 0], segments: 16, profile: [[0, 0], [28, 0], [28, 2], [0, 2]] }, M.steelDark, VISUAL);
-  mesh('helicopter mast', { shape: 'cylinder', center: [X, Y + 180], radius: 7, z0: Z + 52, z1: Z + 76, sides: 12 }, M.steelDark, VISUAL);
-  mesh('helicopter hub', { shape: 'cylinder', center: [X, Y + 180], radius: 15, z0: Z + 74, z1: Z + 82, sides: 12 }, M.steelDark, VISUAL);
-  for (const a of [45, 135, 225, 315]) {
-    const r = (a * Math.PI) / 180;
-    mesh('helicopter blade', { shape: 'extrude', profile: [[-6, -1], [6, -1], [6, 1], [-6, 1]], start: [X + 14 * Math.cos(r), Y + 180 + 14 * Math.sin(r), Z + 78], end: [X + 330 * Math.cos(r), Y + 180 + 330 * Math.sin(r), Z + 74], up: [0, 0, 1] }, M.steelDark, VISUAL);
+  const X = 1760, Y = -420;   // the mast; the model's +x is world +y (yaw 90)
+  ops.push({ op: 'add_entity', classname: 'prop_dynamic', origin: [X, Y, TOP], angles: [0, 90, 0], keyvalues: {
+    targetname: 'helicopter', model: 'models/mcp_n/oilrig_helicopter/oilrig_helicopter.vmdl', solid: '0',
+    IdleAnim: 'idle', IdleAnimationLoopMode: 'ANIM_LOOP_MODE_LOOPING', AnimateOnServer: '1', spawnflags: '2048' } });
+  // The parts' boxes, in the model's space (the same as body_col in helicopter.py).
+  for (const [lo, hi] of [[[-130, -38, 22], [85, 38, 110]], [[85, -36, 20], [149, 36, 94]], [[-115, -32, 110], [78, 32, 146]],
+    [[-245, -26, 28], [-130, 26, 106]], [[-366, -12, 36], [-245, 12, 94]], [[-426, -7, 60], [-322, 7, 146]],
+    [[14, 26, 0], [44, 77, 28]], [[14, -77, 0], [44, -26, 28]], [[-316, -6, 0], [-292, 6, 42]]]) {
+    box('helicopter solid', [X - hi[1], Y + lo[0], TOP + lo[2]], [X - lo[1], Y + hi[0], TOP + hi[2]], M.invisible);
   }
-  for (const s of [-1, 1]) {
-    const sx = X + s * 54;
-    mesh('helicopter skid', { shape: 'extrude', profile: tube(2.6), path: [[sx, Y + 40, TOP + 3], [sx, Y + 370, TOP + 3], [sx, Y + 392, TOP + 14]], caps: true }, M.steelDark, VISUAL);
-    for (const dy of [110, 290]) mesh('helicopter skid strut', { shape: 'extrude', profile: tube(2.2), start: [sx, Y + dy, TOP + 4], end: [X + s * 38, Y + dy, Z - 30], caps: true }, M.steelDark, VISUAL);
-  }
+  // The rotor: the escape zone's beacon, as the 1.6 loop was. It rides the airframe's bone, so it comes and goes with it.
+  ops.push({ op: 'add_sound', event: 'mcp.oil_rotor', origin: [X, Y, TOP], name: 'helicopter_rotor', ref: 'rotor', start: true });
+  ops.push({ op: 'update', id: '@rotor', keyvalues: { parentname: 'helicopter', parentAttachmentName: 'root' } });
 }
-
 const outDir = process.argv[1] && process.argv[1].endsWith('helipad.mjs') ? process.argv[2] : null;
 if (outDir) {
   fs.writeFileSync(path.join(outDir, 'args_helipad.json'), JSON.stringify({ package: 'helipad', needs: [], operations: ops }));

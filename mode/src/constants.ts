@@ -9,6 +9,7 @@ export const ENT = {
   hud: 'as_oilrig_hud',          // custom_hud_layout -> panorama/layout/custom_game/as_oilrig_hud.vxml
   escape: 'vip_escape',          // trigger_multiple on the helipad
   escapeRadar: 'vip_escape_radar', // radar_element over the escape zone
+  helicopter: 'helicopter',      // prop_dynamic on the helipad (clips landing, idle, takeoff)
   elevator: 'elevator',          // func_movelinear, the west elevator's car
   elevatorMotor: 'elevator_motor', // point_soundevent riding the car
   elevatorBeacon: 'elevator_beacon', // server-side light_omni2 at the lower landing, on while the car moves

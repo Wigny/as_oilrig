@@ -47,12 +47,14 @@ roof and back down (the 1.6 stuck spot is gone). The Basement "walkway" at 48 he
   metalness maps, so every material would be redone; the Black Hawk is a military type, not the original's Wessex; the
   files need an old CS:GO install; and no Valve rule on reusing them was found. Judged from file lists, not from the
   models themselves. Ours is `map/models/helicopter.py`, a Blender script: a Wessex-type rescue helicopter, about
-  25,000 triangles. Not seen in CS2 yet; the block-out stays in the map until it has been.
+  25,000 triangles. Seen in CS2 on 2026-12-22 (parked, landing, taking off) and it holds up: it replaced the block-out.
 - **The helicopter's flight** (Claude). In from the south-east sea, clear of the crane, down on the pad at 11.4 s of a 12 s
   clip; away to the north-east over the sea in 14 s. Three bones (airframe and two rotors), built with `actor_build` from
   the same script. Sampled every 0.1 s against the boxes of all our packages: only the pad itself is touched. The rotor
-  turns whole turns in every clip, so the clips join without a jump. `actor_build` marks every clip as looping, so the map
-  must play `landing` and `takeoff` once.
+  turns whole turns in every clip, so the clips join without a jump. `actor_build` marks every clip as looping, so the mode
+  script plays `landing` (round start) and `takeoff` (VIP escape) once, and the prop falls back to its idle
+  (`mode/src/helicopter.ts`). Its solid parts are fixed invisible boxes where it parks: it is down 11.4 s into the round, inside
+  the 15 s freeze time, so nobody meets them without the helicopter. The rotor sound rides its bone.
 - **The helicopter's surface** (Claude; owner: "cs2 look, not plastic-y"). One 4096 texture sheet baked from the model by
   the same script into `addon/materials/oilrig/helicopter/` (colour, normal, roughness; metalness and occlusion at
   half size): panel seams and rivets, dented sheet, chips to primer and metal, soot behind the exhausts, streaks and
@@ -67,7 +69,7 @@ roof and back down (the 1.6 stuck spot is gone). The Basement "walkway" at 48 he
 - **The GPU machine** (Claude). Radeon RX 6600 (hardware ray tracing), so the lighting can be baked here. The MCP stays on
   upstream e1be853 without `dev/cs2-map-mcp-renderer.patch`: the patch only adds the dx11 fallback the laptop needed.
   Working addon `as_oilrig_dev`. The map inputs were made again from this machine's CS 1.6 and all 23 packages
-  generate; nothing is built in CS2 here yet.
+  generate. The nav build here has 4165 areas and no unconnected ladder, and bots play full rounds (`competitive_ok`).
 
 ### 2026-12-21
 

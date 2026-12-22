@@ -202,7 +202,7 @@ wall, above head height or out of reach. No new cover in a fight lane without a 
 | Roofs | AC units, antennas and dishes on the quarters (silhouette, out of reach) | Done: radio gear on the tower top; the 1.6 vent blocks are AC units on curbs |
 | Derrick | Floodlights, red aircraft warning light, ladder cage | Done: lattice crown on the tower roof, three warning lamps, three floodlights on the deck (`silhouette.mjs`). No ladder cage: the ladder is inside the shaft |
 | Helideck | Lights, net, markings; fire monitor and extinguisher station; windsock | Done (fire station at the approach, windsock outside the net) |
-| Helicopter | Block-out stand-in until our own model (`map/models/helicopter.py`) | Modelled, textured and animated; not seen in CS2 yet |
+| Helicopter | Block-out stand-in until our own model (`map/models/helicopter.py`) | Done: in the map, lands each round, takes off on escape |
 | Crane, flare boom, lifeboats, riser | See section 4 | Done |
 | CTSpawn (quarters) | Original's crates → stock; lockers, table, notice board, first-aid box against walls | Done: crates, crew lockers, mess table, shelving, pipes, signs (`ctspawn.mjs`) |
 | Middle | Original's crates → stock; machinery, pumps, pipe bundles, valves against walls | Done: crates, a three-line pipe bundle with a valve along the south wall, machine-room kit on the walls (shelves, gas bottles, drums; no corner wide enough for a machine with 224 free in front) |
@@ -232,7 +232,7 @@ Nothing may change the gameplay or hide footsteps: ambience stays quiet; moving 
 | Crane | Boom still; hook sways slightly | Done: line and block are two rotating doors hinged on the boom tip, 2° at 0.8°/s, looped by their own end outputs and restarted each round |
 | Sea | Waves | Done: moving water (Valve's water shader, our wave maps), sunset glitter; wave sounds under the deck. No whitecaps or hull foam (tested: no stock way, and the hull's waterline is out of sight) |
 | Topside | Wind gusts, waves (`nuke.roof.wind`, `light_waves_lp_01` / `tuscan_waves_01`) | Done: wind loops at the helipad, Tower top and roofs; waves under the deck on all four sides |
-| Helipad | Rotor idle, louder close by: the zone's beacon as in 1.6 (`hel1`/`hel2` or a CC0 recording) | Done with `hel1` looped (`mcp.oil_rotor`); to follow the helicopter's flight later |
+| Helipad | Rotor idle, louder close by: the zone's beacon as in 1.6 (`hel1`/`hel2` or a CC0 recording) | Done with `hel1` looped (`mcp.oil_rotor`), riding the helicopter |
 | Flare boom | Low gas roar near the west edge (`fire_med_loop1` pitched down) | Done |
 | Interiors | Machinery hum, ventilation | Hum at the pump skid, the Basement and CT spawn's hold; a vent loop in LongHall and BackHall (`mcp.oil_vent`) |
 | Moon pool, Basement | Drips, water lapping (`overpass.Inside.Drips1`, `drip_loop1`) | Drips done |
