@@ -38,7 +38,6 @@ roof and back down (the 1.6 stuck spot is gone). The Basement "walkway" at 48 he
 
 ## Log
 
-
 ### 2026-12-21
 
 - **Working addon `as_oilrig_dev` on the next PC** (Claude, 2026-12-21). The MCP's `map_build(name, "release")` writes
