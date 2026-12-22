@@ -74,6 +74,7 @@ const AREA_FLOOR = new Set(['ref_rust', 'ref_deck', 'ref_concrete', 'ref_hull_li
 const AREA_CEILING = new Set([...AREA_FLOOR, 'ref_beam', 'ref_roof']);
 const owner = textured ? wallOwner(loadCells(cellsPath, replaced), handBuilt(replaced.filter((r) => /^side/i.test(r.name || '')))) : null;
 let repainted = 0, blended = 0, meshN = 0;
+const SPLASH = -700;   // waves and spray reach the steel up to here
 const AREA_MATS = new Set([...AREAS.flatMap((a) => [a.walls, a.floor]), ...DECKS.map((d) => d.floor), ROOF]);
 const areaFace = (fc) => AREA_MATS.has(fc.material);
 const material = (texIn) => {
@@ -152,6 +153,12 @@ for (const g of cellModels) {
         // textures for both), painted roof metal with rusted patches.
         else if (!ar && n[2] > 0.7 && fc[2] < -100 && AREA_FLOOR.has(fam) && deckAt(fc.map((x, k) => x + n[k] * 8))) fmat = deckAt(fc.map((x, k) => x + n[k] * 8)).floor;
         else if (!ar && n[2] > 0.7 && fc[2] >= -40 && (fam === 'ref_roof' || fam === 'ref_hull_light' || fam === 'ref_hull_dark')) fmat = ROOF;
+        // Painted steel by default; bare rust only in the splash zone. A walked floor outside the areas is deck plate.
+        if (fmat === MAT.darkSteel || fmat === MAT.structural || fmat === MAT.rusted) {
+          if (fc[2] < SPLASH) fmat = MAT.rusted;
+          else if (n[2] > 0.7 && fam !== 'ref_beam') fmat = MAT.deckPlate;
+          else if (fmat === MAT.rusted) fmat = MAT.darkSteel;
+        }
         if (fmat !== mat) repainted++;
       }
       if (ring.length >= 3) faces.push({ vertices: ring, material: fmat, ...(textured ? { uv: { mode: 'world', ...(uvOf(fmat) ?? {}) } } : {}) });

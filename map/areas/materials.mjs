@@ -13,10 +13,10 @@ const OURS = 'materials/oilrig/steel/';   // our painted, galvanised and rusted 
 // floors and accents are in palettes.mjs. A new material needs its size in TILES too.
 export const MAT = {
   // steel
-  structural: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_beams_rusted_01.vmat',   // columns, beams, frames: painted
-  darkSteel: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_beams_rusted_01.vmat',   // fittings, dark pipes, skids: painted dark
-  galvanised: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_beams_rusted_01.vmat',   // rails, brackets, ribs, roof gear
-  rusted: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_beams_rusted_01.vmat',   // splash zone and below, leaks, forgotten corners
+  structural: OURS + 'paint_grey.vmat',   // columns, beams, frames: painted
+  darkSteel: OURS + 'paint_dark.vmat',   // fittings, dark pipes, skids: painted dark
+  galvanised: OURS + 'galvanised.vmat',   // rails, brackets, ribs, roof gear
+  rusted: OURS + 'rusted.vmat',   // splash zone and below, leaks, forgotten corners
   hullPanel: 'materials/metal/hr_metal/hr_metal_panel_001.vmat',
   motorCasing: 'materials/metal/hr_metal/hr_metal_panel_002.vmat',
   pumpCasing: 'materials/de_train/hr_train_s2/metal/hrts2_metal_panelling_01_paint.vmat',
@@ -113,7 +113,6 @@ const TILES = {
   [OURS + 'deck_nonskid']: [1024, 1024, 256, 256],
   [OURS + 'deck_line_white']: [1024, 1024, 256, 256],
   [OURS + 'deck_line_yellow']: [1024, 1024, 256, 256],
-  [STEEL + 'beams_rusted_01']: [2048, 2048, 128, 128],
   [STEEL + 'treadplate_01']: [1024, 1024, 64, 64],
   [STEEL + 'grate_rusted_01']: [2048, 2048, 64, 64],
   [CACHE + 'metal/ch2_metal_diamondplate_rust_dust_blend']: [2048, 2048, 84, 84],
