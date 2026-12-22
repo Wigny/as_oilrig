@@ -10,7 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { areaAt, AREAS, CEILING, deckAt, DECKS, ROOF } from '../areas/palettes.mjs';
-import { uvOf } from '../areas/materials.mjs';
+import { MAT, flatColour, uvOf } from '../areas/materials.mjs';
 import { loadCells } from '../areas/lining.mjs';
 import { handBuilt, wallOwner } from '../areas/ownership.mjs';
 
@@ -46,23 +46,23 @@ const FAMILY = [
 // Each family's stock CS2 material (docs/assets.md), where no area palette repaints it (palettes.mjs).
 // The reference copy keeps the flat colours (prefix "world"), so the two can be told apart.
 const STOCK = {
-  ref_hull_light: 'materials/metal/hr_metal/hr_metal_panel_001.vmat',
-  ref_hull_dark: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_beams_rusted_01.vmat',
-  ref_deck: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_treadplate_01.vmat',
-  ref_grate: 'materials/metal/hr_metal/hr_metal_grating_001.vmat',
-  ref_caution: 'materials/props/hazardstrip001a.vmat',
-  ref_beam: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_beams_rusted_01.vmat',
-  ref_red: 'materials/de_train/hr_train_s2/hrts2_blend_metalpanelling03-painted.vmat',
-  ref_rust: 'materials/de_cache/metal/ch2_metal_diamondplate_rust_dirt_blend.vmat',
-  ref_roof: 'materials/de_train/hr_train_s2/hrts2_blend_roofmetal01_roofmetal01rusted.vmat',
-  ref_moss: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_beams_rusted_01.vmat',
-  ref_concrete: 'materials/de_train/train_cement_floor_01.vmat',
-  ref_duct: 'materials/metal/hr_metal/hr_metal_duct_001.vmat',
-  ref_tech: 'materials/de_train/hr_train_s2/metal/hrts2_metal_panelling_02_paint.vmat',
-  ref_crate: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_treadplate_01.vmat',   // platform tops under crates that are models now
-  ref_light: 'materials/oilrig/lamp_face.vmat',
-  ref_glass: 'materials/metal/hr_metal/hr_metal_panel_001.vmat',   // four faces of the Tower's lamp posts
-  ref_water: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_beams_rusted_01.vmat',   // the moon pool basin's walls under water
+  ref_hull_light: MAT.hullPanel,
+  ref_hull_dark: MAT.darkSteel,
+  ref_deck: MAT.deckPlate,
+  ref_grate: MAT.grating,
+  ref_caution: MAT.hazardStripe,
+  ref_beam: MAT.structural,
+  ref_red: MAT.wallRed,
+  ref_rust: MAT.deckPlateWet,
+  ref_roof: MAT.roof,
+  ref_moss: MAT.rusted,
+  ref_concrete: MAT.cement,
+  ref_duct: MAT.duct,
+  ref_tech: MAT.wallPanel,
+  ref_crate: MAT.deckPlate,   // platform tops under crates that are models now
+  ref_light: MAT.lampFace,
+  ref_glass: MAT.hullPanel,   // four faces of the Tower's lamp posts
+  ref_water: MAT.rusted,   // the moon pool basin's walls under water
 };
 const textured = prefix !== 'world';
 const famOf = (tex) => (FAMILY.find(([re]) => re.test(tex === 'aaatrigger' ? 'tsroof' : tex)) || [, 'ref_tech'])[1];
@@ -78,18 +78,18 @@ const AREA_MATS = new Set([...AREAS.flatMap((a) => [a.walls, a.floor]), ...DECKS
 const areaFace = (fc) => AREA_MATS.has(fc.material);
 const material = (texIn) => {
   let tex = texIn;
-  if (tex === 'nodraw') return 'materials/tools/toolsnodraw.vmat';
+  if (tex === 'nodraw') return MAT.nodraw;
   // 1.6 bug (docs/design.md §1): the tower roof's top face is textured aaatrigger and shows pink; it gets the roof.
   if (tex === 'aaatrigger') tex = 'tsroof';
   // 1.6 sealed the map in sky brushes, with blocks under the hull. A CS2 sky face shows the sky texture, black below
   // the horizon, so they hid the sea as black boxes. CS2 draws env_sky behind everything: they become invisible, still
   // solid like 1.6's sky walls.
-  if (tex === 'sky') return 'materials/tools/toolsnodraw.vmat';
+  if (tex === 'sky') return MAT.nodraw;
   const fam = FAMILY.find(([re]) => re.test(tex));
   const name = fam ? fam[1] : 'ref_tech';
   if (textured && STOCK[name]) return STOCK[name];
-  if (name === 'ref_concrete') return 'materials/mcp/ref_roof/ref_roof.vmat';
-  return `materials/mcp/${name}/${name}.vmat`;
+  if (name === 'ref_concrete') return flatColour('ref_roof');
+  return flatColour(name);
 };
 
 const BRUSH_AS_GEOMETRY = new Set(['func_wall', 'func_illusionary', 'func_water']);
@@ -125,8 +125,8 @@ for (const g of cellModels) {
       if (ring.length > 1 && ring[0] === ring[ring.length - 1]) ring.pop();
       // Water: every face of the volume carries a water material, which makes it real water in CS2
       // (falls survived, as in 1.6); a lone water face would only render (docs/design.md §7).
-      const mat = g.kind === 'water' ? 'materials/oilrig/moonpool_water.vmat'   // the sea seen indoors
-        : basin && (f.tex === 'sky' || f.tex === 'nodraw') ? 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_beams_rusted_01.vmat' : material(f.tex);
+      const mat = g.kind === 'water' ? MAT.moonPoolWater   // the sea seen indoors
+        : basin && (f.tex === 'sky' || f.tex === 'nodraw') ? MAT.rusted : material(f.tex);
       let fmat = mat;
       // In an area with its own palette, the face takes the area's wall or floor (the space in front decides).
       if (textured && ring.length >= 3 && g.kind !== 'water' && g.classname === 'worldspawn') {
@@ -212,7 +212,7 @@ function ladderVolume([x0, y0, z0], [x1, y1, z1], front) {
   const faces = { '-z': [0, 3, 2, 1], '+z': [4, 5, 6, 7], '-y': [0, 1, 5, 4], '+x': [1, 2, 6, 5], '+y': [2, 3, 7, 6], '-x': [3, 0, 4, 7] };
   const sides = Object.keys(faces);
   return { shape: 'polyhedron', vertices, faces: sides.map((k) => faces[k]),
-    face_materials: sides.map((k) => (k === front || k === '+z' ? 'materials/tools/toolsinvisibleladder.vmat' : 'materials/tools/toolsinvisible.vmat')) };
+    face_materials: sides.map((k) => (k === front || k === '+z' ? MAT.invisibleLadder : MAT.invisible)) };
 }
 for (const [mi, e] of Object.entries(modelEnt)) {
   const m = data.models[+mi];
@@ -239,7 +239,7 @@ for (const [mi, e] of Object.entries(modelEnt)) {
   }
   if (e.classname === 'trigger_hurt') eops.push({ op: 'add_zone', kind: 'hurt', mins: b.mins, maxs: b.maxs, params: { damage: 1000 } });
   if (e.classname === 'func_vip_safetyzone') {
-    eops.push({ op: 'add_brush_entity', classname: 'trigger_multiple', shape: { shape: 'box', ...b }, material: 'materials/tools/toolstrigger.vmat', keyvalues: { targetname: 'vip_escape', spawnflags: '1', wait: '0.1' } });
+    eops.push({ op: 'add_brush_entity', classname: 'trigger_multiple', shape: { shape: 'box', ...b }, material: MAT.trigger, keyvalues: { targetname: 'vip_escape', spawnflags: '1', wait: '0.1' } });
     eops.push({ op: 'add_entity', classname: 'radar_element', origin: [(b.mins[0] + b.maxs[0]) / 2, (b.mins[1] + b.maxs[1]) / 2, b.mins[2] + 8], keyvalues: { targetname: 'vip_escape_radar', element_type: '0', element_color: '6', team_filter: '0' } });
   }
   if (e.classname === 'func_door' && e.targetname === 'elevator') {
@@ -248,7 +248,7 @@ for (const [mi, e] of Object.entries(modelEnt)) {
     const travel = (b.maxs[2] - b.mins[2]) - Number(e.lip);
     const mins = [b.mins[0], b.mins[1], b.mins[2] - travel], maxs = [b.maxs[0], b.maxs[1], b.maxs[2] - travel];
     // The car gets the stairs' checker plate (without a material the mover was the grey dev texture).
-    eops.push({ op: 'add_mover', targetname: 'elevator', mins, maxs, to: [0, 0, travel], speed: Number(e.speed), call: 'script', texture: 'materials/metal/hr_metal/hr_metal_floor_001.vmat' });   // add_mover reads 'texture'
+    eops.push({ op: 'add_mover', targetname: 'elevator', mins, maxs, to: [0, 0, travel], speed: Number(e.speed), call: 'script', texture: MAT.stairTread });   // add_mover reads 'texture'
   }
   if (e.classname === 'func_button' && e.targetname === 'elvbtnl') {
     // The mode script runs the cycle (mode/src/elevator.ts): 1.6 timing, the motor sound only while moving, and it backs
@@ -266,10 +266,10 @@ for (const zband of [[-660, -560], [-400, -280]]) {
   const pts = ct.filter((p) => p[2] > zband[0] && p[2] < zband[1]);
   const lo = [Math.min(...pts.map((p) => p[0])) - 128, Math.min(...pts.map((p) => p[1])) - 128, zband[0]];
   const hi = [Math.max(...pts.map((p) => p[0])) + 128, Math.max(...pts.map((p) => p[1])) + 128, zband[0] + 160];
-  eops.push({ op: 'add_brush_entity', classname: 'func_buyzone', shape: { shape: 'box', mins: lo, maxs: hi }, material: 'materials/tools/toolstrigger.vmat', keyvalues: { TeamNum: '3' } });
+  eops.push({ op: 'add_brush_entity', classname: 'func_buyzone', shape: { shape: 'box', mins: lo, maxs: hi }, material: MAT.trigger, keyvalues: { TeamNum: '3' } });
 }
 for (const p of spawnBox('info_player_terrorist')) {
-  eops.push({ op: 'add_brush_entity', classname: 'func_buyzone', shape: { shape: 'box', mins: [p[0] - 128, p[1] - 128, p[2] - 16], maxs: [p[0] + 128, p[1] + 128, p[2] + 144] }, material: 'materials/tools/toolstrigger.vmat', keyvalues: { TeamNum: '2' } });
+  eops.push({ op: 'add_brush_entity', classname: 'func_buyzone', shape: { shape: 'box', mins: [p[0] - 128, p[1] - 128, p[2] - 16], maxs: [p[0] + 128, p[1] + 128, p[2] + 144] }, material: MAT.trigger, keyvalues: { TeamNum: '2' } });
 }
 // The mode.
 eops.push({ op: 'add_entity', classname: 'point_script', origin: [144, 104, -300], keyvalues: { targetname: 'vip_mode_script', cs_script: 'maps/scripts/as_oilrig/vip_mode.vjs' } });

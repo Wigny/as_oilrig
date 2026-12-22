@@ -7,23 +7,23 @@
 //   boxes: [{mins, maxs}] the interior volumes to line (a face is lined where the space in front of it is in one);
 //   skip: boxes never lined (rooms rebuilt by hand); carved: the regions whose cells the remake leaves out.
 import fs from 'node:fs';
-import { uvOf } from './materials.mjs';
+import { MAT, uvOf } from './materials.mjs';
 
 // Default look; an area box may carry its own `palette` so no two areas read the same (docs/decisions.md 2026-12-19:
 // every place distinguishable, Vertigo-like). A palette: { panel, band, panelTint?, bandTint?, blend? }. Tints are mesh
 // tints (they show on the Nuke hr_metal walls, not on the train panels); blend=true paints worn patches (the second
 // layer of a blend material) by vertex paint: along the floor, at the corners and in seeded noise.
 export const DEFAULT_PALETTE = {
-  panel: 'materials/de_train/hr_train_s2/metal/hrts2_metal_panelling_02_paint.vmat',
-  band: 'materials/de_train/hr_train_s2/hrts2_blend_metalpanelling01-painted_green_stripe.vmat',
+  panel: MAT.wallPanel,
+  band: MAT.wallBand,
 };
 let refN = 0;
 const LINE = 2, BAND = 3, BAND_H = 48, STEP = 8;
 // Wear: stock decals, placed by a hash of the position so a rebuild puts them in the same places.
 const WEAR = {
-  leak: 'materials/shared_base/decals/leakage_rust_001/leakage_rust_001.vmat',
-  stain: 'materials/de_train/hr_train_s2/decals/hrts2_decal_wall_stains_01.vmat',
-  floor: 'materials/de_train/hr_train_s2/decals/hrts2_decal_floor_dirt_01.vmat',
+  leak: MAT.decalLeak,
+  stain: MAT.decalWallStain,
+  floor: MAT.decalFloorDirt,
 };
 const hash = (...v) => { let h = 2166136261; for (const c of v.join()) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0) / 4294967296; };
 const SKIP_TEX = /caution|glass|vent|grate|flrgrt|ladder|crte|light|sky|nodraw|clip|trigger|duct|shutter|^!|dr4c|bord|ibeam|cable|emerg|scaffold/i;

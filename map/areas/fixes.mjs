@@ -3,12 +3,13 @@
 // Usage: node map/areas/fixes.mjs <out dir>   → args_fixes.json
 import fs from 'node:fs';
 import path from 'node:path';
+import { MAT } from './materials.mjs';
 
 const M = {
-  stair: 'materials/metal/hr_metal/hr_metal_floor_001.vmat',
-  hazard: 'materials/props/hazardstrip001a.vmat',
-  clip: 'materials/tools/toolsplayerclip.vmat',
-  float: 'materials/metal/hr_metal/hr_metal_panel_001.vmat',
+  stair: MAT.stairTread,
+  hazard: MAT.hazardStripe,
+  clip: MAT.playerClip,
+  float: MAT.hullPanel,
 };
 const ops = [];
 export const REGIONS = [];

@@ -9,14 +9,15 @@
 // Usage: node map/areas/outside.mjs <out dir>   → args_outside.json; REGIONS lists the original cells it replaces.
 import fs from 'node:fs';
 import path from 'node:path';
+import { MAT } from './materials.mjs';
 
 const M = {
-  beam: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_beams_rusted_01.vmat',
-  steelDark: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_beams_rusted_01.vmat',
-  yellow: 'materials/mcp/rig_paint_yellow/rig_paint_yellow.vmat',
-  orange: 'materials/mcp/rig_heli_orange/rig_heli_orange.vmat',
-  white: 'materials/mcp/rig_paint_white/rig_paint_white.vmat',
-  clip: 'materials/tools/toolsplayerclip.vmat',
+  beam: MAT.structural,
+  steelDark: MAT.darkSteel,
+  yellow: MAT.safetyYellow,
+  orange: MAT.safetyOrange,
+  white: MAT.paintWhite,
+  clip: MAT.playerClip,
 };
 const RAIL = (n) => `models/props/de_nuke/hr_nuke/metal_railing_001/metal_railing_001_${n}.vmdl`;
 const VISUAL = { physicsType: 'none' };

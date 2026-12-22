@@ -9,20 +9,21 @@
 // Usage: imported by map/build.mjs → args_side.json; REGION is the original block it replaces.
 import fs from 'node:fs';
 import path from 'node:path';
+import { MAT } from './materials.mjs';
 
 const M = {
-  hull: 'materials/metal/hr_metal/hr_metal_panel_001.vmat',
-  roof: 'materials/de_train/hr_train_s2/hrts2_blend_roofmetal01_roofmetal01rusted.vmat',
-  floor: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_treadplate_01.vmat',
-  panel: 'materials/de_train/hr_train_s2/metal/hrts2_metal_panelling_02_paint.vmat',
-  band: 'materials/de_train/hr_train_s2/hrts2_blend_metalpanelling01-painted_green_stripe.vmat',
-  ceiling: 'materials/metal/hr_metal/hr_metal_panel_001.vmat',
-  beam: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_beams_rusted_01.vmat',
-  steelDark: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_beams_rusted_01.vmat',
-  yellow: 'materials/mcp/rig_paint_yellow/rig_paint_yellow.vmat',
-  motor: 'materials/metal/hr_metal/hr_metal_panel_002.vmat',
-  casing: 'materials/de_train/hr_train_s2/metal/hrts2_metal_panelling_01_paint.vmat',
-  hazard: 'materials/props/hazardstrip001a.vmat',
+  hull: MAT.hullPanel,
+  roof: MAT.roof,
+  floor: MAT.deckPlate,
+  panel: MAT.wallPanel,
+  band: MAT.wallBand,
+  ceiling: MAT.hullPanel,
+  beam: MAT.structural,
+  steelDark: MAT.darkSteel,
+  yellow: MAT.safetyYellow,
+  motor: MAT.motorCasing,
+  casing: MAT.pumpCasing,
+  hazard: MAT.hazardStripe,
 };
 const PIPE = 'models/props/de_nuke/hr_nuke/metal_pipe_001/';
 const VISUAL = { physicsType: 'none' };
@@ -173,10 +174,10 @@ for (const [mins, maxs] of [
 // brackets, stains on the large panel faces, grime on the floor in the corners and at the duct mouth ----
 const decal = (material, origin, normal, size) => ops.push({ op: 'add_decal', material, origin, normal, size });
 const D = {
-  leak: 'materials/shared_base/decals/leakage_rust_001/leakage_rust_001.vmat',
-  stain: 'materials/de_train/hr_train_s2/decals/hrts2_decal_wall_stains_01.vmat',
-  floor: 'materials/de_train/hr_train_s2/decals/hrts2_decal_floor_dirt_01.vmat',
-  dark: 'materials/decals/dirt/dirt_dark2.vmat',
+  leak: MAT.decalLeak,
+  stain: MAT.decalWallStain,
+  floor: MAT.decalFloorDirt,
+  dark: MAT.decalOil,
 };
 for (const y of [-1760, -1680, -1560]) decal(D.leak, [632 - LINE, y, F + 74], [-1, 0, 0], [24, 44]);
 decal(D.stain, [328 + LINE, -1760, F + 92], [1, 0, 0], [70, 60]);
@@ -220,7 +221,7 @@ decal(D.dark, [350, -1680, F], [0, 0, 1], [40, 56]);
     box('walkway beam flange', [x - 5, -1134, LC - 12], [x + 5, EDGE, LC - 10], M.beam);
   }
   // The edge: a painted hazard band on the floor and a steel edge angle (visual; the drop stays as in 1.6).
-  box('walkway edge band', [64 + BAND, EDGE - 14, LF], [896 - BAND, EDGE, LF + 0.25], 'materials/props/hazardstrip001a.vmat', VISUAL);
+  box('walkway edge band', [64 + BAND, EDGE - 14, LF], [896 - BAND, EDGE, LF + 0.25], MAT.hazardStripe, VISUAL);
   // Bell lights hanging from the deck on 16-unit cables (151 above the floor; visual).
   for (const x of [250, 660]) {
     const L = 'models/props/de_nuke/hr_nuke/nuke_light_fixture/';
@@ -254,7 +255,7 @@ decal(D.dark, [350, -1680, F], [0, 0, 1], [40, 56]);
   model(`${PIPE}metal_pipe_001d_straight_16.vmdl`, [477, y1 - 6 + 160, -328], [0, 90, 0]);
   model(`${PIPE}metal_pipe_001d_section_long.vmdl`, [477, -840, -328], [0, 90, 0], false);
   model(`${PIPE}metal_pipe_001d_endcap.vmdl`, [477, y1 - 6 + 176, -328], [0, 90, 0], false);
-  box('pump pipe walkable top', [461, -960, -313], [493, -736, -312], 'materials/tools/toolsplayerclip.vmat');
+  box('pump pipe walkable top', [461, -960, -313], [493, -736, -312], MAT.playerClip);
   // Wear: grime under the machine and at the duct, rust run-off on the south panels.
   decal(D.floor, [400, -1080, LF], [0, 0, 1], [96, 96]);
   decal(D.floor, [516, -1110, LF], [0, 0, 1], [80, 48]);

@@ -246,7 +246,8 @@ hand in Hammer: change a generator and rebuild.
   spawns, ladders, elevator, kill zone, escape trigger, buy zones and the mode's entities.
 - **`oilrig_ref`**, the 1:1 reference copy, is built the same way with flat colours, for measuring. Local only, never
   committed or released: its geometry is MacMan's work.
-- **Materials.** `ownership.mjs` gives each flat wall to one area; `materials.mjs` sets every material's scale in a last pass
+- **Materials.** `materials.mjs` names every material by what the surface is (`MAT.structural`, `MAT.deckPlate`…); paths
+  appear only there and in `palettes.mjs`. `ownership.mjs` gives each flat wall to one area; `materials.mjs` sets every material's scale in a last pass
   over the packages. `dev/check_palettes.mjs` fails if a flat wall changes colour.
 - **Water** is a closed mesh with a water material (a fall into it is survived); a single face only renders.
 

@@ -7,14 +7,15 @@
 // Usage: imported by map/build.mjs → args_seaview.json.
 import fs from 'node:fs';
 import path from 'node:path';
+import { MAT } from './materials.mjs';
 
 const SEA = -918;
 const PAINT = {
-  hull: 'materials/mcp/rig_heli_orange/rig_heli_orange.vmat',
-  white: 'materials/mcp/rig_paint_white/rig_paint_white.vmat',
-  yellow: 'materials/mcp/rig_paint_yellow/rig_paint_yellow.vmat',
-  steel: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_beams_rusted_01.vmat',
-  deck: 'materials/de_cache/metal/ch2_metal_diamondplate_rust_dust_blend.vmat',
+  hull: MAT.safetyOrange,
+  white: MAT.paintWhite,
+  yellow: MAT.safetyYellow,
+  steel: MAT.rusted,
+  deck: MAT.deckPlateWorn,
 };
 const VISUAL = { physicsType: 'none' };
 

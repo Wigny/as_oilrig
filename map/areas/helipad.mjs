@@ -6,22 +6,23 @@
 // Usage: node map/areas/helipad.mjs <out dir>   → args_helipad.json
 import fs from 'node:fs';
 import path from 'node:path';
+import { MAT } from './materials.mjs';
 
 const M = {
-  deckTop: 'materials/mcp/rig_deck_green/rig_deck_green.vmat',
-  steel: 'materials/metal/hr_metal/hr_metal_panel_001.vmat',
-  steelDark: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_beams_rusted_01.vmat',
-  deck: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_treadplate_01.vmat',
-  grate: 'materials/metal/hr_metal/hr_metal_floor_001.vmat',
-  net: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_grate_rusted_01.vmat',
-  beam: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_beams_rusted_01.vmat',
-  hazard: 'materials/props/hazardstrip001a.vmat',
-  yellow: 'materials/mcp/rig_paint_yellow/rig_paint_yellow.vmat',
-  white: 'materials/mcp/rig_paint_white/rig_paint_white.vmat',
-  light: 'materials/mcp/rig_light_green/rig_light_green.vmat',
-  trigger: 'materials/tools/toolstrigger.vmat',
-  clip: 'materials/tools/toolsplayerclip.vmat',
-  invisible: 'materials/tools/toolsinvisible.vmat',
+  deckTop: MAT.helideck,
+  steel: MAT.hullPanel,
+  steelDark: MAT.darkSteel,
+  deck: MAT.deckPlate,
+  grate: MAT.stairTread,
+  net: MAT.safetyNet,
+  beam: MAT.structural,
+  hazard: MAT.hazardStripe,
+  yellow: MAT.safetyYellow,
+  white: MAT.paintWhite,
+  light: MAT.helideckLight,
+  trigger: MAT.trigger,
+  clip: MAT.playerClip,
+  invisible: MAT.invisible,
 };
 const RAIL = (n) => `models/props/de_nuke/hr_nuke/metal_railing_001/metal_railing_001_${n}.vmdl`;
 const VISUAL = { physicsType: 'none' };

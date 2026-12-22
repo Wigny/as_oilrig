@@ -8,8 +8,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadCells, solidAt } from './lining.mjs';
+import { MAT } from './materials.mjs';
 
-const BEAM = 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_beams_rusted_01.vmat';
+const BEAM = MAT.structural;
 const VISUAL = { physicsType: 'none' };
 const MIN_TOP = -120, STEP = 8, MIN_RUN = 64, DEPTH = 14, OUT = 6, BRACKET = 160;
 

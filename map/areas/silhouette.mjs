@@ -6,11 +6,12 @@
 // Usage: imported by map/build.mjs → args_silhouette.json.
 import fs from 'node:fs';
 import path from 'node:path';
+import { MAT } from './materials.mjs';
 
-const BEAM = 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_beams_rusted_01.vmat';
-const DARK = 'materials/metal/hr_metal/hr_metal_panel_001.vmat';
-const ORANGE = 'materials/mcp/rig_heli_orange/rig_heli_orange.vmat';
-const WHITE = 'materials/mcp/rig_paint_white/rig_paint_white.vmat';
+const BEAM = MAT.structural;
+const DARK = MAT.hullPanel;
+const ORANGE = MAT.safetyOrange;
+const WHITE = MAT.paintWhite;
 const FLOOD = 'models/props/de_nuke/hr_nuke/nuke_light_fixture/nuke_twin_spot.vmdl';
 const VISUAL = { physicsType: 'none' };
 

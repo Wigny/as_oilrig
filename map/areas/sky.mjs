@@ -9,12 +9,13 @@
 // Usage: imported by map/build.mjs → args_sky.json.
 import fs from 'node:fs';
 import path from 'node:path';
+import { MAT } from './materials.mjs';
 
-const SKY = 'materials/oilrig/sky_storm.vmat';   // ours: map/sky/grade_sky.py
+const SKY = MAT.sky;   // ours: map/sky/grade_sky.py
 // The storm sea: moving waves on Valve's water shader, opaque (addon/materials/oilrig/sea_storm.vmat).
-const SEA_MATERIAL = 'materials/oilrig/sea_storm.vmat';
+const SEA_MATERIAL = MAT.sea;
 // Seen where the water shader fades itself out, ~10000 units from the origin: without it, bare concrete lit orange.
-const SEA_BED = 'materials/oilrig/sea_far.vmat';
+const SEA_BED = MAT.seaFar;
 const SUN_YAW = 154;        // where the sun sits on the sky (world yaw)
 const SUN_HEIGHT = 12;      // degrees over the horizon
 

@@ -10,13 +10,14 @@
 // Usage: imported by map/build.mjs → args_ctspawn.json; REGIONS are the original cells it replaces.
 import fs from 'node:fs';
 import path from 'node:path';
+import { MAT } from './materials.mjs';
 
 const M = {
-  hull: 'materials/metal/hr_metal/hr_metal_panel_001.vmat',
-  panel: 'materials/de_train/hr_train_s2/metal/hrts2_metal_panelling_02_paint.vmat',
-  band: 'materials/de_train/hr_train_s2/hrts2_blend_metalpanelling01-painted_green_stripe.vmat',
-  beam: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_beams_rusted_01.vmat',
-  steelDark: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_beams_rusted_01.vmat',
+  hull: MAT.hullPanel,
+  panel: MAT.wallPanel,
+  band: MAT.wallBand,
+  beam: MAT.structural,
+  steelDark: MAT.galvanised,
 };
 const PIPE = 'models/props/de_nuke/hr_nuke/metal_pipe_001/';
 const LIGHT = 'models/props/de_nuke/hr_nuke/nuke_light_fixture/';
@@ -166,10 +167,10 @@ model('models/props/de_nuke/hr_nuke/signs/sign_fire_extinguisher_001.vmdl', [175
 // ---- 7. Wear (stock decals, one per plane) ----
 const decal = (material, origin, normal, size) => ops.push({ op: 'add_decal', material, origin, normal, size });
 const D = {
-  leak: 'materials/shared_base/decals/leakage_rust_001/leakage_rust_001.vmat',
-  stain: 'materials/de_train/hr_train_s2/decals/hrts2_decal_wall_stains_01.vmat',
-  floor: 'materials/de_train/hr_train_s2/decals/hrts2_decal_floor_dirt_01.vmat',
-  dark: 'materials/decals/dirt/dirt_dark2.vmat',
+  leak: MAT.decalLeak,
+  stain: MAT.decalWallStain,
+  floor: MAT.decalFloorDirt,
+  dark: MAT.decalOil,
 };
 decal(D.stain, [-112 + LINE, 200, DECK + 100], [1, 0, 0], [80, 70]);
 decal(D.stain, [60, -112 + LINE, DECK + 110], [0, 1, 0], [70, 60]);

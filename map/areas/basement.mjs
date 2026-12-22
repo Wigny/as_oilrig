@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { lineInteriors, hangLights, loadCells, solidAt } from './lining.mjs';
 import { area, AREAS } from './palettes.mjs';
+import { MAT } from './materials.mjs';
 
 export const REGIONS = [];
 // The Basement's own paint comes from palettes.mjs (every place distinguishable).
@@ -24,10 +25,10 @@ const EQUIPMENT = [
 // girders every 128 along y, channel purlins every 256 along x, each only along a run of one ceiling height, ending
 // at the walls. Drawn only: nothing overhead catches a jump.
 const FLOOR = -656, STEP = 16, MIN_HEAD = 230, MIN_RUN = 96;
-const BEAM = 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_beams_rusted_01.vmat';
+const BEAM = MAT.structural;
 const VISUAL = { physicsType: 'none' };
 const FLUO = 'models/generic/fluorescent_lights_01/fluorescent_light_wall_48_a.vmdl';
-const PIPE_YELLOW = 'materials/mcp/rig_paint_yellow/rig_paint_yellow.vmat', PIPE_DARK = 'materials/mcp/rig_paint_white/rig_paint_white.vmat';
+const PIPE_YELLOW = MAT.safetyYellow, PIPE_DARK = MAT.paintWhite;
 function frame(cells, skip) {
   const near = cells.filter((c) => c.hi[2] > FLOOR - 20 && c.lo[2] < FLOOR + 520 && c.hi[0] > BOX.mins[0] && c.lo[0] < BOX.maxs[0] && c.hi[1] > BOX.mins[1] && c.lo[1] < BOX.maxs[1]);
   const skipped = (x, y) => skip.some((b) => x > b.mins[0] && x < b.maxs[0] && y > b.mins[1] && y < b.maxs[1] && FLOOR > b.mins[2] && FLOOR < b.maxs[2]);

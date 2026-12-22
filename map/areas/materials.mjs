@@ -7,6 +7,63 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+// Every material of the map, by what the surface is. The generators name a role and never a path; the areas' own walls,
+// floors and accents are in palettes.mjs. A new material needs its size in TILES too.
+export const MAT = {
+  // steel
+  structural: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_beams_rusted_01.vmat',   // columns, beams, frames: painted
+  darkSteel: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_beams_rusted_01.vmat',   // fittings, dark pipes, skids: painted dark
+  galvanised: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_beams_rusted_01.vmat',   // rails, brackets, ribs, roof gear
+  rusted: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_beams_rusted_01.vmat',   // splash zone and below, leaks, forgotten corners
+  hullPanel: 'materials/metal/hr_metal/hr_metal_panel_001.vmat',
+  motorCasing: 'materials/metal/hr_metal/hr_metal_panel_002.vmat',
+  pumpCasing: 'materials/de_train/hr_train_s2/metal/hrts2_metal_panelling_01_paint.vmat',
+  duct: 'materials/metal/hr_metal/hr_metal_duct_001.vmat',
+  // floors and roofs
+  deckPlate: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_treadplate_01.vmat',
+  deckPlateWorn: 'materials/de_cache/metal/ch2_metal_diamondplate_rust_dust_blend.vmat',
+  deckPlateWet: 'materials/de_cache/metal/ch2_metal_diamondplate_rust_dirt_blend.vmat',
+  grating: 'materials/metal/hr_metal/hr_metal_grating_001.vmat',
+  stairTread: 'materials/metal/hr_metal/hr_metal_floor_001.vmat',
+  cement: 'materials/de_train/train_cement_floor_01.vmat',
+  roof: 'materials/de_train/hr_train_s2/hrts2_blend_roofmetal01_roofmetal01rusted.vmat',
+  helideck: 'materials/mcp/rig_deck_green/rig_deck_green.vmat',
+  safetyNet: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_grate_rusted_01.vmat',
+  // walls
+  wallPanel: 'materials/de_train/hr_train_s2/metal/hrts2_metal_panelling_02_paint.vmat',
+  wallBand: 'materials/de_train/hr_train_s2/hrts2_blend_metalpanelling01-painted_green_stripe.vmat',
+  wallRed: 'materials/de_train/hr_train_s2/hrts2_blend_metalpanelling03-painted.vmat',
+  // paint, stripes, light
+  safetyYellow: 'materials/mcp/rig_paint_yellow/rig_paint_yellow.vmat',
+  safetyOrange: 'materials/mcp/rig_heli_orange/rig_heli_orange.vmat',
+  paintWhite: 'materials/mcp/rig_paint_white/rig_paint_white.vmat',
+  hazardStripe: 'materials/props/hazardstrip001a.vmat',
+  helideckLight: 'materials/mcp/rig_light_green/rig_light_green.vmat',
+  lampFace: 'materials/oilrig/lamp_face.vmat',
+  // sky and sea
+  sky: 'materials/oilrig/sky_storm.vmat',
+  sea: 'materials/oilrig/sea_storm.vmat',
+  seaFar: 'materials/oilrig/sea_far.vmat',
+  moonPoolWater: 'materials/oilrig/moonpool_water.vmat',
+  // decals
+  decalLeak: 'materials/shared_base/decals/leakage_rust_001/leakage_rust_001.vmat',
+  decalWallStain: 'materials/de_train/hr_train_s2/decals/hrts2_decal_wall_stains_01.vmat',
+  decalFloorDirt: 'materials/de_train/hr_train_s2/decals/hrts2_decal_floor_dirt_01.vmat',
+  decalOil: 'materials/decals/dirt/dirt_dark2.vmat',
+  decalDrain1: 'materials/decals/drainage_stain_01.vmat',
+  decalDrain3: 'materials/decals/drainage_stain_03.vmat',
+  // the compiler's and the game's
+  nodraw: 'materials/tools/toolsnodraw.vmat',
+  playerClip: 'materials/tools/toolsplayerclip.vmat',
+  trigger: 'materials/tools/toolstrigger.vmat',
+  invisible: 'materials/tools/toolsinvisible.vmat',
+  invisibleLadder: 'materials/tools/toolsinvisibleladder.vmat',
+  lightmapRes: 'materials/tools/toolslightmapres.vmat',
+  postVolume: 'materials/tools_postprocess_volume.vmat',
+};
+export const signFace = (n) => `materials/mcp_decals/oilrig_sign_${n}/oilrig_sign_${n}.vmat`;   // signs.mjs
+export const flatColour = (n) => `materials/mcp/${n}/${n}.vmat`;                                 // the 1:1 reference copy only
+
 const HR = 'materials/metal/hr_metal/hr_metal_';
 const TRAIN = 'materials/de_train/hr_train_s2/';
 const STEEL = 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_';

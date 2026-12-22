@@ -5,6 +5,7 @@
 // Usage: imported by map/build.mjs → args_roofs.json.
 import fs from 'node:fs';
 import path from 'node:path';
+import { MAT } from './materials.mjs';
 
 // 1.6's three roof vents were plain textured blocks (duct_wall03). Each becomes a stock CS2 rooftop AC unit
 // (de_train acunit1, 104 x 37 x 54 collision) on a 6-unit steel curb with the block's footprint, as units stand on
@@ -19,7 +20,7 @@ export const REGIONS = VENTS.map(([name, x, y, z, w, d]) => ({ name, mins: [x - 
 const CURB = 6;
 const AC = 'models/props/de_train/acunit1.vmdl';
 const TOP = 224;
-const M = { steel: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_beams_rusted_01.vmat' };
+const M = { steel: MAT.galvanised };
 const VISUAL = { physicsType: 'none' };
 const KIT = 'models/generic/antenna_kit_01/';
 

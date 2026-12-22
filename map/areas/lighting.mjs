@@ -12,6 +12,7 @@
 // the template's own entities.
 import fs from 'node:fs';
 import path from 'node:path';
+import { MAT } from './materials.mjs';
 
 // Rooms from the nav places' extents (reference/nav_areas.json), padded to reach walls and ceilings.
 const ROOMS = [
@@ -52,7 +53,7 @@ export function probes() {
   out.push(probe('probe_sea', [-14900, -14900, -1000], [14900, 14900, -600], '108.0', '-2', 16000, [3600, -2600, -860]));
   out.push(probe('probe_rig', [RIG[0][0], RIG[0][1], -900], RIG[1], '48.0', '-1', 8192, [1300, -700, 200]));   // over the open deck
   // Baked light at full resolution on the rig only: without this volume the sea and the ship share it.
-  out.push({ op: 'add_mesh', name: 'lightmap resolution', shape: { shape: 'box', mins: RIG[0], maxs: RIG[1] }, material: 'materials/tools/toolslightmapres.vmat' });
+  out.push({ op: 'add_mesh', name: 'lightmap resolution', shape: { shape: 'box', mins: RIG[0], maxs: RIG[1] }, material: MAT.lightmapRes });
   return out;
 }
 
@@ -62,7 +63,7 @@ export function ops(fog = {}) {
   // Post-processing: ours over everything, the template's off.
   out.push({ op: 'update', id: 74, keyvalues: { StartDisabled: '1', master: '0' } });
   out.push({ op: 'add_brush_entity', classname: 'post_processing_volume', shape: { shape: 'box', mins: [-16000, -16000, -4000], maxs: [16000, 16000, 6000] },
-    material: 'materials/tools_postprocess_volume.vmat', keyvalues: { targetname: 'rig_post', master: '1', StartDisabled: '0',
+    material: MAT.postVolume, keyvalues: { targetname: 'rig_post', master: '1', StartDisabled: '0',
       postprocessing: 'postprocess/as_oilrig.vpost', enableexposure: '1', minexposure: '0.8', maxexposure: '1.2', exposurespeedup: '1', exposurespeeddown: '1', fadetime: '1' } });
 
   // Fog. The cubemap fog takes the sky's colour (the sunset band shows through it far out).

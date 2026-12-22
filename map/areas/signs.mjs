@@ -8,8 +8,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadCells, solidAt } from './lining.mjs';
+import { signFace } from './materials.mjs';
 
-const mat = (n) => `materials/mcp_decals/oilrig_sign_${n}/oilrig_sign_${n}.vmat`;
+const mat = signFace;
 // [stencil, point in the room (z = height of the letters' middle), direction to the wall, width]
 export const SIGNS = [
   ['moonpool', [450, -340, -548], [0, 1], 208],        // the moon pool's north wall, over the water

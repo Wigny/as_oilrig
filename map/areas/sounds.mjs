@@ -4,6 +4,7 @@
 // Usage: imported by map/build.mjs → args_sounds.json.
 import fs from 'node:fs';
 import path from 'node:path';
+import { MAT } from './materials.mjs';
 
 export const REGIONS = [];
 const SOURCES = [
@@ -50,7 +51,7 @@ export function write(outDir) {
   ];
   GROANS.forEach(([origin, mins, maxs], i) => {
     ops.push({ op: 'add_sound', event: 'mcp.oil_groan', origin, name: `groan_${i + 1}`, start: false });
-    ops.push({ op: 'add_brush_entity', classname: 'trigger_multiple', shape: { shape: 'box', mins, maxs }, material: 'materials/tools/toolstrigger.vmat', keyvalues: { targetname: `groan_trigger_${i + 1}`, spawnflags: '1', wait: '10' } });
+    ops.push({ op: 'add_brush_entity', classname: 'trigger_multiple', shape: { shape: 'box', mins, maxs }, material: MAT.trigger, keyvalues: { targetname: `groan_trigger_${i + 1}`, spawnflags: '1', wait: '10' } });
     ops.push({ op: 'connect', from: `groan_trigger_${i + 1}`, output: 'OnStartTouch', target: `groan_${i + 1}`, input: 'StartSound', delay: 2 });
   });
   fs.writeFileSync(path.join(outDir, 'args_sounds.json'), JSON.stringify({ package: 'sounds', needs: ['entities'], operations: ops }));

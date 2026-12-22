@@ -5,13 +5,14 @@
 // Usage: imported by map/build.mjs, last → args_wear.json.
 import fs from 'node:fs';
 import path from 'node:path';
+import { MAT } from './materials.mjs';
 
 const STREAKS = [
-  'materials/decals/drainage_stain_01.vmat',
-  'materials/decals/drainage_stain_03.vmat',
-  'materials/shared_base/decals/leakage_rust_001/leakage_rust_001.vmat',
+  MAT.decalDrain1,
+  MAT.decalDrain3,
+  MAT.decalLeak,
 ];
-const OIL = 'materials/decals/dirt/dirt_dark2.vmat';
+const OIL = MAT.decalOil;
 // Wall-mounted things that leak, and floor things that drip (by model file name).
 const LEAKS = /transformer_valve|gas_meter|ac_street|ac_powerbox|transformer_fan|nuke_lifering|acunit/;
 const DRIPS = /nuke_machinery|power_generator|ibc_1|barrel_a|barrel_group|barrel_single|cable_drum|propane_tank/;
