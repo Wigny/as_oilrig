@@ -54,9 +54,11 @@ roof and back down (the 1.6 stuck spot is gone). The Basement "walkway" at 48 he
   grime, gloss that varies. Bake again after any change of shape.
 - **The helicopter's shape** (Claude; the owner supplied the references). Two Sketchfab Wessex models were looked at in
   the site's viewer for proportions only: "Wessex" by manilov.ap (CC Attribution) and "Westland Wessex HCC.4" by mgg8
-  (CC0, whose page says it was made with AI help and is approximate). Nothing was downloaded or copied. Ours became shorter in
-  the nose, with the cockpit just ahead of the mast, a low tapering tail boom on a short tail wheel, a lower swept fin
-  and stacked exhausts. The cabin door stays on the left, the escape zone's side.
+  (CC0, whose page says it was made with AI help and is approximate). Then two sheets of Wessex drawings (the-blueprints.com 84761
+  and 80573, looked at on the page in its small public size) gave the measurements, scaled by the 12 ft wheel track.
+  Nothing was downloaded or copied. Ours now has the drawings' hull (about 575 long, 76 wide, roof at 146), cockpit just
+  ahead of the mast, wide low intake, ribbed grille behind the mast, splayed main gear, walkway, stacked exhausts, low
+  tapering boom and swept fin. Ours alone: the livery, the winch and the cabin door on the left, the escape zone's side.
 - **The GPU machine** (Claude). Radeon RX 6600 (hardware ray tracing), so the lighting can be baked here. The MCP stays on
   upstream e1be853 without `dev/cs2-map-mcp-renderer.patch`: the patch only adds the dx11 fallback the laptop needed.
   Working addon `as_oilrig_dev`. The map inputs were made again from this machine's CS 1.6 and all 23 packages

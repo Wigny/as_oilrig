@@ -141,18 +141,22 @@ def disc(name, c, r, half, m, axis="Y", sides=28, bevel=0.0):
 
 # ---- Fuselage ----
 # x, bottom, top, half width, squareness
-HULL = [(170, 52, 74, 9, 2.0), (166, 42, 84, 22, 2.0), (154, 34, 93, 32, 2.1), (134, 28, 104, 39, 2.3), (105, 24, 114, 44, 2.6),
-        (70, 22, 120, 46, 2.9), (0, 22, 122, 46, 3.1), (-60, 22, 121, 45, 3.0), (-125, 25, 118, 39, 2.7), (-200, 31, 108, 29, 2.4),
-        (-290, 39, 95, 18, 2.2), (-345, 46, 88, 12, 2.1), (-374, 52, 84, 8, 2.1), (-381, 60, 78, 3, 2.0)]
-COCKPIT = [(100, 100, 113, 30, 2.4), (90, 100, 127, 35, 2.6), (76, 100, 146, 38, 2.8), (62, 100, 156, 39, 3.0), (20, 100, 158, 38, 3.0),
-           (0, 100, 157, 34, 2.8), (-40, 100, 150, 27, 2.5), (-90, 100, 136, 18, 2.3), (-135, 100, 118, 8, 2.1)]
-DOOR = (-36, 30, 34, 100)   # x0, x1, z0, z1 of the open cabin door, left side (the escape zone's side)
+HULL = [(147, 42, 60, 14, 2.2), (143, 35, 68, 24, 2.3), (130, 25, 78, 31, 2.5), (109, 20, 96, 36, 2.7), (80, 20, 107, 38, 3.0),
+        (40, 22, 110, 38, 3.2), (-60, 23, 110, 38, 3.2), (-110, 25, 109, 37, 3.0), (-148, 27, 106, 29, 2.7), (-182, 29, 102, 21, 2.4),
+        (-264, 34, 93, 14, 2.2), (-312, 38, 86, 10, 2.1), (-345, 41, 82, 8, 2.1), (-362, 47, 74, 5, 2.0), (-368, 55, 66, 2, 2.0)]
+COCKPIT = [(92, 90, 103, 26, 2.4), (80, 90, 114, 32, 2.6), (66, 90, 130, 34, 2.8), (51, 90, 143, 34, 3.0), (10, 90, 146, 34, 3.0),
+           (-38, 90, 145, 33, 3.0), (-71, 90, 135, 30, 2.8), (-100, 90, 121, 24, 2.5), (-124, 90, 109, 12, 2.2)]
+DOOR = (-58, 8, 34, 96)   # x0, x1, z0, z1 of the open cabin door, left side (the escape zone's side)
 
 
 def hull_at(st, x):
-    """Section parameters at x."""
-    s = smooth_stations(st, 4.0)
-    return min(s, key=lambda r: abs(r[0] - x))
+    """Section parameters at x, on the lofted skin itself."""
+    s = smooth_stations(st, 9.0 if st is HULL else 13.0)
+    for a, b in zip(s, s[1:]):
+        if b[0] <= x <= a[0]:
+            u = (a[0] - x) / (a[0] - b[0])
+            return tuple(p + (q - p) * u for p, q in zip(a, b))
+    return s[0] if x > s[0][0] else s[-1]
 
 
 def side_y(st, x, z):
@@ -164,23 +168,23 @@ def side_y(st, x, z):
 
 def body():
     # Orange over a white belly, split by a line that climbs along the tail.
-    belly = lambda c: 1 if c.z < 50 + max(0.0, -c.x - 60) * 0.03 else 0
+    belly = lambda c: 1 if c.z < 46 + max(0.0, -c.x - 60) * 0.02 else 0
     hull = loft("hull", [section(*s, sides=48) for s in smooth_stations(HULL)], ["orange", "white", "steel"])
     bm = bmesh.new()   # cut the skin along the paint line, so the colours meet on a clean edge
     bm.from_mesh(hull.data)
     every = lambda: bm.verts[:] + bm.edges[:] + bm.faces[:]
     bmesh.ops.bisect_plane(bm, geom=every(), plane_co=(-60, 0, 0), plane_no=(1, 0, 0))
-    for fore, no in ((True, (0, 0, 1)), (False, (0.03, 0, 1))):
+    for fore, no in ((True, (0, 0, 1)), (False, (0.02, 0, 1))):
         fs = [f for f in bm.faces if (f.calc_center_median().x > -60) == fore]
         geom = list({v for f in fs for v in f.verts}) + list({e for f in fs for e in f.edges}) + fs
-        bmesh.ops.bisect_plane(bm, geom=geom, plane_co=(-60, 0, 50), plane_no=no)
+        bmesh.ops.bisect_plane(bm, geom=geom, plane_co=(-60, 0, 46), plane_no=no)
     for f in bm.faces:
         f.material_index = belly(f.calc_center_median())
     bm.to_mesh(hull.data)
     bm.free()
     # The cabin: hollowed out through the open door.
-    cx0, cx1, cz0, cz1 = -60, 50, 34, 101
-    for lo, hi in [((cx0, -31, cz0), (cx1, 31, cz1)), ((DOOR[0], 30, DOOR[2]), (DOOR[1], 70, DOOR[3]))]:
+    cx0, cx1, cz0, cz1 = -100, 14, 34, 97
+    for lo, hi in [((cx0, -26, cz0), (cx1, 26, cz1)), ((DOOR[0], 25, DOOR[2]), (DOOR[1], 70, DOOR[3]))]:
         cut = box("cut", lo, hi, "steel", 0)
         mod = hull.modifiers.new("cut", "BOOLEAN")
         mod.operation, mod.solver, mod.object = "DIFFERENCE", "EXACT", cut
@@ -189,7 +193,7 @@ def body():
         bpy.data.objects.remove(cut)
     for p in hull.data.polygons:   # the cavity's flat walls are the only faces that sit on its planes
         c = p.center
-        if cx0 - .1 <= c.x <= cx1 + .1 and abs(c.y) <= 31.1 and cz0 - .1 <= c.z <= cz1 + .1:
+        if cx0 - .1 <= c.x <= cx1 + .1 and abs(c.y) <= 26.1 and cz0 - .1 <= c.z <= cz1 + .1:
             p.material_index = 2
     # Cockpit and the gearbox fairing behind it, glazed by insetting the skin's own faces.
     cp = loft("cockpit", [section(*s, sides=24) for s in smooth_stations(COCKPIT, 13)], ["orange", "glass", "dark"])
@@ -200,8 +204,11 @@ def body():
     for f in bm.faces:
         if len(f.verts) == 4:
             i, x = f.index % 24, f.calc_center_median().x
-            if (20 < x < 62 and i in (23, 0, 1, 2, 8, 9, 10, 11)) or (62 <= x < 93 and (i <= 11 or i == 23)):
+            if (14 < x < 51 and i in (23, 0, 1, 2, 8, 9, 10, 11)) or (51 <= x < 86 and (i <= 11 or i == 23)):
                 glazed.append(f)
+    for f in bm.faces:            # the engine's ribbed grille over the back of the fairing
+        if len(f.verts) == 4 and -112 < f.calc_center_median().x < -71 and f.index % 24 <= 11:
+            f.material_index = 2
     r = bmesh.ops.inset_region(bm, faces=glazed, thickness=1.6, depth=-0.5, use_even_offset=True)
     for f in glazed:
         f.material_index = 1
@@ -209,39 +216,47 @@ def body():
         f.material_index = 2
     bm.to_mesh(cp.data)
     bm.free()
-    for x in (20, 41, 62):       # window posts: rings following the skin
-        ring = [Vector((x, p.y * 1.012, 128 + (p.z - 128) * 1.012)) for p in section(*hull_at(COCKPIT, x), sides=40)]
-        over = sorted((p for p in ring if p.z > 120), key=lambda p: (math.atan2(p.z - 128, p.y) + math.pi / 2) % (2 * math.pi))
+    for x in (14, 33, 51):       # window posts: rings following the skin
+        ring = [Vector((x, p.y * 1.012, 117 + (p.z - 117) * 1.012)) for p in section(*hull_at(COCKPIT, x), sides=40)]
+        over = sorted((p for p in ring if p.z > 109), key=lambda p: (math.atan2(p.z - 117, p.y) + math.pi / 2) % (2 * math.pi))
         tube("cockpit post", over, 1.3, "orange", 6)
+    for x in range(-108, -70, 6):   # the grille's ribs
+        ring = [Vector((x, p.y * 1.01, 117 + (p.z - 117) * 1.01)) for p in section(*hull_at(COCKPIT, x), sides=40)]
+        over = sorted((p for p in ring if p.z > side_top(COCKPIT, x) * 0.5 + 47), key=lambda p: p.y)
+        tube("grille rib", over, 0.9, "steel", 5)
     for s in (-1, 1):
-        tube("windscreen post", [(92 - k * 4, s * 6.5, side_top(COCKPIT, 92 - k * 4) + 0.4) for k in range(8)], 1.1, "orange", 6)
+        tube("windscreen post", [(84 - k * 4, s * 11, side_top(COCKPIT, 84 - k * 4) + 0.1) for k in range(9)], 1.1, "orange", 6)
 
     # Nose: the engine intake's ring and grille, a landing light.
-    disc("intake ring", (163, 0, 62), 19, 5, "steel", "X", 32, 2)
-    disc("intake grille", (167.6, 0, 62), 15.5, 3.4, "dark", "X", 32)
-    for k in range(-2, 3):
-        half = math.sqrt(16.5 ** 2 - (k * 5) ** 2)
-        box("intake slat", (170.4, -half, 61.3 + k * 5), (172.4, half, 62.7 + k * 5), "steel", 0.2)
-    disc("landing light", (136, 0, 28), 6, 4, "glass", "Z", 20, 1)
+    loft("intake ring", [section(*q, sides=40) for q in ((134, 38, 66, 27, 2.6), (146, 38, 65, 27, 2.6), (148, 39.5, 63.5, 25, 2.6))], ["steel"])
+    loft("intake grille", [section(*q, sides=40) for q in ((140, 41, 62, 23, 2.6), (148.8, 41, 62, 23, 2.6))], ["dark"])
+    for k in range(-3, 4):
+        half = 9.6 * (1 - abs(k * 6 / 23) ** 2.6) ** (1 / 2.6)
+        box("intake rib", (148, k * 6 - 0.7, 51.5 - half), (150.4, k * 6 + 0.7, 51.5 + half), "steel", 0.2)
+    disc("landing light", (112, 0, 20), 6, 4, "glass", "Z", 20, 1)
     # Twin exhausts on each side, one above the other, sooty, turned down and back.
     for s in (-1, 1):
-        for z in (86, 68):
-            x, y = 112, side_y(HULL, 112, z)
+        for z in (76, 59):
+            x, y = 70, side_y(HULL, 70, z)
             tube("exhaust", [(x, s * (y - 6), z), (x, s * (y + 4), z - 1), (x - 4, s * (y + 8), z - 4), (x - 10, s * (y + 9), z - 9)], 5.2, "exhaust", 14)
         # Cabin windows: rounded frames proud of the skin.
-        wins = [(-48, 84), (-20, 84), (8, 84), (36, 84)] if s < 0 else []
+        wins = [(-84, 73), (-49, 73)] if s < 0 else []
         for x, z in wins:
             y = (side_y(HULL, x, z - 9) + side_y(HULL, x, z + 9)) / 2
             tilt = math.atan2(side_y(HULL, x, z + 9) - side_y(HULL, x, z - 9), 18)
             R = Matrix.Rotation(-s * tilt, 3, "X")
-            box("window frame", (x - 10.5, s * y - 1.2, z - 9.5), (x + 10.5, s * y + 1.2, z + 9.5), "dark", 1.0, R)
-            box("window", (x - 8.8, s * y - 1.6, z - 7.8), (x + 8.8, s * y + 1.6, z + 7.8), "glass", 0.7, R)
+            box("window frame", (x - 15.5, s * y - 1.2, z - 11.5), (x + 15.5, s * y + 1.2, z + 11.5), "dark", 1.0, R)
+            box("window", (x - 13.6, s * y - 1.6, z - 9.6), (x + 13.6, s * y + 1.6, z + 9.6), "glass", 0.7, R)
         # Crew steps, footholds and grab rails up to the high cockpit.
-        for z in (52, 74, 92):
-            y = side_y(HULL, 85, z)
-            tube("cockpit step", [(78, s * (y - 1), z), (78, s * (y + 4), z), (92, s * (y + 4), z), (92, s * (y - 1), z)], 0.9, "steel", 6)
-        # Fuselage strakes and a belt seam.
-        for a, b in ([(-128, 98)] if s < 0 else [(-128, DOOR[0] - DOOR[1] + DOOR[0] - 8), (DOOR[1] + 4, 98)]):
+        for z in (54, 70, 84):
+            y = side_y(HULL, 44, z)
+            tube("cockpit step", [(38, s * (y - 1), z), (38, s * (y + 4), z), (50, s * (y + 4), z), (50, s * (y - 1), z)], 0.9, "steel", 6)
+        # The mechanics' walkway under the cockpit, and a belt seam.
+        lo, hi = sorted((s * 31, s * 40.5))
+        box("walkway", (0, lo, 93), (86, hi, 94.6), "steel", 0.4)
+        for x in range(4, 86, 9):
+            box("walkway tread", (x, lo, 94.4), (x + 2, hi, 95.2), "dark", 0)
+        for a, b in ([(-128, 108)] if s < 0 else [(-128, DOOR[0] - DOOR[1] + DOOR[0] - 8), (DOOR[1] + 4, 108)]):
             tube("belt seam", [(a + (b - a) * k / 24, s * (side_y(HULL, a + (b - a) * k / 24, 66) + 0.1), 66) for k in range(25)], 0.55, "white", 5)
 
     # The open door: slid aft on its rails, against the skin.
@@ -263,45 +278,45 @@ def body():
         j = (i + 1) % len(e0)
         bm.faces.new((e0[i], e0[j], e1[j], e1[i]))
     from_bm("sliding door", bm, ["orange"])
-    dy = side_y(HULL, -72, 84) + 3.6
-    box("door window frame", (-88, dy - 1, 74), (-56, dy + 1, 96), "dark", 1.0)
-    box("door window", (-86, dy - 1.5, 76), (-58, dy + 1.5, 94), "glass", 0.7)
+    dy = side_y(HULL, -94, 80) + 3.6
+    box("door window frame", (-109, dy - 1.6, 64), (-79, dy + 1, 86), "dark", 1.0)
+    box("door window", (-107, dy - 2, 66), (-81, dy + 1.5, 84), "glass", 0.7)
     for z in (z0 - 1.5, z1 + 1.5):
         tube("door rail", [(x, side_y(HULL, x, z) + 1.6, z) for x in range(x0 - slide - 4, x1 + 5, 8)], 1.0, "steel", 6)
     for x in (x0, x1):
         tube("door frame", [(x, side_y(HULL, x, z0 + (z1 - z0) * k / 8) + 0.3, z0 + (z1 - z0) * k / 8) for k in range(9)], 1.2, "yellow", 6)
-    box("door sill", (x0, 30, z0 - 2), (x1, 41.5, z0 + 0.4), "yellow", 0.4)
-    tube("cabin step", [(-22, 32, 25), (-22, 47, 15), (16, 47, 15), (16, 32, 25)], 1.4, "steel", 8)
+    box("door sill", (x0, 25, z0 - 2), (x1, 35, z0 + 0.4), "yellow", 0.4)
+    tube("cabin step", [(-45, 27, 25), (-45, 41, 15), (-7, 41, 15), (-7, 27, 25)], 1.4, "steel", 8)
 
     # Cabin: floor, the troop bench along the far wall, a stretcher and grab rail.
-    box("cabin floor", (cx0, -30.9, cz0), (cx1, 31, cz0 + 1.2), "dark", 0)
-    box("bench seat", (-56, -30, 50), (44, -13, 52.5), "cloth", 0.8)
-    box("bench back", (-56, -30.8, 56), (44, -28.3, 74), "cloth", 0.8)
-    for x in range(-50, 44, 22):
-        tube("bench leg", [(x, -15, 35), (x, -15, 50)], 0.9, "steel", 6)
-    box("stretcher", (-58, 4, 42), (-38, 28, 45), "cloth", 1.0)
-    for y in (4, 28):
-        tube("stretcher pole", [(-59.5, y, 43.5), (-34, y, 43.5)], 1.0, "steel", 6)
-        for x in (-54, -42):
+    box("cabin floor", (cx0, -25.9, cz0), (cx1, 26, cz0 + 1.2), "dark", 0)
+    box("bench seat", (-96, -25, 50), (10, -9, 52.5), "cloth", 0.8)
+    box("bench back", (-96, -25.8, 56), (10, -23.4, 74), "cloth", 0.8)
+    for x in range(-90, 10, 24):
+        tube("bench leg", [(x, -11, 35), (x, -11, 50)], 0.9, "steel", 6)
+    box("stretcher", (-96, -4, 42), (-64, 20, 45), "cloth", 1.0)
+    for y in (-4, 20):
+        tube("stretcher pole", [(-99, y, 43.5), (-60, y, 43.5)], 1.0, "steel", 6)
+        for x in (-90, -70):
             tube("stretcher leg", [(x, y, 35), (x, y, 43)], 0.8, "steel", 6)
-    tube("cabin grab rail", [(-58, 6, 97), (48, 6, 97)], 0.9, "yellow", 6)
+    tube("cabin grab rail", [(-98, 6, 93), (12, 6, 93)], 0.9, "yellow", 6)
 
     # Rescue hoist over the door.
-    tube("hoist arm", [(-3, 32, 113), (-3, 50, 122), (-3, 60, 122)], 2.2, "yellow", 8)
-    tube("hoist brace", [(13, 34, 112), (-1, 54, 121.5)], 1.2, "yellow", 6)
-    disc("hoist drum", (-3, 58, 117), 5, 5.5, "steel", "X", 20, 1)
-    tube("hoist cable", [(-3, 58, 112), (-3, 58, 104)], 0.4, "dark", 6)
-    tube("hoist hook", [(-3, 58, 104), (-3, 60, 102), (-3, 59, 99.5), (-3, 56.5, 100.5)], 0.7, "yellow", 6)
+    tube("hoist arm", [(-25, 24, 106), (-25, 42, 116), (-25, 53, 116)], 2.2, "yellow", 8)
+    tube("hoist brace", [(-9, 26, 105), (-23, 47, 115.5)], 1.2, "yellow", 6)
+    disc("hoist drum", (-25, 51, 111), 5, 5.5, "steel", "X", 20, 1)
+    tube("hoist cable", [(-25, 51, 106), (-25, 51, 99)], 0.4, "dark", 6)
+    tube("hoist hook", [(-25, 51, 99), (-25, 53, 97), (-25, 52, 94.5), (-25, 49.5, 95.5)], 0.7, "yellow", 6)
 
     # Main gear: wheels on V struts with a shock leg; the tail wheel.
     for s in (-1, 1):
-        w = (62, s * 57, 13)
-        disc("tyre", w, 13, 4.5, "rubber", "Y", 32, 2.6)
-        disc("wheel hub", w, 6.5, 5, "white", "Y", 20, 0.8)
-        tube("axle", [(62, s * 46, 13), (62, s * 62, 13)], 1.8, "steel", 8)
-        tube("gear leg", [(62, s * 48, 13), (84, s * 30, 30)], 2.6, "steel", 10)
-        tube("gear leg", [(62, s * 48, 13), (42, s * 30, 28)], 2.2, "steel", 10)
-        tube("shock leg", [(62, s * 48, 14), (64, s * 48.5, 40), (64, s * 47, 68)], 3, "white", 12, [2.0, 2.0, 3.2])
+        w = (29, s * 72, 14)
+        disc("tyre", w, 14, 4.5, "rubber", "Y", 32, 2.6)
+        disc("wheel hub", w, 7, 5, "white", "Y", 20, 0.8)
+        tube("axle", [(29, s * 61, 15), (29, s * 77, 14)], 1.8, "steel", 8)
+        tube("gear leg", [(29, s * 63, 15), (52, s * 26, 27)], 2.6, "steel", 10)
+        tube("gear leg", [(29, s * 63, 15), (10, s * 26, 27)], 2.2, "steel", 10)
+        tube("shock leg", [(29, s * 63, 15), (27, s * 51, 50), (24, s * 37, 90)], 3, "white", 12, [2.0, 2.0, 3.0])
     disc("tail tyre", (-306, 0, 9), 9, 3, "rubber", "Y", 24, 1.6)
     disc("tail hub", (-306, 0, 9), 4, 3.4, "white", "Y", 16, 0.5)
     for s in (-1, 1):
@@ -317,49 +332,45 @@ def body():
             lead, trail, h, th = (a[i] + (b[i] - a[i]) * t for i in range(4))
             c = lead - trail
             prof = FIN + [(u, -v) for u, v in reversed(FIN[1:-1])]
-            rings.append([Vector((lead - u * c, h, 90 + v * th) if flat else (lead - u * c, v * th, h)) for u, v in prof])
+            rings.append([Vector((lead - u * c, h, 97 + v * th) if flat else (lead - u * c, v * th, h)) for u, v in prof])
         return loft(name, rings, [m], 30)
-    fin("tail pylon", (*FIN_LOW, 9.0), (*FIN_TOP, 6.0), "orange")
-    fin("pylon cap", (*FIN_TOP, 6.0), (-406, -438, 161, 3.2), "white")
-    fin("stabiliser", (-340, -374, -44, 2.2), (-340, -374, 44, 2.2), "white", True)
-    tube("tail gearbox", [(-418, 0, 148), (-418, 13, 148)], 6, "steel", 14, [7, 4.5])
-    tube("tail shaft fairing", [(-120, 0, 117.5), (-200, 0, 108), (-290, 0, 95), (-338, 0, 90), (-366, 0, 104), (-407, 0, 146)], 4.2, "orange", 10)
+    fin("tail pylon", (*FIN_LOW, 8.0), (*FIN_TOP, 5.0), "orange")
+    fin("pylon cap", (*FIN_TOP, 5.0), (-389, -422, 148, 2.6), "white")
+    fin("stabiliser", (-331, -362, -36, 2.0), (-331, -362, 36, 2.0), "white", True)
+    tube("tail gearbox", [(-400, 0, 137), (-400, 13, 137)], 6, "steel", 14, [7, 4.5])
 
     # Roof: mast fairing, vents, beacon, aerials.
-    tube("mast", [(0, 0, 150), (0, 0, 174)], 5, "dark", 16, [7.5, 5])
+    tube("mast", [(0, 0, 140), (0, 0, 157)], 5, "dark", 16, [7.5, 5])
     for s in (-1, 1):
-        for k in range(5):
-            y = side_y(COCKPIT, -14 - k * 7, 134)
-            box("roof louvre", (-16 - k * 7, s * y - 1.2, 128), (-13 - k * 7, s * y + 1.2, 140), "dark", 0.4)
-        disc("navigation light", (130, s * (side_y(HULL, 130, 84) + 1), 84), 2.2, 1.6, "glass", "Y", 12, 0.5)
-    disc("beacon", (-150, 0, 121), 3.4, 3.5, "glass", "Z", 16, 1.2)
-    tube("whip aerial", [(-215, 0, 104), (-222, 0, 140)], 0.6, "dark", 5, [0.8, 0.3])
+        disc("navigation light", (98, s * (side_y(HULL, 98, 80) + 1), 80), 2.2, 1.6, "glass", "Y", 12, 0.5)
+    disc("beacon", (-160, 0, 107), 3.4, 3.5, "glass", "Z", 16, 1.2)
+    tube("whip aerial", [(-215, 0, 97), (-222, 0, 133)], 0.6, "dark", 5, [0.8, 0.3])
     for s in (-1, 1):
-        out = [(x, s * (side_y(HULL, x, 90) + 5), 92) for x in (-115, -170, -225)]
+        out = [(x, s * (side_y(HULL, x, 84) + 5), 86) for x in (-135, -185, -235)]
         tube("wire aerial", out, 0.35, "dark", 4)
         for x, y, z in out:
             tube("aerial post", [(x, y - s * 6, z - 2), (x, y, z)], 0.6, "steel", 5)
     # Lettering wrapped onto the skin, painted (it takes the same wear): RESCUE on the tail boom, the rig's 56 on the pylon.
     for s in (-1, 1):
-        lettering("RESCUE", 17, s, (-200, 74), "white", lambda x, z: side_y(HULL, x, z))
-        lettering("56", 14, s, (-389, 118), "white", pylon_y)
+        lettering("RESCUE", 16, s, (-196, 69), "white", lambda x, z: side_y(HULL, x, z))
+        lettering("56", 13, s, (-377, 105), "white", pylon_y)
 
     # Collision: plain boxes. The cabin stays closed to players (one solid hull), so nobody gets stuck inside.
-    for lo, hi in [((-125, -46, 22), (110, 46, 121)), ((110, -38, 28), (170, 38, 104)), ((-110, -32, 121), (92, 32, 156)),
-                   ((-250, -32, 27), (-125, 32, 114)), ((-386, -16, 40), (-250, 16, 98)), ((-442, -8, 72), (-325, 8, 158)),
-                   ((49, -61, 0), (75, 61, 24)), ((-316, -6, 0), (-292, 6, 42))]:
+    for lo, hi in [((-130, -38, 22), (85, 38, 110)), ((85, -36, 20), (149, 36, 94)), ((-115, -32, 110), (78, 32, 146)),
+                   ((-245, -26, 28), (-130, 26, 106)), ((-366, -12, 36), (-245, 12, 94)), ((-426, -7, 60), (-322, 7, 146)),
+                   ((14, 26, 0), (44, 77, 28)), ((14, -77, 0), (44, -26, 28)), ((-316, -6, 0), (-292, 6, 42))]:
         box("body_col", lo, hi, "steel", 0)
 
 
 FIN = [(0, 0), (.03, .55), (.12, .9), (.3, 1), (.6, .7), (.95, .15), (1, 0)]   # half section: chord, thickness
 
 
-FIN_LOW, FIN_TOP = (-318, -380, 66), (-400, -440, 156)   # leading edge, trailing edge, height
+FIN_LOW, FIN_TOP = (-313, -371, 56), (-383, -424, 143)   # leading edge, trailing edge, height
 
 
 def pylon_y(x, z):
     t = (z - FIN_LOW[2]) / (FIN_TOP[2] - FIN_LOW[2])
-    lead, trail, th = FIN_LOW[0] + (FIN_TOP[0] - FIN_LOW[0]) * t, FIN_LOW[1] + (FIN_TOP[1] - FIN_LOW[1]) * t, 9 - 3 * t
+    lead, trail, th = FIN_LOW[0] + (FIN_TOP[0] - FIN_LOW[0]) * t, FIN_LOW[1] + (FIN_TOP[1] - FIN_LOW[1]) * t, 8 - 3 * t
     u = min(1, max(0, (lead - x) / (lead - trail)))
     for (a, p), (b, q) in zip(FIN, FIN[1:]):
         if a <= u <= b:
@@ -385,7 +396,7 @@ def lettering(text, height, s, at, m, skin):
             bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=[k * n for n in no], plane_no=no)
     for v in bm.verts:            # read from outside: on the left side (seen towards -Y) forward is to the viewer's left
         x, z = at[0] - s * v.co.x, at[1] + v.co.y
-        v.co = (x, s * (skin(x, z) + 0.12), z)
+        v.co = (x, s * (skin(x, z) + 0.3), z)
     ob = from_bm("lettering", bm, [m], 0)
     me = ob.data
     if me.polygons and sum(p.normal.y * s * p.area for p in me.polygons) < 0:
@@ -437,7 +448,7 @@ def tail_rotor(c=(0, 0, 0)):
 for ob in list(bpy.data.objects):
     if ob.type in {"MESH", "LIGHT", "CAMERA"}:
         bpy.data.objects.remove(ob)
-HUB, TAIL_HUB = (0, 0, 178), (-418, 15, 148)
+HUB, TAIL_HUB = (0, 0, 162), (-400, 15, 137)
 body()
 _part = "rotor"
 rotor(HUB[2])
@@ -620,10 +631,10 @@ def surface(m):
 
     # Dirt: soot swept back from the exhausts, rain streaks down the sides, grime in corners and towards the belly.
     streak = N.noise((0.42, 0.42, 0.028), 5, 0.6, 2)
-    back = N.step(x, 114.0, 98.0)
-    soot = M("MULTIPLY", M("MULTIPLY", back, N.step(x, -70.0, 92.0)),
-             N.step(M("ABSOLUTE", M("SUBTRACT", z, M("ADD", 68.0, M("MULTIPLY", M("SUBTRACT", 105.0, x), 0.04)))), 21.0, 3.0))
-    soot = M("MULTIPLY", M("MULTIPLY", soot, N.step(M("ABSOLUTE", y), 24.0, 37.0)), M("ADD", 0.55, M("MULTIPLY", N.noise((0.03, 0.2, 0.22), 5, 0.6, 9), 0.9)))
+    back = N.step(x, 70.0, 56.0)
+    soot = M("MULTIPLY", M("MULTIPLY", back, N.step(x, -95.0, 48.0)),
+             N.step(M("ABSOLUTE", M("SUBTRACT", z, M("ADD", 60.0, M("MULTIPLY", M("SUBTRACT", 60.0, x), 0.04)))), 21.0, 3.0))
+    soot = M("MULTIPLY", M("MULTIPLY", soot, N.step(M("ABSOLUTE", y), 27.0, 34.0)), M("ADD", 0.55, M("MULTIPLY", N.noise((0.03, 0.2, 0.22), 5, 0.6, 9), 0.9)))
     low = N.step(z, 74.0, 14.0)
     side = N.step(M("ABSOLUTE", up), 0.95, 0.6)
     grime = M("ADD", M("MULTIPLY", M("MULTIPLY", N.step(streak, 0.50, 0.76), side), 0.42), M("MULTIPLY", N.step(ao, 0.86, 0.30), 0.62))
@@ -786,8 +797,8 @@ def preview(out):
     sc.collection.objects.link(cam)
     sc.camera = cam
     sc.render.resolution_x, sc.render.resolution_y = 1200, 700
-    for name, pos, tgt, lens in [("front_left", (430, 330, 100), (20, 0, 85), 38), ("left", (-90, 1100, 110), (-90, 0, 95), 50),
-                                 ("rear_right", (-560, -430, 170), (-120, 0, 95), 38), ("door", (70, 190, 64), (30, 0, 74), 24)]:
+    for name, pos, tgt, lens in [("front_left", (430, 330, 100), (0, 0, 80), 38), ("left", (-90, 1100, 110), (-90, 0, 95), 50),
+                                 ("rear_right", (-560, -430, 170), (-120, 0, 95), 38), ("door", (20, 190, 64), (-20, 0, 74), 24)]:
         cam.location = pos
         cam.data.lens = lens
         cam.rotation_euler = (Vector(tgt) - Vector(pos)).to_track_quat("-Z", "Y").to_euler()
