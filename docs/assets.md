@@ -16,8 +16,9 @@ What the remake is made of. Paths are stock CS2 unless marked as ours. The gener
 Outside the families: `train_cement_floor_01` (concrete), `hazardstrip001a` (caution stripes), rust, dirt and drain
 decals for wear.
 
-**Ours** (`addon/materials/`): `oilrig/` holds the sky, the sea and its far surface, the moon pool water, the lamp faces (`dev/make_lamp_face.py`) and the helicopter's sheet; `mcp/`
-the rig paints (white, yellow, orange, deck green) and the swimming sign; `mcp_decals/`
+**Ours** (`addon/materials/`): `oilrig/` holds the sky, the sea and its far surface, the moon pool water, the lamp faces (`dev/make_lamp_face.py`), the helicopter's sheet and
+`steel/`: painted steel in every colour (one white paint, tinted through a mask, so chips, primer and rust keep theirs), galvanised, rusted, and the
+helideck's non-skid with its worn lines, all by `dev/make_steel.py`; `mcp/` the green deck lamps and the swimming sign; `mcp_decals/`
 the stencilled place names.
 
 **Texture scale** (`map/areas/materials.mjs`): every tiling material is shown at the tile size measured on Valve's own maps;

@@ -18,7 +18,6 @@ const M = {
   beam: MAT.structural,
   hazard: MAT.hazardStripe,
   yellow: MAT.safetyYellow,
-  white: MAT.paintWhite,
   light: MAT.helideckLight,
   trigger: MAT.trigger,
   clip: MAT.playerClip,
@@ -120,12 +119,14 @@ for (let i = 0; i < NETPATH.length - 1; i++) {
 }
 
 // ---- C. Markings ----
-paint('helideck perimeter line', offset(PAD, -6, true), offset(PAD, -14, true), M.white);
-paint('helideck touchdown circle', ring(CENTRE, 150), ring(CENTRE, 134), M.yellow);
+paint('helideck perimeter line', offset(PAD, -6, true), offset(PAD, -14, true), MAT.helideckWhite);
+paint('helideck touchdown circle', ring(CENTRE, 150), ring(CENTRE, 134), MAT.helideckYellow);
 {
   const [cx, cy] = CENTRE;
   const h = [[-42, -60], [-24, -60], [-24, -9], [24, -9], [24, -60], [42, -60], [42, 60], [24, 60], [24, 9], [-24, 9], [-24, 60], [-42, 60]];
-  paint('helideck H', h.map(([x, y]) => [cx + x, cy + y]), null, M.white);
+  paint('helideck H', h.map(([x, y]) => [cx + x, cy + y]), null, MAT.helideckWhite);
+  // Tyre marks where helicopters set down and roll.
+  for (const [x, y] of [[-70, 24], [58, -30], [-10, 96]]) ops.push({ op: 'add_decal', material: MAT.decalTyres, origin: [cx + x, cy + y, TOP], normal: [0, 0, 1], size: [150, 60] });
 }
 
 // ---- D. The main deck block north of the ramp, the landing and the ramp ----

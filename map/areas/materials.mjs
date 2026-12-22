@@ -7,6 +7,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+const OURS = 'materials/oilrig/steel/';   // our painted, galvanised and rusted steel: dev/make_steel.py
+
 // Every material of the map, by what the surface is. The generators name a role and never a path; the areas' own walls,
 // floors and accents are in palettes.mjs. A new material needs its size in TILES too.
 export const MAT = {
@@ -27,16 +29,18 @@ export const MAT = {
   stairTread: 'materials/metal/hr_metal/hr_metal_floor_001.vmat',
   cement: 'materials/de_train/train_cement_floor_01.vmat',
   roof: 'materials/de_train/hr_train_s2/hrts2_blend_roofmetal01_roofmetal01rusted.vmat',
-  helideck: 'materials/mcp/rig_deck_green/rig_deck_green.vmat',
+  helideck: OURS + 'deck_nonskid.vmat',
+  helideckWhite: OURS + 'deck_line_white.vmat',   // worn lines on the non-skid
+  helideckYellow: OURS + 'deck_line_yellow.vmat',
   safetyNet: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_grate_rusted_01.vmat',
   // walls
   wallPanel: 'materials/de_train/hr_train_s2/metal/hrts2_metal_panelling_02_paint.vmat',
   wallBand: 'materials/de_train/hr_train_s2/hrts2_blend_metalpanelling01-painted_green_stripe.vmat',
   wallRed: 'materials/de_train/hr_train_s2/hrts2_blend_metalpanelling03-painted.vmat',
   // paint, stripes, light
-  safetyYellow: 'materials/mcp/rig_paint_yellow/rig_paint_yellow.vmat',
-  safetyOrange: 'materials/mcp/rig_heli_orange/rig_heli_orange.vmat',
-  paintWhite: 'materials/mcp/rig_paint_white/rig_paint_white.vmat',
+  safetyYellow: OURS + 'paint_yellow.vmat',
+  safetyOrange: OURS + 'paint_orange.vmat',
+  paintWhite: OURS + 'paint_white.vmat',
   hazardStripe: 'materials/props/hazardstrip001a.vmat',
   helideckLight: 'materials/mcp/rig_light_green/rig_light_green.vmat',
   lampFace: 'materials/oilrig/lamp_face.vmat',
@@ -50,6 +54,7 @@ export const MAT = {
   decalWallStain: 'materials/de_train/hr_train_s2/decals/hrts2_decal_wall_stains_01.vmat',
   decalFloorDirt: 'materials/de_train/hr_train_s2/decals/hrts2_decal_floor_dirt_01.vmat',
   decalOil: 'materials/decals/dirt/dirt_dark2.vmat',
+  decalTyres: 'materials/decals/tiretracks_01.vmat',
   decalDrain1: 'materials/decals/drainage_stain_01.vmat',
   decalDrain3: 'materials/decals/drainage_stain_03.vmat',
   // the compiler's and the game's
@@ -92,6 +97,22 @@ const TILES = {
   [TRAIN + 'hrts2_blend_roofmetal01_roofmetal01rusted']: [2048, 2048, 256, 256],
   [TRAIN + 'concrete/hrts2_concrete_floor_01']: [2048, 2048, 256, 256],
   'materials/oilrig/lamp_face': [512, 512, 64, 64],
+  [OURS + 'paint_white']: [2048, 2048, 256, 256],
+  [OURS + 'paint_grey']: [2048, 2048, 256, 256],
+  [OURS + 'paint_dark']: [2048, 2048, 256, 256],
+  [OURS + 'paint_red']: [2048, 2048, 256, 256],
+  [OURS + 'paint_orange']: [2048, 2048, 256, 256],
+  [OURS + 'paint_yellow']: [2048, 2048, 256, 256],
+  [OURS + 'paint_green']: [2048, 2048, 256, 256],
+  [OURS + 'paint_blue']: [2048, 2048, 256, 256],
+  [OURS + 'paint_teal']: [2048, 2048, 256, 256],
+  [OURS + 'paint_olive']: [2048, 2048, 256, 256],
+  [OURS + 'paint_sky']: [2048, 2048, 256, 256],
+  [OURS + 'galvanised']: [1024, 1024, 128, 128],
+  [OURS + 'rusted']: [1024, 1024, 192, 192],
+  [OURS + 'deck_nonskid']: [1024, 1024, 256, 256],
+  [OURS + 'deck_line_white']: [1024, 1024, 256, 256],
+  [OURS + 'deck_line_yellow']: [1024, 1024, 256, 256],
   [STEEL + 'beams_rusted_01']: [2048, 2048, 128, 128],
   [STEEL + 'treadplate_01']: [1024, 1024, 64, 64],
   [STEEL + 'grate_rusted_01']: [2048, 2048, 64, 64],

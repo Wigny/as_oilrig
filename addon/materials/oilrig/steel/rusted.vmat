@@ -1,0 +1,18 @@
+// Written by dev/make_steel.py: change it there.
+Layer0
+{
+	"shader" "csgo_complex.vfx"
+	"F_METALNESS_TEXTURE" "1"
+	"F_TINT_MASK" "0"
+	"g_flModelTintAmount" "1.000"
+	"g_vColorTint" "[1.0000 1.0000 1.0000 0.000000]"
+	"TextureColor" "materials/oilrig/steel/rusted_color.png"
+	"TextureMetalness" "materials/oilrig/steel/rusted_metal.png"
+	"TextureNormal" "materials/oilrig/steel/rusted_normal.png"
+	"TextureRoughness" "materials/oilrig/steel/rusted_rough.png"
+	"g_bFogEnabled" "1"
+	SystemAttributes
+	{
+		"PhysicsSurfaceProperties" "metal"
+	}
+}
