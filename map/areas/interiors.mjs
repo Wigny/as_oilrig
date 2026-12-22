@@ -1,4 +1,4 @@
-// Interiors in CS2 style, first pass (docs/design.md §7): exposed steel beams
+// Interiors in CS2 style (docs/design.md §7): exposed steel beams
 // under the ceilings of the tall rooms (CTSpawn, Middle, Basement, BackHall, LongHall, over the moon pool).
 // Where they go was measured on the original (CZ nav areas, ceilings above them, wall-to-wall spans cast at ceiling
 // height): only ceilings at least 160 above the floor, so a 12-deep beam leaves 148 and never touches a jumping

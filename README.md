@@ -5,90 +5,93 @@ rebuilt in cs_script. One CT is the VIP and must reach the helicopter on the hel
 VIP first. The layout, routes and landmarks are the original's; the forms, art, light and sound are rebuilt in CS2
 style.
 
-![The helideck and Outside, offline preview](docs/img/real_rig_offline.jpg)
+![The helideck with the helicopter, storm side, in game](docs/img/helideck.jpg)
+![Middle, the elevator hall, in game](docs/img/middle.jpg)
 
-**Status:** in development, not published. The VIP mode works and its in-game tests pass. Every area has its CS2 pass
-(structure, linings, props, signs, wear, scenes), with sky, storm, sea, sounds and the radar; all nine ladders walk
-and nav-link; bots play full rounds. Our own helicopter lands and takes off. Not yet: the owner's open points in docs/decisions.md, publishing.
+**Status:** in development, not published. The map is built, lit and playable from end to end, and the VIP mode's
+in-game tests pass. The VIP's character model is being finished and is not in this repository. What is left:
+[docs/decisions.md, "What is left to do"](docs/decisions.md#what-is-left-to-do).
 
 ## Documents
 
 | File | What it holds |
 |---|---|
-| [docs/design.md](docs/design.md) | The map: the original's layout, landmarks, callouts and routes; what the remake fixes; style; real-rig reference; props; sound and animation; how it's built |
-| [docs/mode.md](docs/mode.md) | The VIP mode: rules, round flow, HUD, API findings, prior work, test results |
-| [docs/decisions.md](docs/decisions.md) | What was decided and why, open items for the owner, pending in-game tests |
-| [docs/assets.md](docs/assets.md) | Stock CS2 models and materials that fit the rig |
+| [docs/design.md](docs/design.md) | The map: the original's layout, landmarks, callouts and routes; what the remake fixes; style; real-rig reference; props; sound and animation; how it is built |
+| [docs/mode.md](docs/mode.md) | The VIP mode: rules, round flow, HUD, map contract, API findings, prior work, test results |
+| [docs/decisions.md](docs/decisions.md) | What is left to do, the working rules, and what was decided and why |
+| [docs/assets.md](docs/assets.md) | The stock CS2 materials and models in use, our own and outside sources, and stock files to avoid |
 
 ## Repository
 
 | Folder | Contents |
 |---|---|
-| `map/` | Generators that write the map: `build.mjs` (entry), `areas/` (each rebuilt area), `original/` (reads the 1.6 BSP and keeps what isn't rebuilt yet), `data/` |
-| `mode/` | The VIP mode in TypeScript, bundled to one cs_script per entry point |
-| `addon/` | Files copied as they are into the CS2 addon (the Panorama HUD, the sound events) |
-| `reference/` | Data measured from the original map (entities, levels, nav places, routes, timings, textures). MacMan's images stay local (gitignored) |
-| `dev/` | Development helpers: the Workshop Tools launcher, a patch for the map MCP, top-down plans of the cells (`plan_slices.py`), the prop clipping check (`check_props.mjs`) and the cover-spot finder (`cover_spots.mjs`) |
-| `docs/` | The documents above |
+| `map/` | Generators that write the map: `build.mjs` (entry), `areas/` (one file per package or shared helper), `original/` (reads the 1.6 BSP and re-textures its structure), `data/` (moved spawns), `sky/` (grades the sky), `models/` (the helicopter) |
+| `mode/` | The VIP mode in TypeScript (`src/`), its deploy tools (`tools/`) |
+| `addon/` | Files copied as they are into the CS2 addon: HUD, materials, grading, sound events, radar overview, map icon |
+| `reference/` | Measurements of the original: nav areas, entities, routes, timings, its briefing text |
+| `dev/` | `radar.py` (radar images), `check_props.mjs` (props that clip or float), `cover_spots.mjs` (where cover helps), `plan_slices.py` (floor plans), `make_sea_textures.py` (waves) |
+
+Not in the repository: MacMan's artwork and geometry (and the 1:1 reference map `oilrig_ref` made from it), Valve's
+files, the VIP model, and generated images.
 
 ## Building
 
-Needs CS2 with the CS2 Workshop Tools, Node.js, and the [cs2-map-mcp](https://github.com/Rmgs123/cs2-map-mcp) server
-(registered in `.mcp.json`; it writes the `.vmap`, compiles, launches CS2 and runs in-game tests).
+Needs CS2 with the Workshop Tools, [cs2-map-mcp](https://github.com/Rmgs123/cs2-map-mcp) (the
+`cs2map` tools), Node.js, Blender 5.3, CS 1.6's `as_oilrig.bsp`, and a GPU with hardware ray tracing to bake light.
+`.mcp.json` holds one PC's paths to the MCP: change them on another. Set the MCP's `addon` to `as_oilrig_dev`: its
+release step creates the Workshop addon `as_oilrig` and refuses one it did not make. A running MCP server keeps the
+addon it started with, so reconnect it after changing that.
 
-**The mode** (`mode/`):
-
-```powershell
-npm install        # once: typescript + esbuild
-npm run all        # copy Valve's typings, type-check, bundle, deploy into the addon and compile
-npm run deploy     # deploy only (after npm run build)
-```
-
-The HUD layout needs the two radar images, which are generated: run `dev/radar.py` (usage in its header) once the map
-packages below exist, before the first deploy.
-
-`types/point_script.d.ts` is Valve's file, copied from `content/csgo_addons/cs_script_demo/maps/scripts/` by
-`npm run typings`; it isn't committed (it changes with CS2 updates: re-copy and fix type errors after one).
-`npm run deploy` copies `dist/<name>.js` to `maps/scripts/as_oilrig/` in the `as_oilrig` addon and everything under
-`addon/` to the same path, then compiles them with resourcecompiler; a running CS2 hot-reloads the script. Entry
-points: `src/vip_mode.ts` (the mode) and `src/probe.ts` (API probes, test map only).
-
-**The map** (`map/`): `node map/build.mjs <faces.json> <cells.json> <out dir>` writes the cs2map packages
-(`args_*.json`), which are applied in order with the MCP's `map_edit` and built with `map_build`. The two inputs are
-read from the original BSP by `map/original/bsp_cells.mjs` and `bsp_extract.mjs`; they contain MacMan's geometry, so
-they and the 1:1 reference map `oilrig_ref` stay on the development PC and are never committed or released. Make them
-on a new PC from CS 1.6's `cstrike/maps/as_oilrig.bsp` (the output is identical byte for byte):
+**1. Map packages.** The two inputs hold MacMan's geometry, so they stay outside the repository:
 
 ```powershell
 node map/original/bsp_extract.mjs <as_oilrig.bsp> <work>/oilrig_faces.json
+```
+
+```powershell
 node map/original/bsp_cells.mjs <as_oilrig.bsp> <work>/oilrig_cells.json
+```
+
+```powershell
 node map/build.mjs <work>/oilrig_faces.json <work>/oilrig_cells.json <cs2-map-mcp>/my/maps/as_oilrig
 ```
 
-Then apply the 24 packages in this order (`original0`, `entities`, `helipad`, `fixes`,
-`outside`, `interiors`, `side`, `ctspawn`, `basement`, `halls`, `exterior`, `roofs`, `massing`, `silhouette`,
-`seaview`, `sounds`, `sky`, `lighting`, `storm`, `scenes`, `dressing`, `fill`, `signs`, `wear`; for a baked build also `probes`, last) with `map_edit` on a map
-`as_oilrig` made with `map_create`'s `basic` template (not `empty`: `sky` and `lighting` update the template's own
-sky, sun, fog and post-process volume by id) in the working addon, and build. On a new PC name the working addon `as_oilrig_dev` (MCP setting `addon`,
-and `CS2_ADDON=as_oilrig_dev` for `npm run deploy`): the MCP's release step writes the Workshop addon `as_oilrig`. The materials the map made with the MCP (`materials/mcp/*`: the rig
-paints, deck green, sea, water, glass, lights) are in `addon/`, so `npm run deploy` in `mode/` puts them in place.
-The helicopter's model is made once per PC, after the deploy: copy `map/models/helicopter.py` under `<cs2-map-mcp>/my/` and
-run the MCP's `actor_build` with it, name `oilrig_helicopter`.
-`.mcp.json` holds this PC's paths to the MCP: change them on another PC.
+**2. Radar images**, which the HUD layout needs to compile: `dev/radar.py` (usage in its header).
 
-**Workshop Tools on the laptop** (Intel Iris Xe): start them with `dev/launch-tools.ps1 -Addon as_oilrig [-Map as_oilrig]`
-(`-dx11`), never with the launcher's buttons: they add `-gpuraytracing`, which crashes this GPU. The MCP runs with the
-patch in `dev/cs2-map-mcp-renderer.patch` (a `renderer: dx11` setting; `git am` onto upstream e1be853) and the settings
-`addon: as_oilrig`, `renderer: dx11`, `game_focus: input_only`, `build_priority: low`, `restart_hung_cs2: true`. This
-PC can only make `fast` and `nav` builds: baking light needs a GPU with hardware ray tracing (RTX 20 or newer, Radeon
-RX 6000 or newer, Intel Arc). CS2 renders nothing while the screen is locked, so in-game tests need it unlocked.
+**3. Mode, HUD and materials** (in `mode/`):
 
-**The GPU machine** (Radeon RX 6600, Blender 5.3) bakes the light and builds the models; its MCP runs unpatched. A
-running MCP server keeps the addon it started with: after changing `addon`, reconnect it.
+```powershell
+npm install
+```
+
+```powershell
+$env:CS2_ADDON='as_oilrig_dev'; npm run all
+```
+
+`npm run all` copies Valve's typings (not committed: they change with CS2), type-checks, bundles, copies `dist/` and
+`addon/` into the CS2 addon and compiles them; a running CS2 hot-reloads the script. Set `CS2_PATH` if CS2 is not in
+Steam's main library. `npm run deploy` repeats only the last step.
+
+**4. Models.** Helicopter: copy `map/models/helicopter.py` under `<cs2-map-mcp>/my/` and run the MCP's `actor_build`
+with it, name `oilrig_helicopter`. VIP: its files go straight into the addon's `models/oilrig/vip/` (`vip.vmdl`);
+deploy warns when it is missing, and the VIP then shows as CS2's error model.
+
+**5. The map.** `map_create` a map `as_oilrig` from the `basic` template, type competitive (not `empty`: `sky` and
+`lighting` update the template's own entities by id). Apply the 25 packages with `map_edit`, in this order:
+
+`original0`, `entities`, `helipad`, `fixes`, `outside`, `interiors`, `side`, `ctspawn`, `basement`, `halls`,
+`exterior`, `roofs`, `massing`, `silhouette`, `seaview`, `sounds`, `sky`, `lighting`, `storm`, `scenes`, `dressing`,
+`fill`, `signs`, `wear`, `probes`
+
+Then `map_build` with `full` (baked light). In-game checks need the screen unlocked: CS2 draws nothing while it is
+locked.
 
 ## Credits and permissions
 
 Original map and textures by **MacMan** (Chris Ashton); the 1.6 helicopter model by **Agent Orange**. Their files are
 not redistributed: the remake is new geometry and stock CS2 assets, built from measurements. MacMan's permission is to
-be asked before publishing. The earlier CS2 port (Workshop 3104677430, hostage rescue) is not reused. Valve's Rush
-script and OrelStealth's VIP Revamped were studied for reference only; nothing of them is in this repository.
+be asked before publishing. The earlier CS2 port (Workshop 3104677430, hostage rescue) is not reused.
+
+The sky is graded from [ambientCG's EveningSkyHDRI030B](https://ambientcg.com/view?id=EveningSkyHDRI030B) (CC0).
+Valve's Rush script and OrelStealth's VIP Revamped were studied for reference only; nothing of them is in this
+repository.

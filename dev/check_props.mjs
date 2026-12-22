@@ -16,7 +16,7 @@ const pkgs = fs.readdirSync(pkgDir).filter((f) => /^args_.*\.json$/.test(f) && f
 const boxes = [], models = [];
 for (const f of pkgs) {
   for (const op of JSON.parse(fs.readFileSync(path.join(pkgDir, f), 'utf8')).operations) {
-    if (op.op === 'add_mesh' && op.shape?.shape === 'box' && op.options?.physicsType !== 'none' && !/clip/.test(op.material)) boxes.push(op.shape);
+    if (op.op === 'add_mesh' && op.shape?.shape === 'box' && op.options?.physicsType !== 'none' && !/clip|lightmapres|trigger/.test(op.material)) boxes.push(op.shape);
     if (op.op === 'add_model') models.push({ ...op, pkg: f });
   }
 }
@@ -32,8 +32,8 @@ const hulls = models.map((m) => {
 const onModel = (p, self) => hulls.some((h) => h.m !== self && p.every((v, k) => v >= h.mins[k] && v <= h.maxs[k]));
 const solid = (p) => solidAt(cells, p) || inBox(p);
 
-// Small hanging or wall-mounted things are meant to touch what they hang from.
-const ATTACHED = /cable|bell_light|light|lamp|sign|corkboard|extinguisher|gauge|railing|wire|hook|crane|pipe|vent|net|davit|electrical_?box|antennakit/i;
+// Hanging, wall-mounted or moored things are meant to touch what holds them, and have no floor under them.
+const ATTACHED = /cable|bell_light|light|lamp|sign|corkboard|extinguisher|gauge|railing|wire|hook|crane|pipe|vent|net|davit|electrical_?box|antennakit|fuse_box|emkit|clipboard_holder|transformer_|powerbox|electric_panel|gas_meter|clock|ac_street|lifering|blue_prints|buttons_1x1|hose|inflatable_boat|tank_top/i;
 let problems = 0;
 for (const m of models) {
   const f = facts.get(m.model);

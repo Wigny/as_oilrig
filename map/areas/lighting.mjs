@@ -2,7 +2,7 @@
 // - Light probes and cubemaps: one combined volume per interior and per deckhouse (fine, high priority), one coarse
 //   volume over the whole rig down to just over the sea (low priority), and one
 //   over the open sea, so props and players in every room take that
-//   room's bounce light and reflections instead of the open sky's. They only take effect after a baked build.
+//   room's bounce light and reflections instead of the open sky's. They need a baked build.
 // - Post-processing: one master volume over the whole map with our own grading (addon/postprocess/as_oilrig.vpost);
 //   the template's volume (a 32-unit box off the map, not master) is switched off.
 // - Fog toward the 1.6 storm: the template's cubemap fog takes the sky's own colour in every direction (warm west, dark

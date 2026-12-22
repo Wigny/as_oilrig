@@ -12,7 +12,7 @@ Stock rules (round time, freeze time, friendly fire, ...) stay the server's own 
 | VIP | 1 random living CT per round, a human first (a bot only when no human is on CT), not last round's VIP when another CT can take it. No VIP in warmup |
 | VIP kit | 100 HP, 200 armor + helmet, knife + USP-S with 2 spare magazines (the API counts magazines and can't exceed the default) |
 | VIP limits | Can't buy (money held), can't pick up weapons |
-| VIP look | Our own model `models/oilrig/vip/vip.vmdl` on CS2's agent skeleton; last round's VIP goes back to the default CT model |
+| VIP look | `models/oilrig/vip/vip.vmdl`, a CS2 agent reworked for the 1.6 VIP's outfit (local only, see decisions.md); last round's VIP goes back to the default CT model |
 | Escape | Fixed zone beside the helicopter on the helipad: the VIP touching `vip_escape` → CT win |
 | VIP killed | T win (any cause: enemy, fall, world, team-kill, disconnect, team change) |
 | Elimination | Wiping the other team wins (an empty team never counts as eliminated) |
@@ -29,7 +29,7 @@ round start (OnRoundStart, live rounds only)
 live
   VIP touches vip_escape ──► CT win          VIP dies (OnPlayerKill) ──► T win
   all Ts dead ───────────► CT win          all CTs dead ───────────► T win
-  think loop (0.1 s): remaining time <= 0 while IsInActiveRound ──► T win
+  think loop (0.1 s): round time is up ──► T win
 round end
   AddTeamScore + TerminateRound(reason, mp_round_restart_delay); one end per round (roundOver guard)
   money handed back; VIP role ends in OnBeginRoundRestart (before cleanup and respawns)
@@ -45,6 +45,10 @@ round end
   it, teammates can't take that gun either (OrelStealth's mode has the same issue).
 - **Events only.** Every end comes from game events (kill, suicide, fall, world damage, kick, team change, bot
   takeover); no "VIP vanished" guess.
+- **Round clock.** The mode remembers when the round is due and uses its own time when the engine's clock wrongly reads 0
+  (decisions.md, 2026-12-22).
+- **Helicopter and elevator** run from the same script (`helicopter.ts`: `landing` at round start, `takeoff` on escape;
+  `elevator.ts`: the 1.6 cycle, reversing from a player under the car).
 - **Bots.** No custom VIP behaviour: CS2's only hook (`mp_bot_ai_bt`) replaces the behaviour tree of every bot, in an
   undocumented, changing format. Revisit only if Valve documents per-bot trees or exposes bot goals to cs_script.
 - **Console.** None for players or servers. `vip_status` (cheat command, test servers) prints the mode's state.
@@ -72,7 +76,8 @@ round end
 Entities the script needs: `vip_escape` (`trigger_multiple`, clients), `vip_escape_radar` (`radar_element`),
 `as_oilrig_hud` (`custom_hud_layout`), and the `point_script` running `maps/scripts/as_oilrig/vip_mode.vjs`
 (names in `mode/src/constants.ts`). The elevator (`mode/src/elevator.ts`) needs `elevator` (`func_movelinear`),
-`elevator_motor` (`point_soundevent`) and the button `elvbtnl` sending `RunScriptInput elevator_call` to the script.
+`elevator_motor` (`point_soundevent`), `elevator_beacon` (`light_omni2`, server-side) and the button `elvbtnl` sending `RunScriptInput elevator_call` to the script. The helicopter needs `helicopter` (`prop_dynamic` with
+the clips `landing`, `idle` and `takeoff`).
 
 ## API findings (probed 2026-12-18, `mode/src/probe.ts`, cheat commands `probe_*`)
 
@@ -132,7 +137,9 @@ On the test map `vip_lab` (1 human + bots, listen server) and on `as_oilrig`:
   HUD VIP panel and escape banner (Brazilian client); escape in the remake's wider zone. On 2026-12-21: the HUD seen
   by a T (VIP panel names the VIP), the zone hint for a T in the zone, both hidden under the scoreboard; three CTs
   with the two non-VIP CTs killed (round runs on to the timeout, T win), and the VIP passing to the next CT.
-- Not yet: other HUD scales and languages.
+  On 2026-12-22: the round clock guard (full round, real timeout, back to the engine's clock once both teams fill), and
+  an escape by the pad's stair with the helicopter flying off.
+- Not yet: other HUD scales and more languages; the final VIP model.
 - Not possible: bots playing the objective. A bot VIP wanders like any CT bot (watched for a whole round: it never
   went toward the helipad). cs_script has no call that moves or steers a bot (only `IsBot`, `OnBotControl`), and
   the console's bot movement commands are cheats. Bots defend and hunt as usual; a human CT is picked as VIP first.

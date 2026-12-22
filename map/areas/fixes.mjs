@@ -1,4 +1,4 @@
-// Shape fixes from docs/design.md §2 that are not part of a rebuilt area (docs/design.md §2).
+// Shape fixes from docs/design.md §2 that are not part of a rebuilt area.
 // Each fix lists the original cells it replaces (REGIONS) and the operations that take their place.
 // Usage: node map/areas/fixes.mjs <out dir>   → args_fixes.json
 import fs from 'node:fs';
@@ -35,7 +35,7 @@ ops.push({ op: 'add_mesh', name: 'moon pool landing edge', shape: { shape: 'box'
 ops.push({ op: 'add_entity', classname: 'point_nav_walkable', origin: [270, -500, -911] });
 // 3. Ladders to stairs (gameplay-risks 2.2). A stair runs along the ladder's wall, its top step beside the ladder top,
 // so players step across onto the upper floor; the ladder stays. Only ladders with a free footprint get one here
-// (found by measuring the geometry); the others wait for their area's rebuild (docs/decisions.md).
+// (found by measuring the geometry); no other ladder is on a main route (docs/design.md §2).
 // 3a. Basement ladder at (980, -1034), lower deck -656 to the Basement gallery -512: stair to its east.
 ops.push({ op: 'add_mesh', name: 'basement ladder stair', shape: { shape: 'stairs', mins: [996, -1092, -656], maxs: [1156, -1028, -512], steps: 9, rise: '-x' }, material: M.stair });
 

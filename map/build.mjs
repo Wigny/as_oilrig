@@ -10,6 +10,10 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const [, , facesPath, cellsPath, outDir] = process.argv;
 if (!outDir) throw new Error('usage: node map/build.mjs <faces.json> <cells.json> <out dir>');
 
+// Start empty: dressing.mjs keeps clear of every package it finds here, so one left by an earlier run would move props.
+fs.mkdirSync(outDir, { recursive: true });
+for (const f of fs.readdirSync(outDir)) if (/^args_.*\.json$/.test(f)) fs.rmSync(path.join(outDir, f));
+
 const regions = [];
 const helipad = await import('./areas/helipad.mjs');
 regions.push(helipad.REGION);

@@ -1,4 +1,4 @@
-// Outside (the main deck, -144) in CS2 style, first pass (docs/design.md §7): the layout, the
+// Outside (the main deck, -144) in CS2 style (docs/design.md §7): the layout, the
 // buildings and every route stay; what changes is how the deck reads.
 // 1. Railings: the original's caution bars on 4x4 posts become the stock Nuke pipe railing, with one smooth clip per
 //    run at the railing's height (still jumpable, as in 1.6).

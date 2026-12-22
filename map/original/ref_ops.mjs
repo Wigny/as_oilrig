@@ -40,7 +40,7 @@ const FAMILY = [
   [/^glass/, 'ref_glass'],
   [/^!water/, 'ref_water'],
 ];
-// The remake's first look: each family takes the stock CS2 material picked in docs/assets.md.
+// Each family's stock CS2 material (docs/assets.md), where no area palette repaints it (palettes.mjs).
 // The reference copy keeps the flat colours (prefix "world"), so the two can be told apart.
 const STOCK = {
   ref_hull_light: 'materials/metal/hr_metal/hr_metal_panel_001.vmat',
