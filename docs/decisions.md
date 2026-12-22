@@ -126,7 +126,7 @@ first-person hands with pistol and knife, the defuse kit, body shots, a one-bull
   starting on the lower band so seams line up round a room.
 - **A flat wall has one owner** (2026-12-22, `ownership.mjs`): the area boxes cut across rooms, so paint changed mid-wall.
   Each continuous flat wall takes the area holding most of it; colour changes only at corners, columns and openings.
-- **Ceilings have their own material** (2026-12-22): see assets.md.
+- **Ceilings have their own material** (2026-12-22), and wall controls hang clear of the lower band's top at 48.
 
 ## Decisions: light and sound
 
