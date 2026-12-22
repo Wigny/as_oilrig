@@ -38,6 +38,13 @@ roof and back down (the 1.6 stuck spot is gone). The Basement "walkway" at 48 he
 
 ## Log
 
+### 2026-12-22
+
+- **The GPU machine** (Claude). Radeon RX 6600 (hardware ray tracing), so the lighting can be baked here. The MCP stays on
+  upstream e1be853 without `dev/cs2-map-mcp-renderer.patch`: the patch only adds the dx11 fallback the laptop needed.
+  Working addon `as_oilrig_dev`. The map inputs were made again from this machine's CS 1.6 and all 23 packages
+  generate; nothing is built in CS2 here yet.
+
 ### 2026-12-21
 
 - **Working addon `as_oilrig_dev` on the next PC** (Claude, 2026-12-21). The MCP's `map_build(name, "release")` writes
