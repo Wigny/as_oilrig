@@ -110,7 +110,24 @@ function equipVip(p: CSPlayerPawn): void {
   p.SetHealth(RULES.vipHealth);
   p.SetArmor(RULES.vipArmor);
   p.SetHasHelmet(RULES.vipHelmet);
+  void dressVip(p);
+}
+
+/**
+ * The model goes on only once every client has it: a round can start seconds after the map loads, and a player whose
+ * model is still loading crashes CS2 (docs/mode.md). Until then the VIP keeps the CT look.
+ */
+async function dressVip(p: CSPlayerPawn): Promise<void> {
+  let waited = false;
+  while (!modelPrecache?.IsLoadedForAll()) {
+    if (!modelPrecache) precacheModel();
+    if (!waited) log('VIP model still loading: waiting');
+    waited = true;
+    await Instance.Delay(0.1);
+    if (!p.IsValid() || !p.IsAlive() || slotOfPawn(p) !== vipSlot) return;
+  }
   p.SetModel(RULES.vipModel);
+  if (waited) log('VIP model loaded: put on');
 }
 
 /**

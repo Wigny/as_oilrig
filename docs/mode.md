@@ -87,7 +87,7 @@ Re-run after a CS2 update that touches cs_script.
 |---|---|
 | `SetArmor(200)` | Holds and absorbs normally; helmet via `SetHasHelmet` |
 | Armor, model, loadout at respawn | All reset → the kit is applied in `OnPlayerReset` |
-| `SetModel` on a player | Works on a live pawn; precache first (`Instance.Precache`, as Valve's `mdlchange.js`) |
+| `SetModel` on a player | Works on a live pawn, but only once `CSPrecache.IsLoadedForAll()` is true: a round can start seconds after the map loads, and a model still loading crashes every client (`Serialized nonresident asset`). The mode waits, and the VIP keeps the CT look until then |
 | Replace the loadout | `DestroyWeapons` + `GiveNamedItem` |
 | Reserve ammo | Counted in magazines; can be lowered, not raised past the default |
 | Buy event | None. `OnWeaponPickup` fires for bought, spawn and picked-up weapons; `IsBuyMenuOpen` was false at buy time |
