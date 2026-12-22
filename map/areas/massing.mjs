@@ -16,7 +16,7 @@ const MIN_TOP = -120, STEP = 8, MIN_RUN = 64, DEPTH = 14, OUT = 6, BRACKET = 160
 export function massing({ cellsPath, carved = [], skip = [] }) {
   const cells = loadCells(cellsPath, carved);
   const solid = (p) => solidAt(cells, p);
-  const skipped = (p) => skip.some((b) => p[0] > b[0][0] && p[0] < b[1][0] && p[1] > b[0][1] && p[1] < b[1][1]);
+  const skipped = (p) => skip.some((b) => p.every((v, k) => v > b.mins[k] && v < b.maxs[k]));   // rooms: a landing is no roof edge
   const ops = [], seen = new Set();
   const box = (name, lo, hi) => ops.push({ op: 'add_mesh', name, shape: { shape: 'box', mins: lo.map(Math.round), maxs: hi.map(Math.round) }, material: BEAM, options: VISUAL });
   for (const c of cells) {
@@ -50,7 +50,7 @@ export function massing({ cellsPath, carved = [], skip = [] }) {
       };
       for (let t = c.lo[ax] + STEP / 2; t < c.hi[ax]; t += STEP) {
         const q = (dz, off) => { const p = [0, 0, top + dz]; p[ax] = t; p[fx] = fv + s * off; return p; };
-        const open = !solid(q(8, -4)) && !solid(q(-8, 6)) && !solid(q(-48, 6)) && !solid(q(8, 6)) && !skipped(q(0, 0));
+        const open = !solid(q(8, -4)) && !solid(q(-8, 6)) && !solid(q(-48, 6)) && !solid(q(8, 6)) && !skipped(q(-4, 6));
         if (open) { if (!run) run = [t - STEP / 2, t + STEP / 2]; else run[1] = t + STEP / 2; }
         else flush();
       }

@@ -120,8 +120,8 @@ for (const [face, plane, positions, top] of PILASTERS) {
 for (const [face, plane, from, to, top] of BELTS) {
   const d = face[1] === '+' ? 1 : -1;
   const [a, b] = [plane, plane + d * 6].sort((p, q) => p - q);
-  const mins = face[0] === 'x' ? [a, from, top - BELT_H] : [from, a, top - BELT_H];
-  const maxs = face[0] === 'x' ? [b, to, top] : [to, b, top];
+  const mins = face[0] === 'x' ? [a, from, top - BELT_H] : [from, a, top - BELT_H];   // the top 1 under the cladding's, never in its plane
+  const maxs = face[0] === 'x' ? [b, to, top - 1] : [to, b, top - 1];
   box('deck wall belt', mins, maxs, M.beam, VISUAL);
 }
 

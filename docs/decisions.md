@@ -40,6 +40,15 @@ roof and back down (the 1.6 stuck spot is gone). The Basement "walkway" at 48 he
 
 ### 2026-12-22
 
+- **First baked light, and fill lamps where it was black** (Claude). The bake takes about 2 minutes here (probes, lightmap
+  volume round the rig, cubemaps). SideHall, the lower Stairwell and the CT corridor came out nearly black: the hanging
+  lamps sit on a grid that misses narrow rooms. `map/areas/fill.mjs` now estimates the direct light on 1161 indoor
+  walkable spots and adds stock ceiling fittings where a spot gets too little: 490 dim spots became 53 with 38
+  fittings, the rest duct mouths and corners. Work lamps went from 3800 K to 4300 K and 1000 to 1600 lumens (rust
+  turned every room orange), the sun from 1.8 to 2.4.
+- **Overlapping faces** (Claude; from `check_map`). The roof fascia was also drawn inside the stairwell tower (a landing
+  is no roof edge), belts and door frames shared planes with the cladding, and one SideHall lamp hung twice in the
+  same place. Fixed in the generators.
 - **The helicopter: our own model rather than a CS:GO one** (Claude, after the owner asked; the owner can overrule).
   CS2 ships one helicopter, the news one already ruled out. CS:GO had two more, by Valve's file lists:
   `props_vehicles/helicopter_rescue` (animated) and Danger Zone's `props_survival/helicopter/blackhawk`. The shapes

@@ -144,10 +144,10 @@ export function lineInteriors({ cellsPath, boxes, skip = [], carved = [], palett
 // Hanging lights on a grid over an area: at each grid point with open floor below (found by scanning down from
 // each of fromZ, one height or a list) and a ceiling within reach, a caged bell light on a cable from the ceiling (visual) and its light.
 // Returns map_edit operations. grid: {x: [x0, x1, step], y: [y0, y1, step]}.
-export function hangLights({ cells, grid, fromZ: fromZs, boxes, skip = [], temperature = 3800, range = 340 }) {
+export function hangLights({ cells, grid, fromZ: fromZs, boxes, skip = [], temperature = 4300, range = 340 }) {
   const L = 'models/props/de_nuke/hr_nuke/nuke_light_fixture/';
   const ops = [];
-  const done = new Set();
+  const done = [];
   const inside = (p) => boxes.some((b) => inBox(p, b)) && !skip.some((b) => inBox(p, b));
   for (const fromZ of [].concat(fromZs)) for (let x = grid.x[0]; x <= grid.x[1]; x += grid.x[2]) {
     for (let y = grid.y[0]; y <= grid.y[1]; y += grid.y[2]) {
@@ -162,14 +162,14 @@ export function hangLights({ cells, grid, fromZ: fromZs, boxes, skip = [], tempe
       // Clear of walls: the fitting needs 24 free around it under the ceiling.
       if ([[24, 0], [-24, 0], [0, 24], [0, -24]].some(([dx, dy]) => solidAt(cells, [x + dx, y + dy, ceil - 20]))) continue;
       const top = Math.round(ceil), lamp = Math.max(Math.min(top - 16, Math.round(floor) + 220), top - 256);
-      const key = [x, y, Math.round(floor)].join();
-      if (done.has(key)) continue;
-      done.add(key);
+      // The scans of two heights land up to a step apart on the same floor: one lamp, not two in each other.
+      if (done.some((d) => d[0] === x && d[1] === y && Math.abs(d[2] - floor) < 16)) continue;
+      done.push([x, y, floor]);
       // Cable from the lamp up to the ceiling, in the stock lengths (each piece spans its origin up by its length).
       let z = lamp;
       for (const len of [64, 32, 16, 8]) while (top - z >= len) { ops.push({ op: 'add_model', model: L + `nuke_bell_light_cable${len}.vmdl`, origin: [x, y, z], angles: [0, 0, 0], keyvalues: { solid: 0 } }); z += len; }
       ops.push({ op: 'add_model', model: L + 'nuke_bell_light.vmdl', origin: [x, y, lamp], angles: [0, 0, 0], keyvalues: { solid: 0 } });
-      ops.push({ op: 'add_light', kind: 'ceiling', origin: [x, y, lamp - 34], temperature, brightness: 'normal', range: Math.max(range, lamp - floor + 160), model: false });
+      ops.push({ op: 'add_light', kind: 'ceiling', origin: [x, y, lamp - 34], temperature, brightness: 1600, range: Math.max(range, lamp - floor + 160), model: false });
     }
   }
   return ops;

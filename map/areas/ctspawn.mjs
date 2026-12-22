@@ -125,7 +125,7 @@ for (const [x, y] of [[40, 0], [40, 220], [250, 0], [250, 220], [500, -90]]) {
 for (const [x, y, top] of [[40, -100, -400], [40, 200, -400], [250, -100, -400], [250, 100, -400], [500, -170, -528], [480, 280, -528]]) {
   model(`${LIGHT}nuke_bell_light_cable16.vmdl`, [x, y, top - 16], [0, 0, 0], false);
   model(`${LIGHT}nuke_bell_light.vmdl`, [x, y, top - 16], [0, 0, 0], false);
-  ops.push({ op: 'add_light', kind: 'ceiling', origin: [x, y, top - 50], temperature: 3800, brightness: 'normal', range: 340, model: false });
+  ops.push({ op: 'add_light', kind: 'ceiling', origin: [x, y, top - 50], temperature: 4300, brightness: 1600, range: 340, model: false });
 }
 
 // ---- 5. Furniture (clear of the 15 CT spawns at -372 and -640, and of every doorway) ----

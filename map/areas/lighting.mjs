@@ -44,6 +44,8 @@ export function probes() {
     out.push(probe('probe_' + name.toLowerCase(), a, b, '24.0', '1', 2048));
   }
   out.push(probe('probe_rig', RIG[0], RIG[1], '48.0', '-1', 8192));
+  // Baked light at full resolution on the rig only: without this volume the sea and the ship share it.
+  out.push({ op: 'add_mesh', name: 'lightmap resolution', shape: { shape: 'box', mins: RIG[0], maxs: RIG[1] }, material: 'materials/tools/toolslightmapres.vmat' });
   return out;
 }
 

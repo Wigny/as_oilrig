@@ -43,7 +43,7 @@ const roofs = await import('./areas/roofs.mjs');
 regions.push(...roofs.REGIONS);
 console.log(`roofs: ${roofs.write(outDir)} ops`);
 const massing = await import('./areas/massing.mjs');
-console.log(`massing: ${massing.write(outDir, { cellsPath, carved })} fascia runs`);
+console.log(`massing: ${massing.write(outDir, { cellsPath, carved, skip: halls.BOXES })} fascia runs`);
 const seaview = await import('./areas/seaview.mjs');
 console.log(`seaview: ${seaview.write(outDir)} ops`);
 const silhouette = await import('./areas/silhouette.mjs');
@@ -68,6 +68,8 @@ console.log(`scenes: ${scenes.write(outDir, { cellsPath, carved, factsPath })} p
 const dressing = await import('./areas/dressing.mjs');
 dressing.write(outDir, { cellsPath, carved, navPath: path.join(here, '..', 'reference', 'nav_areas.json'),
   factsPath });
+const fillLamps = await import('./areas/fill.mjs');
+fillLamps.write(outDir, { cellsPath, carved, navPath: path.join(here, '..', 'reference', 'nav_areas.json') });
 const signs = await import('./areas/signs.mjs');
 console.log(`signs: ${signs.write(outDir, { cellsPath, carved })}`);
 // Wear with a cause, from everything placed above.

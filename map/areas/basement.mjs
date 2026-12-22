@@ -56,7 +56,7 @@ function frame(cells, skip) {
     for (const [a, b, z] of runs(1, x, BOX.mins[1], BOX.maxs[1])) {
       box('basement girder flange', [x - 5, a, z - 2], [x + 5, b, z]);
       box('basement girder web', [x - 1, a, z - 12], [x + 1, b, z - 2]);
-      box('basement girder flange', [x - 5, a, z - 14], [x + 5, b, z - 12]);
+      box('basement girder flange', [x - 5, a, z - 14.5], [x + 5, b, z - 12]);
     }
   // purlins: channels along x, just over the girders' bottom flange; each carries a pipe pair on hanger rods
   // 22 and 30 under it (a service rack: water and air), still ~170 over the floor, out of any jump's reach.

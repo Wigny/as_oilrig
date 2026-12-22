@@ -116,7 +116,8 @@ for (const y of [-1700, -1600, -1430]) box('side ceiling rib', [328 + LINE, y - 
 const frame = (ax, plane, a, b) => {
   for (const s of [-1, 1]) {
     const p0 = s < 0 ? plane - 2 : plane, p1 = s < 0 ? plane : plane + 2;
-    const parts = [[a - 4, a, F, DOOR_TOP + 4], [b, b + 4, F, DOOR_TOP + 4], [a - 4, b + 4, DOOR_TOP, DOOR_TOP + 4]];
+    const E = 0.5;   // the frame stands this far into the opening, so it never shares a plane with the lining's ends
+    const parts = [[a - 4, a + E, F, DOOR_TOP + 4], [b - E, b + 4, F, DOOR_TOP + 4], [a - 4, b + 4, DOOR_TOP - E, DOOR_TOP + 4]];
     for (const [u0, u1, z0, z1] of parts) {
       if (ax === 0) box('side door frame', [p0, u0, z0], [p1, u1, z1], M.steelDark, VISUAL);
       else box('side door frame', [u0, p0, z0], [u1, p1, z1], M.steelDark, VISUAL);

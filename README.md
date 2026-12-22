@@ -65,9 +65,9 @@ node map/original/bsp_cells.mjs <as_oilrig.bsp> <work>/oilrig_cells.json
 node map/build.mjs <work>/oilrig_faces.json <work>/oilrig_cells.json <cs2-map-mcp>/my/maps/as_oilrig
 ```
 
-Then apply the 23 packages in this order (`original0`, `entities`, `helipad`, `fixes`,
+Then apply the 24 packages in this order (`original0`, `entities`, `helipad`, `fixes`,
 `outside`, `interiors`, `side`, `ctspawn`, `basement`, `halls`, `exterior`, `roofs`, `massing`, `silhouette`,
-`seaview`, `sounds`, `sky`, `lighting`, `storm`, `scenes`, `dressing`, `signs`, `wear`) with `map_edit` on a map
+`seaview`, `sounds`, `sky`, `lighting`, `storm`, `scenes`, `dressing`, `fill`, `signs`, `wear`; for a baked build also `probes`, last) with `map_edit` on a map
 `as_oilrig` made with `map_create`'s `basic` template (not `empty`: `sky` and `lighting` update the template's own
 sky, sun, fog and post-process volume by id) in the working addon, and build. On a new PC name the working addon `as_oilrig_dev` (MCP setting `addon`,
 and `CS2_ADDON=as_oilrig_dev` for `npm run deploy`): the MCP's release step writes the Workshop addon `as_oilrig`. The materials the map made with the MCP (`materials/mcp/*`: the rig
