@@ -11,6 +11,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { areaAt, AREAS, CEILING, deckAt, DECKS, ROOF } from '../areas/palettes.mjs';
 import { uvOf } from '../areas/materials.mjs';
+import { loadCells } from '../areas/lining.mjs';
+import { handBuilt, wallOwner } from '../areas/ownership.mjs';
 
 const [, , facesPath, cellsPath, outDir, replacedPath, prefix = 'world', spawnFixPath] = process.argv;
 const spawnFix = spawnFixPath ? JSON.parse(fs.readFileSync(spawnFixPath, 'utf8')) : { remove_t: [], add_t: [] };
@@ -70,6 +72,7 @@ const AREA_WALL = new Set(['ref_hull_light', 'ref_hull_dark', 'ref_moss', 'ref_t
 const AREA_FLOOR = new Set(['ref_rust', 'ref_deck', 'ref_concrete', 'ref_hull_light', 'ref_hull_dark', 'ref_moss', 'ref_tech', 'ref_red']);
 // Ceilings: every family but the grates, caution trims, lamps and ducts. No floor tread overhead.
 const AREA_CEILING = new Set([...AREA_FLOOR, 'ref_beam', 'ref_roof']);
+const owner = textured ? wallOwner(loadCells(cellsPath, replaced), handBuilt(replaced.filter((r) => /^side/i.test(r.name || '')))) : null;
 let repainted = 0, blended = 0, meshN = 0;
 const AREA_MATS = new Set([...AREAS.flatMap((a) => [a.walls, a.floor]), ...DECKS.map((d) => d.floor), ROOF]);
 const areaFace = (fc) => AREA_MATS.has(fc.material);
@@ -138,7 +141,10 @@ for (const g of cellModels) {
         const ar = areaAt(fc.map((x, k) => x + n[k] * 8));
         const fam = famOf(f.tex);
         if (ar && n[2] > 0.7 && AREA_FLOOR.has(fam)) fmat = ar.floor;
-        else if (ar && Math.abs(n[2]) < 0.3 && AREA_WALL.has(fam)) fmat = ar.walls;
+        else if (ar && Math.abs(n[2]) < 0.3 && AREA_WALL.has(fam)) {
+          const ax = Math.abs(n[0]) > 0.999 ? 0 : Math.abs(n[1]) > 0.999 ? 1 : -1;
+          fmat = ((ax >= 0 && owner(ax, Math.sign(n[ax]), P[0][ax], fc[1 - ax], fc[2])) || ar).walls;
+        }
         // Overhead, and the undersides of stairs and ramps. Topside only above the deck, and any tread: the hull's bottom stays bare steel.
         else if (n[2] < -0.3 && f.tex !== 'sky' && f.tex !== 'nodraw' && (ar || fc[2] > -140 || fam === 'ref_deck') && AREA_CEILING.has(fam)) fmat = ar ? ar.ceiling : CEILING;
         else if (ar && n[2] >= 0.3 && n[2] <= 0.7 && AREA_WALL.has(fam)) fmat = ar.walls;   // steep slopes read as walls

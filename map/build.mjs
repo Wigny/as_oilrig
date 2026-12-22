@@ -34,12 +34,15 @@ const ct = await import('./areas/ctspawn.mjs');
 regions.push(...ct.REGIONS);
 console.log(`ctspawn: ${ct.write(outDir)} ops`);
 // Areas lined from the original's cells (lining.mjs): never inside the rooms rebuilt by hand.
-const handBuilt = [{ mins: [-112, -256, -660], maxs: [624, 384, -150] }, ...side.REGIONS];
+const { handBuilt: handRooms, wallOwner } = await import('./areas/ownership.mjs');
+const { loadCells } = await import('./areas/lining.mjs');
+const handBuilt = handRooms(side.REGIONS);
 const carved = regions.filter((r) => !r.cell);
+const owner = wallOwner(loadCells(cellsPath, carved), handBuilt);
 const basement = await import('./areas/basement.mjs');
-console.log(`basement: ${basement.write(outDir, { cellsPath, carved, skip: handBuilt })} ops`);
+console.log(`basement: ${basement.write(outDir, { cellsPath, carved, skip: handBuilt, owner })} ops`);
 const halls = await import('./areas/halls.mjs');
-console.log(`halls: ${halls.write(outDir, { cellsPath, carved, skip: [...handBuilt, basement.BOX] })} ops`);
+console.log(`halls: ${halls.write(outDir, { cellsPath, carved, skip: [...handBuilt, basement.BOX], hand: handBuilt, owner })} ops`);
 const exterior = await import('./areas/exterior.mjs');
 const { AREAS } = await import('./areas/palettes.mjs');
 console.log(`exterior: ${exterior.write(outDir, { cellsPath, carved, skip: [...handBuilt, ...AREAS] })} ops`);

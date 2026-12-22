@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { lineInteriors, hangLights, loadCells, solidAt } from './lining.mjs';
-import { area } from './palettes.mjs';
+import { area, AREAS } from './palettes.mjs';
 
 export const REGIONS = [];
 // The Basement's own paint comes from palettes.mjs (every place distinguishable).
@@ -92,8 +92,8 @@ function frame(cells, skip) {
   return ops;
 }
 
-export function write(outDir, { cellsPath, carved, skip }) {
-  const ops = lineInteriors({ cellsPath, boxes: [BOX], skip, carved });
+export function write(outDir, { cellsPath, carved, skip, owner }) {
+  const ops = lineInteriors({ cellsPath, boxes: AREAS, skip, carved, owner, only: (a) => a.name === 'Basement' });
   const cells = loadCells(cellsPath, carved);
   // The main deck (-656) and the gallery (-512): lights every 256, offset off the 1.6 grid of walls.
   ops.push(...hangLights({ cells, grid: { x: [-40, 1340, 230], y: [-1080, -200, 230] }, fromZ: [-620, -480], boxes: [BOX], skip }));

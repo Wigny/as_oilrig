@@ -60,7 +60,8 @@ export const solidAt = (cells, p) => cells.some((c) => p[0] > c.lo[0] && p[0] < 
   && c.planes.every(({ n, d }) => dot(n, p) - d < -0.5));
 
 // paletteAt(front, back): optional; picks the palette from the points in front of and behind a face (null: not lined).
-export function lineInteriors({ cellsPath, boxes, skip = [], carved = [], paletteAt = null, decals = true }) {
+// owner + only: the area each flat wall belongs to (ownership.mjs), and which of them this call lines.
+export function lineInteriors({ cellsPath, boxes, skip = [], carved = [], paletteAt = null, owner = null, only = () => true, decals = true }) {
   const cells = loadCells(cellsPath, carved);
   const inside = (p) => boxes.some((b) => inBox(p, b)) && !skip.some((b) => inBox(p, b));
   const ops = [];
@@ -107,7 +108,9 @@ export function lineInteriors({ cellsPath, boxes, skip = [], carved = [], palett
             if (solidAt(cells, at((ua + ub) / 2, (za + Math.min(zb, za + 64)) / 2, 32))) continue;
             const floor = solidAt(cells, at((ua + ub) / 2, za - 4));
             const mid = at((ua + ub) / 2, (za + Math.min(zb, za + 64)) / 2);
-            const P = paletteAt ? paletteAt(mid, at((ua + ub) / 2, (za + Math.min(zb, za + 64)) / 2, -4)) : boxes.find((b) => inBox(mid, b))?.palette || DEFAULT_PALETTE;
+            const mine = owner && owner(ax, sign, plane, (ua + ub) / 2, mid[2]);
+            if (owner && (!mine || !only(mine))) continue;
+            const P = mine ? mine.palette : paletteAt ? paletteAt(mid, at((ua + ub) / 2, (za + Math.min(zb, za + 64)) / 2, -4)) : boxes.find((b) => inBox(mid, b))?.palette || DEFAULT_PALETTE;
             if (!P) continue;
             // Panels start on the band of the floor under them, the bands on the floor: seams line up all round a room.
             let base = za;
@@ -119,7 +122,7 @@ export function lineInteriors({ cellsPath, boxes, skip = [], carved = [], palett
               lo[ax] = sign > 0 ? plane : plane - depth; hi[ax] = sign > 0 ? plane + depth : plane;
               lo[ux] = ua; hi[ux] = ub;
               const ref = `lining${refN++}`;
-              ops.push({ op: 'add_mesh', name: 'interior lining', ref, shape: { shape: 'box', mins: lo, maxs: hi }, material: mat });
+              ops.push({ op: 'add_mesh', name: mine ? `lining ${mine.name}` : 'interior lining', ref, shape: { shape: 'box', mins: lo, maxs: hi }, material: mat });
               const uv = uvOf(mat, mat === P.band ? base : base + BAND_H);
               if (uv) ops.push({ op: 'set_uv', id: '@' + ref, mode: 'world', ...uv });
               if (tint) ops.push({ op: 'texture_faces', id: '@' + ref, faces: 'all', mesh_tint: tint });
