@@ -9,7 +9,7 @@ style.
 
 **Status:** in development, not published. The VIP mode works and its in-game tests pass. Every area has its CS2 pass
 (structure, linings, props, signs, wear, scenes), with sky, storm, sea, sounds and the radar; all nine ladders walk
-and nav-link; bots play full rounds. Our own helicopter lands and takes off. Not yet: the baked lighting, our own VIP model, the owner's open points in docs/decisions.md, publishing.
+and nav-link; bots play full rounds. Our own helicopter lands and takes off. Not yet: the owner's open points in docs/decisions.md, publishing.
 
 ## Documents
 

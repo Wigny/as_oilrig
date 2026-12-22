@@ -250,7 +250,7 @@ Instance.OnPlayerReset(({ player }) => {
   const slot = slotOfPawn(player);
   if (slot === undefined) return;
   if (slot === vipSlot && player.GetTeamNumber() === TEAM_CT) { equipVip(player); return; }
-  // Keep the VIP look unique: a CT who owns the VIP agent gets the default CT model.
+  // Keep the VIP look unique: last round's VIP goes back to the default CT model.
   if (player.GetTeamNumber() === TEAM_CT && player.GetModelName() === RULES.vipModel) player.SetModel(DEFAULT_CT_MODEL);
 });
 

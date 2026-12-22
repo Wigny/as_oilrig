@@ -7,7 +7,7 @@ export const RULES = {
   vipHelmet: true,
   vipPistol: 'weapon_usp_silencer',                // 1.6: USP
   vipReserveMags: 2,                               // 1.6: 12 + 24 rounds; the API counts spare magazines
-  vipModel: 'agents/models/ctm_diver/ctm_diver_varianta.vmdl',
+  vipModel: 'models/oilrig/vip/vip.vmdl',
   vipEscapeBonus: 2500,                            // 1.6: $2500 to the VIP who escapes
   winMoney: 3500,                                  // team money for a round win
 } as const;

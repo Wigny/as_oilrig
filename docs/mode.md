@@ -12,7 +12,7 @@ Stock rules (round time, freeze time, friendly fire, ...) stay the server's own 
 | VIP | 1 random living CT per round, a human first (a bot only when no human is on CT), not last round's VIP when another CT can take it. No VIP in warmup |
 | VIP kit | 100 HP, 200 armor + helmet, knife + USP-S with 2 spare magazines (the API counts magazines and can't exceed the default) |
 | VIP limits | Can't buy (money held), can't pick up weapons |
-| VIP look | Diver agent `ctm_diver_varianta`; another CT wearing it gets the default CT model so the VIP stays unique |
+| VIP look | Our own model `models/oilrig/vip/vip.vmdl` on CS2's agent skeleton; last round's VIP goes back to the default CT model |
 | Escape | Fixed zone beside the helicopter on the helipad: the VIP touching `vip_escape` → CT win |
 | VIP killed | T win (any cause: enemy, fall, world, team-kill, disconnect, team change) |
 | Elimination | Wiping the other team wins (an empty team never counts as eliminated) |
@@ -112,7 +112,7 @@ script's strings read, not run):
   convars. So a Workshop item can ship its own server cfg (not needed here).
 - VIP can't buy: per-player CT buy zones moved with the players (more moving parts than our money hold). VIP pickup:
   the same `ToggleCanBePickedUp` input as ours. HUD: Valve's stylesheets and classes, edge anchoring, engine state
-  classes, stock `#tokens` through dialog variables (adopted). VIP: the same diver agent. Bot takeover off (ours on).
+  classes, stock `#tokens` through dialog variables (adopted). VIP: the diver agent. Bot takeover off (ours on).
 - Their rules differ from 1.6 (several VIPs, Five-SeveN and heavy armor, random helicopter landing with a timer before
   escape is possible); the remake keeps the 1.6 rules.
 - Their helicopter is CS:GO's Black Hawk brought over, flying in and out, with L4D2 helicopter sounds.

@@ -21,8 +21,7 @@ Superseded decisions are removed (git history has them).
 1. **VIP look.** The 1.6 VIP's outfit (shirt, black armour vest, cargo trousers, gloves) redone in CS2's style. Not
    dressed for the rig: CS2's characters aren't map-based (players pick their agents), and the 1.6 VIP was the same
    on every as_ map, so the VIP is one generic character that could serve any VIP map. Our own model on CS2's
-   skeleton (Blender); until then the diver agent, kept unique by switching any other CT wearing it to the default CT
-   model. Open only to confirm.
+   skeleton (`map/models/vip`), with a sculpted, bearded face. Open only to confirm.
 2. **Helipad**: the deck colour (green; real helidecks are green or grey); whether the net should let players fall (1.6
    had rails on two sides); whether the second way up (the stair) changes the feel too much (easy to move).
 3. **Publishing**: MacMan's permission and credit (MacMan, and Agent Orange for the 1.6 helicopter); the existing
@@ -40,6 +39,12 @@ roof and back down (the 1.6 stuck spot is gone). The Basement "walkway" at 48 he
 
 ### 2026-12-22
 
+- **The VIP's face sculpted again** (owner: the first one didn't fit CS2; Claude: how). Beside CS2's Professionals the
+  first face was a smooth mannequin with its details painted on. Now the character is in the shape: heavy knitted brow,
+  hooded eyes, cheekbones, folds, square jaw, a short beard greying at the chin and a faded crop. The game head has about
+  6,000 points instead of 2,100 and one texture island. No headset: it hid the face's outline.
+- **`vip.vmdl` isn't committed** (Claude). Its hitboxes, constraints and skeleton have to equal the game's own, so it is
+  written from Valve's decompiled agent on this machine; our meshes, textures and scripts are committed.
 - **Our own storm sky** (Claude; the owner: sunset on one side, storm on the other). Graded to 1.6's `blue` from a CC0 photo
   (ambientCG EveningSkyHDRI030B), replacing Cobblestone's sunset. Seen in game on a baked build. Open: a faint orange line on
   the storm-side sea horizon; lowering and widening the sea's probe did not remove it.
@@ -361,6 +366,4 @@ roof and back down (the 1.6 stuck spot is gone). The Basement "walkway" at 48 he
 - **Classic 1.6 rules** (owner): random CT VIP with 200 armor and the USP, no buying or pickups, one fixed escape zone;
   timeout is a T win; eliminations win for both teams.
 - **The mode follows Valve's Rush script structure** (Claude). (mode.md)
-- **VIP model: the diver agent** (Claude): no stock CT agent looks civilian; the diver has the most distinct silhouette
-  and fits a rig at sea. See open item 1.
 - **Scripts deployed by `npm run deploy`** (Claude): they hot-reload in a running CS2.

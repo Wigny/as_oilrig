@@ -1,6 +1,6 @@
 // Deploys the mode into the CS2 addon and compiles it:
 //   - bundled scripts dist/*.js -> maps/scripts/as_oilrig/*.js (-> .vjs_c)
-//   - every file under ../addon -> same path in the addon content folder; layouts, styles, materials, post-processing
+//   - every file under ../addon -> same path in the addon content folder; layouts, styles, materials, models, post-processing
 //     and sound events are compiled, resource/ also goes to the game folder
 //   node tools/deploy.mjs [name ...]      (default: every dist/*.js; addon files always)
 // Each dist/<name>.js becomes content/csgo_addons/<addon>/maps/scripts/as_oilrig/<name>.js, which a point_script
@@ -48,11 +48,15 @@ for (const n of ['as_oilrig_radar', 'as_oilrig_lower_radar']) {   // generated, 
     process.exit(1);
   }
 }
+if (!existsSync(join(addonSrc, 'models/oilrig/vip/vip.vmdl'))) {        // generated from the game's own agent, not committed
+  console.error('vip.vmdl is missing: run map/models/vip/export.py first (usage in its header)');
+  process.exit(1);
+}
 for (const f of walk(addonSrc)) {
   const d = join(contentRoot, relative(addonSrc, f));
   mkdirSync(dirname(d), { recursive: true });
   copyFileSync(f, d);
-  if (/\.(xml|css|vmat|vpost|vsndevts)$/.test(f)) targets.push(d);   // images and includes are resolved by the compiler
+  if (/\.(xml|css|vmat|vmdl|vpost|vsndevts)$/.test(f)) targets.push(d);   // images and includes are resolved by the compiler
   if (relative(addonSrc, f).startsWith('resource')) {                 // plain text the game reads as it is (the radar's overview)
     const g = join(cs2, 'game/csgo_addons', ADDON, relative(addonSrc, f));
     mkdirSync(dirname(g), { recursive: true });

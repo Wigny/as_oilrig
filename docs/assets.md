@@ -232,4 +232,6 @@ What stock lacks, and how it is covered (design.md §5 for where outside models 
 7. **Sea surface:** no open-ocean material made for CS2 is confirmed. Test `anubis_water_coast` against our own `material_create(kind="water")`.
 8. **Stormy sunset sky:** our own, from ambientCG's EveningSkyHDRI030B (CC0), graded by `map/sky/grade_sky.py` (done; design.md §3).
 9. **Moss/algae on wet steel near the water:** no stock blend found. Make a `material_variant`/blend.
+   **Our own VIP** (`map/models/vip`) starts from CC0 work: Blender Studio's human base meshes (the realistic male) and,
+   for the skin's soft tones, the MakeHuman community's base mesh and skins02 (jartur69's middle-aged Slavic male).
 10. **Prop look checks:** every prop above still needs a look before it is placed.
