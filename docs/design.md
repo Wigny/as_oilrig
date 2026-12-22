@@ -151,8 +151,8 @@ purple glow in `lf`, sea painted below. Too low-res to reuse; rebuilt in CS2 qua
 otherwise built from a CC0 photo). The CS2 sun follows that sky: low (10–15°), warm orange, long shadows, against a
 deep blue-purple ambient (1.6: 38 56 130). Open: which world direction `ft` faces (check in 1.6 with `cl_showpos 1`).
 No main sightline looks straight into the sun. Below deck: dark, a cyan-blue light (0 153 244) in the moon pool, warm
-work lights elsewhere. Status: sky `sky_cbble_sunset` (Cobblestone's sunset: purple-blue clouds, a pink-orange band
-over an open horizon), picked in game against five other stock skies; sun at yaw 154 (the sky's bright spot), 12° up,
+work lights elsewhere. Status: our own sky (`map/sky/grade_sky.py`, graded from a CC0 photo): silver-lit cloud with a
+thin red band and the sun on one side, closed indigo storm with one violet gap on the other; sun at yaw 154 (the sky's bright spot), 12° up,
 warm (255 176 120), ambient 96 104 176 (`map/areas/sky.mjs`). Seen in preview lighting only; to judge again in a
 baked build.
 

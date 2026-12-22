@@ -230,6 +230,6 @@ What stock lacks, and how it is covered (design.md §5 for where outside models 
    own meshes (done). **Life rings:** the stock Nuke one (done). **A distant rig:** none; not made.
 6. **Moon-pool riser:** our own cylinder with flanges (done).
 7. **Sea surface:** no open-ocean material made for CS2 is confirmed. Test `anubis_water_coast` against our own `material_create(kind="water")`.
-8. **Stormy sunset sky:** not confirmed. Compare the candidates in game. The fallback is a sky built from a CC0 photo (design.md §3).
+8. **Stormy sunset sky:** our own, from ambientCG's EveningSkyHDRI030B (CC0), graded by `map/sky/grade_sky.py` (done; design.md §3).
 9. **Moss/algae on wet steel near the water:** no stock blend found. Make a `material_variant`/blend.
 10. **Prop look checks:** every prop above still needs a look before it is placed.

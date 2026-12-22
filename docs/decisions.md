@@ -40,6 +40,9 @@ roof and back down (the 1.6 stuck spot is gone). The Basement "walkway" at 48 he
 
 ### 2026-12-22
 
+- **Our own storm sky** (Claude; the owner: sunset on one side, storm on the other). Graded to 1.6's `blue` from a CC0 photo
+  (ambientCG EveningSkyHDRI030B), replacing Cobblestone's sunset. Seen in game on a baked build. Open: a faint orange line on
+  the storm-side sea horizon; lowering and widening the sea's probe did not remove it.
 - **First baked light, and fill lamps where it was black** (Claude). The bake takes about 2 minutes here (probes, lightmap
   volume round the rig, cubemaps). SideHall, the lower Stairwell and the CT corridor came out nearly black: the hanging
   lamps sit on a grid that misses narrow rooms. `map/areas/fill.mjs` now estimates the direct light on 1161 indoor

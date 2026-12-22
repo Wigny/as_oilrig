@@ -47,8 +47,9 @@ export function probes() {
   // The moon pool's water, between the Basement's volume and the sea: water outside every volume is black.
   out.push(probe('probe_moonpool', [140, -800, -1130], [820, -360, -780], '24.0', '1', 2048, [480, -580, -850]));
   // The open sea, lit and reflecting from a point over the water: outside every volume it is black, and in the rig's it
-  // reflected the room the rig's cubemap was taken in.
-  out.push(probe('probe_sea', [-14000, -14000, -1000], [14000, 14000, -600], '108.0', '-2', 16000, [3600, -2600, -650]));
+  // reflected the room the rig's cubemap was taken in. Low over the water and wider than the sea: from higher up, the
+  // sea's far rim reflected what is under the cubemap's horizon, an orange line against the dark storm.
+  out.push(probe('probe_sea', [-14900, -14900, -1000], [14900, 14900, -600], '108.0', '-2', 16000, [3600, -2600, -860]));
   out.push(probe('probe_rig', [RIG[0][0], RIG[0][1], -900], RIG[1], '48.0', '-1', 8192, [1300, -700, 200]));   // over the open deck
   // Baked light at full resolution on the rig only: without this volume the sea and the ship share it.
   out.push({ op: 'add_mesh', name: 'lightmap resolution', shape: { shape: 'box', mins: RIG[0], maxs: RIG[1] }, material: 'materials/tools/toolslightmapres.vmat' });
