@@ -20,6 +20,9 @@ decals for wear.
 the rig paints (white, yellow, orange, deck green), lamp faces, glass, crates, water and the swimming sign; `mcp_decals/`
 the stencilled place names.
 
+**Texture scale** (`map/areas/materials.mjs`): every tiling material is shown at the tile size measured on Valve's own maps;
+a new material needs a line there, or it falls back to the tool's 0.25 units per texel, up to 16 times too large.
+
 Learnt the hard way:
 - Mesh tint shows only on `hr_metal` panels and `hr_metal_corrugated_001b_tint`, multiplied over their own colour.
 - Cache's red trim (`_wear_blend_01a`) has no second layer: no worn patches on it.

@@ -7,6 +7,7 @@
 //   boxes: [{mins, maxs}] the interior volumes to line (a face is lined where the space in front of it is in one);
 //   skip: boxes never lined (rooms rebuilt by hand); carved: the regions whose cells the remake leaves out.
 import fs from 'node:fs';
+import { uvOf } from './materials.mjs';
 
 // Default look; an area box may carry its own `palette` so no two areas read the same (docs/decisions.md 2026-12-19:
 // every place distinguishable, Vertigo-like). A palette: { panel, band, panelTint?, bandTint?, blend? }. Tints are mesh
@@ -108,6 +109,9 @@ export function lineInteriors({ cellsPath, boxes, skip = [], carved = [], palett
             const mid = at((ua + ub) / 2, (za + Math.min(zb, za + 64)) / 2);
             const P = paletteAt ? paletteAt(mid, at((ua + ub) / 2, (za + Math.min(zb, za + 64)) / 2, -4)) : boxes.find((b) => inBox(mid, b))?.palette || DEFAULT_PALETTE;
             if (!P) continue;
+            // Panels start on the band of the floor under them, the bands on the floor: seams line up all round a room.
+            let base = za;
+            if (!floor) for (let z = za - 4; z > za - 320; z -= 4) if (solidAt(cells, at((ua + ub) / 2, z))) { base = z + 2; break; }
             const face = (sign > 0 ? '+' : '-') + 'xy'[ax];
             const piece = (depth, zz0, zz1, mat, tint, blend) => {
               if (zz1 - zz0 < 1) return;
@@ -116,6 +120,8 @@ export function lineInteriors({ cellsPath, boxes, skip = [], carved = [], palett
               lo[ux] = ua; hi[ux] = ub;
               const ref = `lining${refN++}`;
               ops.push({ op: 'add_mesh', name: 'interior lining', ref, shape: { shape: 'box', mins: lo, maxs: hi }, material: mat });
+              const uv = uvOf(mat, mat === P.band ? base : base + BAND_H);
+              if (uv) ops.push({ op: 'set_uv', id: '@' + ref, mode: 'world', ...uv });
               if (tint) ops.push({ op: 'texture_faces', id: '@' + ref, faces: 'all', mesh_tint: tint });
               if (blend && /blend/.test(mat) && ub - ua >= 48 && zz1 - zz0 >= 32) ops.push({ op: 'paint_blend', id: '@' + ref, faces: face, cell: 64, rule: ['bottom', 'corners', 'noise'], radius: 80, seed: Math.floor(hash(lo, hi) * 1000) });
             };

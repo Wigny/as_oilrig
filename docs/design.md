@@ -209,7 +209,8 @@ wall, above head height or out of reach. No new cover in a fight lane without a 
 | Rails and hull | Life rings; crane, flare boom, lifeboats (section 4) |
 | Sea (`seaview.mjs`) | A supply ship about 9000 out, three buoys |
 
-After adding any, run `dev/check_props.mjs` (props that clip or float).
+After adding any, run `dev/check_props.mjs` (props that clip or float). `dev/camera_views.mjs` gives the fixed cameras for before
+and after pictures.
 
 **Where props come from:** stock first. Where stock has nothing, in this order: a free model that looks like CS2's
 own (CC0 first, CC-BY with credit; licence checked, imported through ModelDoc), a Workshop asset only with its
@@ -245,6 +246,7 @@ hand in Hammer: change a generator and rebuild.
   spawns, ladders, elevator, kill zone, escape trigger, buy zones and the mode's entities.
 - **`oilrig_ref`**, the 1:1 reference copy, is built the same way with flat colours, for measuring. Local only, never
   committed or released: its geometry is MacMan's work.
+- **Materials.** `materials.mjs` sets every material's scale in a last pass over the packages.
 - **Water** is a closed mesh with a water material (a fall into it is survived); a single face only renders.
 
 | Area | How it is made |

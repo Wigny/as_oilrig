@@ -10,6 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { areaAt, AREAS, deckAt, DECKS, ROOF } from '../areas/palettes.mjs';
+import { uvOf } from '../areas/materials.mjs';
 
 const [, , facesPath, cellsPath, outDir, replacedPath, prefix = 'world', spawnFixPath] = process.argv;
 const spawnFix = spawnFixPath ? JSON.parse(fs.readFileSync(spawnFixPath, 'utf8')) : { remove_t: [], add_t: [] };
@@ -138,7 +139,7 @@ for (const g of cellModels) {
         else if (!ar && n[2] > 0.7 && fc[2] >= -40 && (fam === 'ref_roof' || fam === 'ref_hull_light' || fam === 'ref_hull_dark')) fmat = ROOF;
         if (fmat !== mat) repainted++;
       }
-      if (ring.length >= 3) faces.push({ vertices: ring, material: fmat, ...(textured ? { uv: { mode: 'world', scale: 'auto' } } : {}) });
+      if (ring.length >= 3) faces.push({ vertices: ring, material: fmat, ...(textured ? { uv: { mode: 'world', ...(uvOf(fmat) ?? {}) } } : {}) });
     }
     if (faces.length < 4) { skipped++; return; }
     const lo = [0, 1, 2].map((k) => Math.min(...vertices.map((v) => v[k])));

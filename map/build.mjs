@@ -79,3 +79,5 @@ console.log(`signs: ${signs.write(outDir, { cellsPath, carved })}`);
 // Wear with a cause, from everything placed above.
 const wear = await import('./areas/wear.mjs');
 wear.write(outDir, { factsPath });
+const { fitScales } = await import('./areas/materials.mjs');
+console.log(`texture scales: ${fitScales(outDir)} meshes`);

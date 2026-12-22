@@ -115,6 +115,16 @@ first-person hands with pistol and knife, the defuse kit, body shots, a one-bull
 - **The sea** (2026-12-21) is Valve's water shader, opaque, with our own wave maps. No whitecaps or hull foam: stock ways
   showed nothing, and the waterline is out of sight.
 
+- **Visual overhaul: four earlier rules changed** (owner, 2026-12-22). Work goes room by room, Middle first, then stops for
+  the owner's review.
+  - Hand-made final art is allowed, in separate prefabs a rebuild never overwrites. The generators keep the structure.
+  - One neutral base (off-white and grey steel) on the whole rig and one accent colour per zone (doors, stripes, pipes,
+    signs), instead of a full palette per area; the buildings topside are muted.
+  - Fewer props, in groups with a purpose; some walls stay bare. This replaces "no room left empty".
+  - The three stock families stay, plus one painted-steel set of our own with wear.
+- **Texture scale is Valve's own** (2026-12-22): tile sizes measured on Nuke, Train and Cache (`materials.mjs`), wall panels
+  starting on the lower band so seams line up round a room.
+
 ## Decisions: light and sound
 
 - **Baked light with fill lamps** (2026-12-22). `fill.mjs` estimates the light on every indoor walkable spot and adds stock
