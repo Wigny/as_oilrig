@@ -62,18 +62,18 @@ for (const [name, cx, cy, z, yaw] of CRATES) {
   for (const z of [-1040, -880]) ops.push({ op: 'add_mesh', name: 'moon pool riser flange', shape: { shape: 'cylinder', center: [x, y], radius: 17, z0: z, z1: z + 6, sides: 16 }, material: MAT.rusted });
 }
 
-// Middle is the rig's machine hall (docs/design.md §5): a pipe bundle runs along its south wall (face y -1192, from
-// the west wall at x -576 to the east end at -144), three lines on brackets 116 to 140 over the main floor (-656),
-// standing 10 to 30 off the wall, with a valve on the middle line. Visual only: above head height and no collision.
+// Middle is the rig's machine hall (docs/design.md §5): a pipe bundle runs along its west wall (face x -576),
+// three lines on brackets 140 to 164 over the main floor (-656), 10 to 30 off the wall, with a valve on the middle
+// line. The other walls are the elevator's: its platform fills x -448..-88 from the south wall on. Visual only.
 {
-  const Y = -1192, FLOOR = -656, VIS = { physicsType: 'none' };
+  const X = -576, FLOOR = -656, VIS = { physicsType: 'none' };
   const tube = (r) => Array.from({ length: 8 }, (_, i) => [r * Math.cos((Math.PI * i) / 4), r * Math.sin((Math.PI * i) / 4)]);
-  const lines = [[10, 116, 3.5, ACCENT.Middle], [20, 128, 5, MAT.paintWhite], [30, 140, 4, MAT.darkSteel]];
+  const lines = [[10, 140, 3.5, ACCENT.Middle], [20, 152, 5, MAT.paintWhite], [30, 164, 4, MAT.darkSteel]];
   for (const [off, h, r, material] of lines)
-    ops.push({ op: 'add_mesh', name: 'middle pipe', shape: { shape: 'extrude', profile: tube(r), start: [-568, Y + off, FLOOR + h], end: [-152, Y + off, FLOOR + h], caps: true }, material, options: VIS });
-  for (let x = -540; x <= -160; x += 96)
-    ops.push({ op: 'add_mesh', name: 'middle pipe bracket', shape: { shape: 'box', mins: [x - 1.5, Y, FLOOR + 108], maxs: [x + 1.5, Y + 36, FLOOR + 111] }, material: MAT.galvanised, options: VIS });
-  ops.push({ op: 'add_model', model: 'models/props/de_nuke/hr_nuke/metal_pipe_001/metal_pipe_001b_valve.vmdl', origin: [-356, Y + 20, FLOOR + 128], angles: [0, 0, 0], keyvalues: { solid: 0 } });
+    ops.push({ op: 'add_mesh', name: 'middle pipe', shape: { shape: 'extrude', profile: tube(r), start: [X + off, -1190, FLOOR + h], end: [X + off, -836, FLOOR + h], caps: true }, material, options: VIS });
+  for (let y = -1160; y <= -850; y += 96)
+    ops.push({ op: 'add_mesh', name: 'middle pipe bracket', shape: { shape: 'box', mins: [X, y - 1.5, FLOOR + 132], maxs: [X + 36, y + 1.5, FLOOR + 135] }, material: MAT.galvanised, options: VIS });
+  ops.push({ op: 'add_model', model: 'models/props/de_nuke/hr_nuke/metal_pipe_001/metal_pipe_001b_valve.vmdl', origin: [X + 20, -1016, FLOOR + 152], angles: [0, 90, 0], keyvalues: { solid: 0 } });
 }
 
 export function write(outDir) {

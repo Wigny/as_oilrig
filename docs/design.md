@@ -202,7 +202,7 @@ wall, above head height or out of reach. No new cover in a fight lane without a 
 |---|---|
 | All interiors, deckhouse walls (`dressing.mjs`) | By the place's theme: panels, fuse boxes, meters, signs, clocks, plans and extinguishers on the walls; lockers, cabinets, shelves and barrels against them; machinery only in big rooms' corners |
 | Main deck (`outside.mjs`) | Crates where 1.6 had them and two as cover, pipe runs, caged bulkhead lamps |
-| Middle | A three-line pipe bundle with a valve along the south wall; an electrical repair and a control seat (`scenes.mjs`) |
+| Middle (`scenes.mjs`) | Groups with a purpose: the elevator's hydraulic power unit with its line, switchgear and valve; the operator's station; an electrical repair; gas bottles under their sign; a maintenance bay; a crew point. Pipe bundle on the west wall. Random dressing only as small wall gear, most walls bare |
 | Basement | The generator (cover), girders and purlins, pipe racks on hangers, fluorescent fittings, gas bottles |
 | Moon pool | Riser, moored rescue boat, floor hatch, drums, pontoon |
 | CTSpawn (`ctspawn.mjs`) | Crew lockers, mess table, shelving, a changing corner |

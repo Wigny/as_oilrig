@@ -62,7 +62,8 @@ const K = {
 // often), so no wall repeats the one next to it.
 const MECH = ['powerbox', 'panelBig', 'panel', 'fuseTall', 'caution', 'extinguisher', 'buttons', 'acbox', 'meterBox', 'valve', 'fuseDeep', 'clipboard'];
 const THEMES = {
-  Middle: { wall: MECH, stand: ['shelf', 'bottles', 'barrel', 'cabinet', 'bucket'], corner: ['machine', 'drum', 'crate'] },
+  // Finished rooms: scenes.mjs places everything that stands; here only small wall gear, and most walls stay bare.
+  Middle: { share: 0.3, wall: ['fuse', 'extinguisher', 'meterBox', 'acbox', 'fuseSmall'] },
   Basement: { wall: ['powerbox', 'panel', 'fuse', 'caution', 'acbox', 'extinguisher', 'gasMeter', 'valve', 'vent', 'fuseDeep', 'meterBox'], stand: ['shelf', 'barrel', 'bottles', 'bin', 'bucket'], corner: ['machine', 'generator', 'drum', 'crate'] },
   BackHall: { wall: ['fuse', 'fuseTall', 'panelSmall', 'plans', 'extinguisher', 'caution', 'vent', 'fuseSmall', 'meterBox', 'clipboard'], stand: ['lockers', 'shelf', 'locker', 'bucket'] },
   LongHall: { wall: ['panel', 'plans', 'panelSmall', 'clock', 'authorised', 'extinguisher', 'plans2', 'firstAid', 'clipboard', 'vent', 'fuseSmall'], stand: ['cabinet', 'lockers', 'computer'] },
@@ -142,7 +143,7 @@ export function dressing({ cellsPath, carved = [], navPath, pkgDir, factsPath = 
         const pick = (list, seed) => list.map((k) => [k, (used[place + k] || 0) * (HALF.has(k) ? 2 : 1) + hash(seed, k)]).sort((x, y) => x[1] - y[1]).map((x) => x[0]);
         if (T.corner && (sideWall(u - 44) || sideWall(u + 44))) tries.push(...pick(T.corner, r).slice(0, 2));
         if (T.stand && r < 0.45) tries.push(...pick(T.stand, r).slice(0, 2));
-        if (r < 0.8) tries.push(...pick(T.wall, r).slice(0, 3));
+        if (r < (T.share ?? 0.8)) tries.push(...pick(T.wall, r).slice(0, 3));
         let placed = null;
         for (const key of tries) {
           const k = K[key];

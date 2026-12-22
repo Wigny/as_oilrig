@@ -14,6 +14,7 @@ first-person hands with pistol and knife, the defuse kit, body shots, a one-bull
   approaches within 25 % of each other, 45-55 % CT wins; round time (start at 2:30) and cover on the pad follow from it.
   Bots can't play the VIP, so win rates need people.
 - Frame time on a low-end PC.
+- Rolling Middle's finish out to the other rooms (after its review). Known then: Basement's girder fluorescents cast no light.
 
 **3. Not tested, needs other people or settings**
 - The CT-spawn ceiling boost (two players). It should be impossible with CS2's collision.
@@ -128,6 +129,10 @@ first-person hands with pistol and knife, the defuse kit, body shots, a one-bull
   Each continuous flat wall takes the area holding most of it; colour changes only at corners, columns and openings.
 - **The kit is drawn over the cells, not built instead of them** (2026-12-22): modules that replaced the original's cells would
   change collision and timings. Nothing in it stands out more than 5, and no deck edge or purlin reaches into the elevator's shaft.
+- **Fewer props, each with a reason** (2026-12-22): a finished room's standing props are groups that say what is done there,
+  within 60 of a wall where a lane passes: the repair's cable reel stood in the lane to BackHall.
+- **The elevator's button has a call panel** (2026-12-22): the wall's lining had covered the button, so nothing showed where to
+  press and use could not reach it.
 - **One rig, one accent per zone** (2026-12-22): panels, bands and steel are the same neutral set in every room; only the
   stripe, pipes and door frames change colour. Trim sheets never tile on a wall. Bare rust only below z -700.
 - **Ceilings have their own material** (2026-12-22), and wall controls hang clear of the lower band's top at 48.

@@ -263,7 +263,9 @@ for (const [mi, e] of Object.entries(modelEnt)) {
   if (e.classname === 'func_button' && e.targetname === 'elvbtnl') {
     // The mode script runs the cycle (mode/src/elevator.ts): 1.6 timing, the motor sound only while moving, and it backs
     // off from a player under the car instead of pinning them.
-    eops.push({ op: 'add_button', targetname: 'elvbtnl', mins: b.mins, maxs: b.maxs, wait: 1, targets: [
+    eops.push({ op: 'add_button', targetname: 'elvbtnl', mins: b.mins, maxs: [b.maxs[0], b.maxs[1] + 5, b.maxs[2]],   // out through the wall's lining
+      texture: MAT.invisible,   // what players see is the call panel over it (scenes.mjs)
+      wait: 1, targets: [
       { name: 'vip_mode_script', input: 'RunScriptInput', param: 'elevator_call' },
     ] });
   }
