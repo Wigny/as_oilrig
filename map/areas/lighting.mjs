@@ -16,7 +16,7 @@ import { MAT } from './materials.mjs';
 
 // Rooms from the nav places' extents (reference/nav_areas.json), padded to reach walls and ceilings.
 const ROOMS = [
-  ['Middle', [-575, -1225, -656], [25, -450, -143]],
+  ['Middle', [-575, -1225, -656], [25, -450, -124]],   // up to the elevator shaft's roof (32)
   ['Basement', [-100, -1125, -772], [1375, -150, -487]],
   ['BackHall', [-575, -1325, -770], [875, -875, -512]],
   ['LongHall', [-400, -650, -487], [1375, -125, -272]],

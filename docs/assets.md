@@ -39,7 +39,7 @@ Learnt the hard way:
 | Where | Stock kits |
 |---|---|
 | Railings, pipes, ladders' fittings | Nuke `metal_railing_001`, `metal_pipe_001`; Vertigo `railingstraight_128` |
-| Lamps | Nuke `nuke_light_fixture` (bell, fluorescent, twin spot), Overpass `cage_light_wall_1_lit`, generic `fluorescent_light_wall_48_a` |
+| Lamps, exit signs | Nuke `nuke_light_fixture` (bell, fluorescent, twin spot), `nuke_office_exit_001b`, `sign_fire_exit_right_001`, Overpass `cage_light_wall_1_lit`, generic `fluorescent_light_wall_48_a` |
 | Walls | Nuke electric panels, gas meter, vent slats, signs, clock, extinguishers; Overpass fuse boxes; generic electrical boxes and meters; Train blueprints |
 | Standing | Nuke lockers, file cabinets, machinery, supercomputer, snack machine, crates; Overpass shelf and generator; Train barrels; Dust propane tanks; Cache table and chairs; generic cable drum |
 | Roofs and outside | Train `acunit1`, generic antenna kit, Dust satellite dish, Nuke crane cab and life ring, `coop_inflatable_boat` |

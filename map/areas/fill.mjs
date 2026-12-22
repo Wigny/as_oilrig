@@ -30,11 +30,12 @@ function voxels(cells, boxes) {
 }
 
 export function fill(pkgDir, { cellsPath, carved, navPath }) {
-  const lamps = [], boxes = [], models = [];
+  const lamps = [], boxes = [], models = [], beams = [];
   for (const f of fs.readdirSync(pkgDir).filter((n) => /^args_.*\.json$/.test(n) && !/^args_(fill|original0|probes|lighting)\.json$/.test(n)))
     for (const o of JSON.parse(fs.readFileSync(path.join(pkgDir, f), 'utf8')).operations || []) {
       if (o.op === 'add_light' && !o.style && o.kind !== 'neon') lamps.push({ p: o.origin, lm: WORDS[o.brightness ?? 'normal'] ?? o.brightness });
       else if (o.op === 'add_model' && o.origin) models.push(o.origin);
+      else if (o.name === 'kit purlin') beams.push([0, 1, 2].map((k) => o.shape.vertices.map((v) => v[k])).map((v) => [Math.min(...v), Math.max(...v)]));
       else if (o.op === 'add_mesh' && o.shape?.shape === 'box' && !/tools/.test(o.material || '')) boxes.push(o.shape);
     }
   const solid = voxels(loadCells(cellsPath, carved), boxes);
@@ -67,7 +68,8 @@ export function fill(pkgDir, { cellsPath, carved, navPath }) {
     const lampZ = low ? top - 18 : Math.max(Math.round(s.floor) + 180, top - 256);
     return { x, y, top, low, lamp: { p: [x, y, lampZ], lm: LUMENS } };
   }).filter((c) => !solid(c.lamp.p) && [[36, 0], [-36, 0], [0, 36], [0, -36]].every(([dx, dy]) => !solid([c.x + dx, c.y + dy, c.lamp.p[2]]))
-    && models.every((m) => Math.hypot(m[0] - c.x, m[1] - c.y) > 44 || Math.abs(m[2] - c.lamp.p[2]) > 60));
+    && models.every((m) => Math.hypot(m[0] - c.x, m[1] - c.y) > 44 || Math.abs(m[2] - c.lamp.p[2]) > 60)
+    && !beams.some(([x, y, z]) => c.x > x[0] - 8 && c.x < x[1] + 8 && c.y > y[0] - 34 && c.y < y[1] + 34 && Math.abs(z[1] - c.top) < 12));
   const reach = candidates.map((c) => { const r = []; spots.forEach((s, i) => { if (s.e < MIN * 2) { const e = light(c.lamp, s.p); if (e > 0) r.push([i, e]); } }); return r; });
   for (;;) {
     let best = -1, gain = 0;

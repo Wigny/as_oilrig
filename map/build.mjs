@@ -46,6 +46,8 @@ console.log(`halls: ${halls.write(outDir, { cellsPath, carved, skip: [...handBui
 const { AREAS, FINISHED } = await import('./areas/palettes.mjs');
 const trim = await import('./areas/trim.mjs');
 console.log(`trim: ${trim.write(outDir, { cellsPath, carved, areas: FINISHED })} pieces`);
+const lamps = await import('./areas/lamps.mjs');
+console.log(`lamps: ${lamps.write(outDir, { rooms: FINISHED })} ops`);
 const exterior = await import('./areas/exterior.mjs');
 console.log(`exterior: ${exterior.write(outDir, { cellsPath, carved, skip: [...handBuilt, ...AREAS] })} ops`);
 const roofs = await import('./areas/roofs.mjs');

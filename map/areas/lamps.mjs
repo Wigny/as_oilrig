@@ -1,0 +1,70 @@
+// Lamps placed by purpose in the finished rooms (palettes.mjs FINISHED), instead of hangLights' even grid: exits first,
+// then the elevator, stairs and work spots. Each light sits in a visible stock fitting, and its colour says what it is
+// for: neutral and brightest at exits, cool over the elevator, warm on the stairs. fill.mjs then only checks that no
+// walkable spot is too dark. Fittings are visual only and hang between the kit's purlins (kit.mjs).
+import fs from 'node:fs';
+import path from 'node:path';
+
+const N = 'models/props/de_nuke/hr_nuke/nuke_light_fixture/';
+const WALL = 'models/generic/fluorescent_lights_01/fluorescent_light_wall_48_a.vmdl';
+const N2 = 'models/props/de_nuke/hr_nuke/';
+const EXIT = { lit: N2 + 'nuke_office_props/nuke_office_exit_001b.vmdl', right: N2 + 'signs/sign_fire_exit_right_001.vmdl' };
+const PURPOSE = {
+  exit: { temperature: 4000, brightness: 1300, range: 440 },
+  elevator: { temperature: 5400, brightness: 750, range: 480 },
+  shaft: { temperature: 5400, brightness: 3000, range: 760 },
+  stairs: { temperature: 3300, brightness: 950, range: 380 },
+  work: { temperature: 4000, brightness: 800, range: 380 },
+};
+
+// tube: [purpose, x, y, ceiling z, yaw]; bell: [purpose, x, y, ceiling z, lamp z]; wall: [purpose, x, y, z, yaw];
+// sign: [kind, x, y, z, yaw] (faces its yaw).
+export const LAMPS = {
+  Middle: {
+    // The way out to BackHall (south wall), and the ceiling before the doors to LongHall and the stairwell.
+    wall: [
+      ['exit', -516, -1188, -532, 90],
+      // The aisles beside the elevator, on the walls: nothing may hang in its shaft below the roof.
+      ['elevator', -573, -1110, -450, 0], ['elevator', -573, -900, -450, 0], ['elevator', 44, -1110, -440, 180], ['elevator', 44, -900, -440, 180],
+      // Under the first landing, by the operator's board.
+      ['work', -573, -790, -590, 0],
+      // Under the first flight, by the tool chest.
+      ['work', -278, -587, -582, 270],
+    ],
+    sign: [['lit', -516, -1187, -550, 90], ['right', -104, -587, -204, 270]],
+    // High bays under the shaft's roof, over the heads of anyone riding to the top.
+    bell: [['shaft', -360, -1110, 32, -14], ['shaft', -176, -1110, 32, -14], ['shaft', -360, -920, 32, -14], ['shaft', -176, -920, 32, -14]],
+    tube: [
+      ['exit', -8, -640, -160, 90],
+      // The lobby on the main deck, on the way out from the elevator.
+      ['work', -22, -1104, -20, 90], ['exit', -22, -912, -20, 90],
+      // Stairs: one over each landing, west and east, bottom to top.
+      ['stairs', -528, -630, -372, 0], ['stairs', -528, -800, -372, 90], ['stairs', -528, -800, -200, 90],
+      ['stairs', -240, -700, -288, 0], ['stairs', -240, -700, -160, 0],
+      // The floor under the first landing, and the landing's far end.
+      ['work', -144, -660, -472, 0], ['work', -48, -780, -472, 0], ['work', -48, -650, -288, 0],
+    ],
+  },
+};
+
+export function write(outDir, { rooms }) {
+  const ops = [], model = (m, origin, yaw) => ops.push({ op: 'add_model', model: m, origin, angles: [0, yaw, 0], keyvalues: { solid: 0 } });
+  const light = (purpose, kind, origin) => ops.push({ op: 'add_light', kind, origin, ...PURPOSE[purpose], model: false });
+  for (const { wall = [], sign = [], bell = [], tube = [] } of rooms.map((r) => LAMPS[r])) {
+    for (const [p, x, y, z, yaw] of wall) {
+      model(WALL, [x, y, z], yaw);
+      const t = (yaw * Math.PI) / 180;
+      light(p, 'ceiling', [x + Math.round(Math.cos(t) * 28), y + Math.round(Math.sin(t) * 28), z - 4]);
+    }
+    for (const [kind, x, y, z, yaw] of sign) model(EXIT[kind], [x, y, z], yaw);
+    for (const [p, x, y, top, yaw] of tube) { model(N + 'nuke_fluorescent_light_64.vmdl', [x, y, top - 8], yaw); light(p, 'ceiling', [x, y, top - 18]); }
+    for (const [p, x, y, top, lamp] of bell) {
+      let z = lamp;
+      for (const len of [64, 32, 16, 8]) while (top - z >= len) { model(`${N}nuke_bell_light_cable${len}.vmdl`, [x, y, z], 0); z += len; }
+      model(N + 'nuke_bell_light.vmdl', [x, y, lamp], 0);
+      light(p, 'ceiling', [x, y, lamp - 34]);
+    }
+  }
+  fs.writeFileSync(path.join(outDir, 'args_lamps.json'), JSON.stringify({ package: 'lamps', needs: [], operations: ops }));
+  return ops.length;
+}
