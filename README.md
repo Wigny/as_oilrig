@@ -77,11 +77,12 @@ with it, name `oilrig_helicopter`. The VIP is in `addon/models/oilrig/vip/`
 (`vip.vmdl`); deploy copies and compiles it with the rest.
 
 **5. The map.** `map_create` a map `as_oilrig` from the `basic` template, type competitive (not `empty`: `sky` and
-`lighting` update the template's own entities by id). Apply the 25 packages with `map_edit`, in this order:
+`lighting` update the template's own entities by id). Apply the 29 packages with `map_edit`, in this order (copy
+`addon/maps/prefabs/` into the addon first: `art` places those files):
 
 `original0`, `entities`, `helipad`, `fixes`, `outside`, `interiors`, `side`, `ctspawn`, `basement`, `halls`,
-`exterior`, `roofs`, `massing`, `silhouette`, `seaview`, `sounds`, `sky`, `lighting`, `storm`, `scenes`, `dressing`,
-`fill`, `signs`, `wear`, `probes`
+`trim`, `kit`, `lamps`, `exterior`, `roofs`, `massing`, `silhouette`, `seaview`, `sounds`, `sky`, `lighting`, `storm`,
+`scenes`, `dressing`, `fill`, `art`, `signs`, `wear`, `probes`
 
 Then `map_build` with `full` (baked light). In-game checks need the screen unlocked: CS2 draws nothing while it is
 locked.

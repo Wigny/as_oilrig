@@ -127,6 +127,8 @@ first-person hands with pistol and knife, the defuse kit, body shots, a one-bull
   starting on the lower band so seams line up round a room.
 - **A flat wall has one owner** (2026-12-22, `ownership.mjs`): the area boxes cut across rooms, so paint changed mid-wall.
   Each continuous flat wall takes the area holding most of it; colour changes only at corners, columns and openings.
+- **Hand-made art in prefabs** (2026-12-22): generators cannot place what looks casual, and hand edits in the map were lost on
+  every rebuild. One prefab per room, referenced and never written by the build.
 - **The kit is drawn over the cells, not built instead of them** (2026-12-22): modules that replaced the original's cells would
   change collision and timings. Nothing in it stands out more than 5, and no deck edge or purlin reaches into the elevator's shaft.
 - **Fewer props, each with a reason** (2026-12-22): a finished room's standing props are groups that say what is done there,

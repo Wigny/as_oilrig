@@ -85,6 +85,8 @@ dressing.write(outDir, { cellsPath, carved, navPath: path.join(here, '..', 'refe
   factsPath });
 const fillLamps = await import('./areas/fill.mjs');
 fillLamps.write(outDir, { cellsPath, carved, navPath: path.join(here, '..', 'reference', 'nav_areas.json') });
+const art = await import('./areas/art.mjs');
+console.log(`hand-made art: ${art.write(outDir, { addonDir: path.join(here, '..', 'addon'), rooms: FINISHED })} prefabs`);
 const signs = await import('./areas/signs.mjs');
 console.log(`signs: ${signs.write(outDir, { cellsPath, carved })}`);
 // Wear with a cause, from everything placed above.

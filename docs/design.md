@@ -241,8 +241,16 @@ hears where they stand.
 
 ## 7. How the map is built
 
-`map/build.mjs` writes 25 packages of map operations; README.md gives the steps and the order. Nothing is edited by
-hand in Hammer: change a generator and rebuild.
+`map/build.mjs` writes 29 packages of map operations; README.md gives the steps and the order.
+
+**Who owns what.** Generators own structure, linings, kit, lamps and prop groups: change the generator and rebuild, never
+edit those in the map. Hand-made art (cables, hoses, floor markings, things people left) lives in one prefab per finished
+room, `addon/maps/prefabs/e_art_<room>.vmap`: edit it in Hammer, or rebuild it with cs2map (`prefab_save`). `art.mjs` only
+places it; no script writes it.
+
+**Finished rooms** (`FINISHED` in `palettes.mjs`; Middle first, the rest after its review) also get `trim.mjs` (skirting, band
+cap, ceiling joint, bay strips, corner posts, door frames) and `kit.mjs` (stair cleats and stringers, deck-edge channels,
+purlins, column casings). Both are worked out from the cells and drawn only, so collision and routes stay the original's.
 
 - **The original's structure.** `map/original/bsp_cells.mjs` turns each solid BSP leaf into a convex cell (1046), and
   `ref_ops.mjs` places those that no rebuilt area replaces, in stock materials by area (`palettes.mjs`: walls, floor, ceiling), with the
