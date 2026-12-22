@@ -23,10 +23,9 @@ removed; git history has them.
 - The CT-spawn ceiling boost (two players). It should be impossible with CS2's collision.
 - The HUD at other scales and in more languages.
 
-**4. Release candidate**
-- Rebuild from a clean map with all 25 packages (the packages have moved about a dozen wall props since the last build); `check_map` and `visual_check`; a bot playtest.
-- `map_build("as_oilrig", "release")`, then test `as_oilrig/as_oilrig`: the mode loads, HUD, VIP model, helicopter lands and
-  takes off, sounds play.
+**4. Release candidate** (built and tested 2026-12-22: mode, HUD, VIP model, escape and takeoff, sounds, a bot match)
+- Rebuild it after the marks are fixed: `map_build("as_oilrig", "release", vis=false, bots=true)`; then start Workshop Tools
+  on it and run `lighting_build("as_oilrig/as_oilrig", cubemaps_only=true)`, or it has no reflections.
 - Workshop preview picture. Optional: a hand-painted radar, a loading screen picture.
 
 **5. For the owner to decide**
@@ -128,6 +127,8 @@ removed; git history has them.
 - **Water needs its own probe volume** (2026-12-22), whose origin lies in open space; props turn black otherwise.
 - **Fog takes the sky's colour in each direction** (2026-12-22), so the sea ends in the sky.
 - **Moving lights are server entities** (2026-12-21): CS2 lights are client-side by default and ignore inputs.
+- **Parent sound events are named `mcp.amb.*`** (2026-12-22): the release step copies only parents that start with `mcp.`;
+  under their old names (`amb.*`) they were left behind and every map sound was silent in the release.
 - **Area sounds are quiet 3D loops** (2026-12-19): Workshop Tools plays no soundscape, and room loops switch for everyone.
 
 ## Decisions: tools
@@ -135,6 +136,8 @@ removed; git history has them.
 - **A map build starts from an empty folder** (2026-12-22): `build.mjs` deletes its old packages first. Dressing keeps clear of
   every package it finds, so leftovers from an earlier run moved props and two runs differed.
 - **Radar in two layers** (2026-12-21), split at z -200 (`dev/radar.py`): one layer hid every room under the deck.
+- **The release is built without visibility data** (2026-12-22): on a map open on all sides that step never finished (stopped
+  after 30 and 10 minutes at the same point) and has little to hide: `map_build("as_oilrig", "release", vis=false, bots=true)`.
 - **Working addon `as_oilrig_dev`** (2026-12-21): the release step makes `as_oilrig` and refuses one it did not make.
 - **The original's geometry stays local** (2026-12-19): its cells are measurements and structure for the build, never
   committed, and `oilrig_ref` is never released.

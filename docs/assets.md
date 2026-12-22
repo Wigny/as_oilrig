@@ -16,7 +16,7 @@ What the remake is made of. Paths are stock CS2 unless marked as ours. The gener
 Outside the families: `train_cement_floor_01` (concrete), `hazardstrip001a` (caution stripes), rust, dirt and drain
 decals for wear.
 
-**Ours** (`addon/materials/`): `oilrig/` holds the sky, the sea, the moon pool water and the helicopter's sheet; `mcp/`
+**Ours** (`addon/materials/`): `oilrig/` holds the sky, the sea and its far surface, the moon pool water and the helicopter's sheet; `mcp/`
 the rig paints (white, yellow, orange, deck green), lamp faces, glass, crates, water and the swimming sign; `mcp_decals/`
 the stencilled place names.
 

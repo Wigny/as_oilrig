@@ -139,7 +139,7 @@ On the test map `vip_lab` (1 human + bots, listen server) and on `as_oilrig`:
   with the two non-VIP CTs killed (round runs on to the timeout, T win), and the VIP passing to the next CT.
   On 2026-12-22: the round clock guard (full round, real timeout, back to the engine's clock once both teams fill), and
   an escape by the pad's stair with the helicopter flying off.
-- Not yet: other HUD scales and more languages; the final VIP model.
+- Not yet: other HUD scales and more languages.
 - Not possible: bots playing the objective. A bot VIP wanders like any CT bot (watched for a whole round: it never
   went toward the helipad). cs_script has no call that moves or steers a bot (only `IsBot`, `OnBotControl`), and
   the console's bot movement commands are cheats. Bots defend and hunt as usual; a human CT is picked as VIP first.

@@ -2,7 +2,7 @@
 {
 	ambient_example.outdoors = 
 	{
-		base = "amb.soundscapeParent.base"
+		base = "mcp.amb.soundscapeParent.base"
 		enable_child_events = true
 		soundevent_01 = 
 		[
@@ -13,14 +13,14 @@
 	}
 	ambient_example.outdoors.wind = 
 	{
-		base = "amb.looping.stereo.base"
+		base = "mcp.amb.looping.stereo.base"
 		volume = 0.7
 		pitch = 0.8
 		vsnd_files_track_01 = "sounds/ambient/dust2/wind_sand_01.vsnd"
 	}
 	ambient_example.outdoors.airplanes = 
 	{
-		base = "amb.intermittent.randomAroundPlayer.base"
+		base = "mcp.amb.intermittent.randomAroundPlayer.base"
 		volume = 0.7
 		randomize_position_min_radius = 2000.0
 		randomize_position_max_radius = 3000.0
@@ -35,7 +35,7 @@
 	}
 	ambient_example.outdoors.birds = 
 	{
-		base = "amb.intermittent.atXYZ.base"
+		base = "mcp.amb.intermittent.atXYZ.base"
 		volume = 0.5
 		retrigger_interval_min = 1.0
 		retrigger_interval_max = 6.0
@@ -52,7 +52,7 @@
 	}
 	ambient_example.indoors = 
 	{
-		base = "amb.soundscapeParent.base"
+		base = "mcp.amb.soundscapeParent.base"
 		enable_child_events = true
 		dsp_preset = "reverb_9_mediumChamber"
 		soundevent_01 = 
@@ -64,13 +64,13 @@
 	}
 	ambient_example.indoors.background = 
 	{
-		base = "amb.looping.stereo.base"
+		base = "mcp.amb.looping.stereo.base"
 		volume = 0.1
 		vsnd_files_track_01 = "sounds/interior_01.vsnd"
 	}
 	ambient_example.indoors.rockfalls = 
 	{
-		base = "amb.intermittent.randomAroundPlayer.base"
+		base = "mcp.amb.intermittent.randomAroundPlayer.base"
 		volume = 0.7
 		randomize_position_min_radius = 500.0
 		randomize_position_max_radius = 1000.0
@@ -92,7 +92,7 @@
 	}
 	ambient_example.indoors.vent = 
 	{
-		base = "amb.looping.atXYZ.base"
+		base = "mcp.amb.looping.atXYZ.base"
 		volume = 0.2
 		position = [ 1136.0, 1392.0, 64.0 ]
 		vsnd_files_track_01 = "sounds/vent_01.vsnd"
@@ -102,7 +102,7 @@
 			[ 500.0, 1.0, 0.0, 0.0, 2.0, 3.0 ],
 		]
 	}
-	amb.base = 
+	mcp.amb.base = 
 	{
 		type = "csgo_mega"
 		mixgroup = "Amb_Common"
@@ -132,9 +132,9 @@
 			[ 0.297143, 1.0, 0.0, 0.0, 2.0, 3.0 ],
 		]
 	}
-	amb.intermittent.randomAroundPlayer.base = 
+	mcp.amb.intermittent.randomAroundPlayer.base = 
 	{
-		base = "amb.base"
+		base = "mcp.amb.base"
 		delay = 5.0
 		volume = 1.0
 		randomize_position_min_radius = 4000.0
@@ -164,9 +164,9 @@
 			[ 1.0, 1.0, 0.0, 0.0, 2.0, 3.0 ],
 		]
 	}
-	amb.intermittent.atXYZ.base = 
+	mcp.amb.intermittent.atXYZ.base = 
 	{
-		base = "amb.base"
+		base = "mcp.amb.base"
 		position = [ 0, 0, 0 ]
 		volume = 1.0
 		volume_random_min = -0.3
@@ -190,9 +190,9 @@
 			[ 2000.0, 0.0, -0.000526, -0.000526, 1.0, 1.0 ],
 		]
 	}
-	amb.looping.stereo.base = 
+	mcp.amb.looping.stereo.base = 
 	{
-		base = "amb.base"
+		base = "mcp.amb.base"
 		volume = 1.0
 		pitch = 1.0
 		distance_volume_mapping_curve = 
@@ -216,9 +216,9 @@
 			[ 300.0, 1.0, 0.0, 0.0, 2.0, 3.0 ],
 		]
 	}
-	amb.looping.atXYZ.base = 
+	mcp.amb.looping.atXYZ.base = 
 	{
-		base = "amb.base"
+		base = "mcp.amb.base"
 		volume = 1.0
 		position = [ 1135.96875, 1391.918457, 64.03125 ]
 		use_world_position = true
@@ -230,9 +230,9 @@
 			[ 1500.0, 0.0, -0.000667, -0.000667, 1.0, 1.0 ],
 		]
 	}
-	amb.soundscapeParent.base = 
+	mcp.amb.soundscapeParent.base = 
 	{
-		base = "amb.base"
+		base = "mcp.amb.base"
 		override_dsp_preset = true
 		dsp_preset = "reverb_22_outsideOpen"
 		enable_child_events = false
@@ -241,7 +241,7 @@
 	}
 	mcp.oil_hum = 
 	{
-		base = "amb.looping.atXYZ.base"
+		base = "mcp.amb.looping.atXYZ.base"
 		volume = 0.35
 		pitch = 1.0
 		vsnd_files_track_01 = "sounds/ambient/common/machines/generator_smooth_lp.vsnd"
@@ -263,7 +263,7 @@
 	}
 	mcp.oil_vent = 
 	{
-		base = "amb.looping.atXYZ.base"
+		base = "mcp.amb.looping.atXYZ.base"
 		volume = 0.22
 		pitch = 1.0
 		vsnd_files_track_01 = "sounds/ambient/nuke/vent_02.vsnd"
@@ -285,7 +285,7 @@
 	}
 	mcp.oil_drips = 
 	{
-		base = "amb.looping.atXYZ.base"
+		base = "mcp.amb.looping.atXYZ.base"
 		volume = 0.4
 		pitch = 1.0
 		vsnd_files_track_01 = "sounds/ambient/common/water/drip_loop1.vsnd"
@@ -307,7 +307,7 @@
 	}
 	mcp.oil_waves = 
 	{
-		base = "amb.looping.atXYZ.base"
+		base = "mcp.amb.looping.atXYZ.base"
 		volume = 0.5
 		pitch = 1.0
 		vsnd_files_track_01 = "sounds/ambient/common/water/light_waves_lp_01.vsnd"
@@ -329,7 +329,7 @@
 	}
 	mcp.oil_flare = 
 	{
-		base = "amb.looping.atXYZ.base"
+		base = "mcp.amb.looping.atXYZ.base"
 		volume = 0.6
 		pitch = 0.7
 		vsnd_files_track_01 = "sounds/ambient/common/fire/fire_med_loop1.vsnd"
@@ -351,7 +351,7 @@
 	}
 	mcp.oil_wind = 
 	{
-		base = "amb.looping.atXYZ.base"
+		base = "mcp.amb.looping.atXYZ.base"
 		volume = 0.3
 		pitch = 1.0
 		vsnd_files_track_01 = "sounds/ambient/common/wind/wind_tunnel1.vsnd"
@@ -373,7 +373,7 @@
 	}
 	mcp.oil_elevator = 
 	{
-		base = "amb.looping.atXYZ.base"
+		base = "mcp.amb.looping.atXYZ.base"
 		volume = 0.8
 		pitch = 1.3
 		vsnd_files_track_01 = "sounds/ambient/common/machines/generator_crude_lp.vsnd"
@@ -405,7 +405,7 @@
 	}
 	mcp.oil_groan = 
 	{
-		base = "amb.intermittent.atXYZ.base"
+		base = "mcp.amb.intermittent.atXYZ.base"
 		volume = 0.7
 		pitch = 1.0
 		vsnd_files_track_01 = 
@@ -434,7 +434,7 @@
 	}
 	mcp.oil_rotor = 
 	{
-		base = "amb.looping.atXYZ.base"
+		base = "mcp.amb.looping.atXYZ.base"
 		volume = 0.6
 		pitch = 1.0
 		vsnd_files_track_01 = "sounds/ambient/common/vehicles/hel1.vsnd"
@@ -456,7 +456,7 @@
 	}
 	mcp.oil_thunder = 
 	{
-		base = "amb.intermittent.atXYZ.base"
+		base = "mcp.amb.intermittent.atXYZ.base"
 		volume = 0.32
 		pitch = 1.0
 		vsnd_files_track_01 = 
