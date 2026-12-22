@@ -202,7 +202,7 @@ wall, above head height or out of reach. No new cover in a fight lane without a 
 | Roofs | AC units, antennas and dishes on the quarters (silhouette, out of reach) | Done: radio gear on the tower top; the 1.6 vent blocks are AC units on curbs |
 | Derrick | Floodlights, red aircraft warning light, ladder cage | Done: lattice crown on the tower roof, three warning lamps, three floodlights on the deck (`silhouette.mjs`). No ladder cage: the ladder is inside the shaft |
 | Helideck | Lights, net, markings; fire monitor and extinguisher station; windsock | Done (fire station at the approach, windsock outside the net) |
-| Helicopter | Block-out stand-in until our own model | Needs a model |
+| Helicopter | Block-out stand-in until our own model (`map/models/helicopter.py`) | Modelled and textured; not animated or seen in CS2 yet |
 | Crane, flare boom, lifeboats, riser | See section 4 | Done |
 | CTSpawn (quarters) | Original's crates → stock; lockers, table, notice board, first-aid box against walls | Done: crates, crew lockers, mess table, shelving, pipes, signs (`ctspawn.mjs`) |
 | Middle | Original's crates → stock; machinery, pumps, pipe bundles, valves against walls | Done: crates, a three-line pipe bundle with a valve along the south wall, machine-room kit on the walls (shelves, gas bottles, drums; no corner wide enough for a machine with 224 free in front) |

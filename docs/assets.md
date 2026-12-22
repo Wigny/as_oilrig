@@ -223,7 +223,7 @@ Fog: no asset is needed. Use `env_volumetric_fog_controller` / `env_cubemap_fog`
 What stock lacks, and how it is covered (design.md §5 for where outside models may come from):
 
 1. **Derrick:** no lattice derrick in stock. Built from our own I-beam meshes on the original's shaft (done).
-2. **SAR helicopter:** our own model (Blender), with landing and take-off animation; a block-out stand-in until then.
+2. **SAR helicopter:** our own model (`map/models/helicopter.py`, textures baked); its landing and take-off animation is still to do, and a block-out stands in until it has been seen in CS2.
 3. **Helipad markings:** none in stock; painted as our own materials on meshes (done).
 4. **Offshore crane:** no pedestal crane; built from a pedestal, the Nuke cab and our own lattice boom (done).
 5. **Flare boom, lifeboats and davits:** none in stock; our own meshes (done). **Life rings, buoys, a supply ship, a

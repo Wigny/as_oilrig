@@ -47,8 +47,16 @@ roof and back down (the 1.6 stuck spot is gone). The Basement "walkway" at 48 he
   metalness maps, so every material would be redone; the Black Hawk is a military type, not the original's Wessex; the
   files need an old CS:GO install; and no Valve rule on reusing them was found. Judged from file lists, not from the
   models themselves. Ours is `map/models/helicopter.py`, a Blender script: a Wessex-type rescue helicopter, about
-  22,000 triangles, first draft (no panel lines, wear or animation yet, not seen in CS2). The block-out stays in the
-  map until it is finished.
+  25,000 triangles. No animation yet and not seen in CS2; the block-out stays in the map until it has been.
+- **The helicopter's surface** (Claude; owner: "cs2 look, not plastic-y"). One 4096 texture sheet baked from the model by
+  the same script into `addon/materials/oilrig/helicopter/` (colour, normal, roughness; metalness and occlusion at
+  half size): panel seams and rivets, dented sheet, chips to primer and metal, soot behind the exhausts, streaks and
+  grime, gloss that varies. Bake again after any change of shape.
+- **The helicopter's shape** (Claude; the owner supplied the references). Two Sketchfab Wessex models were looked at in
+  the site's viewer for proportions only: "Wessex" by manilov.ap (CC Attribution) and "Westland Wessex HCC.4" by mgg8
+  (CC0, whose page says it was made with AI help and is approximate). Nothing was downloaded or copied. Ours became shorter in
+  the nose, with the cockpit just ahead of the mast, a low tapering tail boom on a short tail wheel, a lower swept fin
+  and stacked exhausts. The cabin door stays on the left, the escape zone's side.
 - **The GPU machine** (Claude). Radeon RX 6600 (hardware ray tracing), so the lighting can be baked here. The MCP stays on
   upstream e1be853 without `dev/cs2-map-mcp-renderer.patch`: the patch only adds the dx11 fallback the laptop needed.
   Working addon `as_oilrig_dev`. The map inputs were made again from this machine's CS 1.6 and all 23 packages
