@@ -13,10 +13,12 @@ export const ART = {
 
 export function write(outDir, { addonDir, rooms }) {
   const used = rooms.map((r) => ART[r]).filter(Boolean);
-  // The files' fingerprint: map_edit replays a package only when it changed, and an edited prefab is a change.
-  const hash = crypto.createHash('sha1');
-  for (const a of used) hash.update(fs.readFileSync(path.join(addonDir, a.prefab)));
-  const operations = used.map((a) => ({ op: 'add_prefab', prefab: a.prefab, origin: a.origin, inline: true }));
-  fs.writeFileSync(path.join(outDir, 'args_art.json'), JSON.stringify({ package: 'art', needs: [], files: hash.digest('hex'), operations }));
+  // `ref` carries the file's fingerprint: map_edit replays a package only when its operations change, and reads nothing else,
+  // so without it an edited prefab would never reach the map.
+  const operations = used.map((a) => {
+    const hash = crypto.createHash('sha1').update(fs.readFileSync(path.join(addonDir, a.prefab))).digest('hex').slice(0, 12);
+    return { op: 'add_prefab', ref: `art_${hash}`, prefab: a.prefab, origin: a.origin, inline: true };
+  });
+  fs.writeFileSync(path.join(outDir, 'args_art.json'), JSON.stringify({ package: 'art', needs: [], operations }));
   return used.length;
 }
