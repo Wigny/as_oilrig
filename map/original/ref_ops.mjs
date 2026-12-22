@@ -185,14 +185,18 @@ for (const e of ents) {
   if (e.classname === 'info_player_deathmatch' && spawnFix.remove_t.some((r) => Math.hypot(...origin(e, -36).map((v, i) => v - r.at[i])) < 4)) continue;
   if (e.classname === 'info_player_deathmatch') eops.push({ op: 'add_entity', classname: 'info_player_terrorist', origin: origin(e, -36 + 8), angles: [0, 90, 0] });
 }
-// A ladder volume as a polyhedron: the ladder surface on its front face (outward direction `front`), invisible
-// solid on the others. Faces are counter-clockwise seen from outside.
+// 1.6 volume mins (x, y) of ladders with 32 or less in front of the 1.6 volume: the corridor ladder west of Middle
+// (a ceiling edge) and the Tower's tall ladder (its shaft's south wall). Found by walking all nine (2026-12-21).
+const THIN_LADDERS = [[-108, -352], [44, -1768]];
+// A ladder volume as a polyhedron: the ladder surface on its front face (outward direction `front`) and its top (a
+// climber rises over the top edge onto the floor, as with the all-faces box: with a plain top the climber hangs just
+// under a floor flush with it and catches its lip), invisible solid on the other four. Faces are counter-clockwise seen from outside.
 function ladderVolume([x0, y0, z0], [x1, y1, z1], front) {
   const vertices = [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]];
   const faces = { '-z': [0, 3, 2, 1], '+z': [4, 5, 6, 7], '-y': [0, 1, 5, 4], '+x': [1, 2, 6, 5], '+y': [2, 3, 7, 6], '-x': [3, 0, 4, 7] };
   const sides = Object.keys(faces);
   return { shape: 'polyhedron', vertices, faces: sides.map((k) => faces[k]),
-    face_materials: sides.map((k) => (k === front ? 'materials/tools/toolsinvisibleladder.vmat' : 'materials/tools/toolsinvisible.vmat')) };
+    face_materials: sides.map((k) => (k === front || k === '+z' ? 'materials/tools/toolsinvisibleladder.vmat' : 'materials/tools/toolsinvisible.vmat')) };
 }
 for (const [mi, e] of Object.entries(modelEnt)) {
   const m = data.models[+mi];
@@ -206,7 +210,11 @@ for (const [mi, e] of Object.entries(modelEnt)) {
       && (Math.abs(wm.maxs[thin] - b.mins[thin]) < 1 || Math.abs(wm.mins[thin] - b.maxs[thin]) < 1));
     const wallLow = wall ? Math.abs(wall.m.maxs[thin] - b.mins[thin]) < 1 : true;
     const mins = [...b.mins], maxs = [...b.maxs];
-    if (wallLow) maxs[thin] = mins[thin] + 12; else mins[thin] = maxs[thin] - 12;
+    // 12 deep, except where a wall or a ceiling edge stands 32 in front of the 1.6 volume: there a 12-deep volume
+    // leaves the climber less than its 32 width and it cannot stand at the ladder or rise. Those are 2 deep (1.6's ladder
+    // volume was not solid, CS2's is: even 4 leaves the Tower shaft exactly 32, with no play).
+    const depth = THIN_LADDERS.some(([x, y]) => b.mins[0] === x && b.mins[1] === y) ? 2 : 12;
+    if (wallLow) maxs[thin] = mins[thin] + depth; else mins[thin] = maxs[thin] - depth;
     // The ladder surface goes on the climbable (front) face only, invisible solid on the other five. add_ladder puts it
     // on all six, and the nav builder then takes the box's +x (or -y) face as the front whatever the wall: ladders
     // facing -x or +y were linked on their wall side ("Unconnected ladder", the Side duct ladder). Measured on a test

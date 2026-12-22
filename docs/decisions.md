@@ -30,16 +30,34 @@ Superseded decisions are removed (git history has them).
 
 ## Pending in-game tests
 
-The CT-spawn ceiling boost (multiplayer); the HUD items listed in mode.md; the flare's glare at sunset. Passed on
+The CT-spawn ceiling boost (multiplayer); other HUD scales and languages (mode.md); the flare's glare at sunset. Passed on
 2026-12-19: both ways up the helipad; the Side upper duct (walk up the new step, crouch in, along, drop down the ladder
 shaft), the Side lower duct both ways, the Side duct ladder climbed crouched into the upper duct, the Basement hull
 window and the deck window (crouch-jump over the sill, both ways), the roof ladder by the escape zone up, off onto the
-roof and back down (the 1.6 stuck spot is gone). The Basement "walkway" at 48 headroom is a dead-end corner under the
-sloping hull at the north end of the gallery, not a passage; it goes with the Basement rebuild.
+roof and back down (the 1.6 stuck spot is gone). The Basement "walkway" at 48 headroom is the sloping hull's edge, not a passage or a trap (log, 2026-12-21).
 
 ## Log
 
 ### 2026-12-21
+
+- **Basement, Middle and quarters dressing finished** (Claude). The Basement's frame carries two pipe racks on hanger
+  rods (yellow and white lines, ~170 over the floor) and a fluorescent fitting every 192 under each girder (stock wall
+  fitting turned to face down, no collision); gas-bottle clusters join its and Side's standing kit. Middle was dressed
+  like an office (supercomputers); its plan is a machine hall, so its standing kit is now shelves, gas bottles, barrels
+  and cabinets, and a three-line pipe bundle with a valve runs along its south wall, 116 to 140 over the floor, visual
+  only. No machine goes into the middle of a hall: the dressing rule (224 free in front of a corner machine) stays,
+  because a machine in the open is new cover in a fight lane. The quarters (CT spawn) were already furnished by
+  ctspawn.mjs; the table said "crates done" only.
+- **The gallery's "48 headroom walkway" is not a trap** (Claude). Measured on the cells: it is the sloping hull's
+  edge at the gallery's north end (x 914..1034, y -732..-692), headroom falling from 68 to 38 over 40 units; the same
+  wedge runs along the Basement's south and east hull at -656. Walked: crouching in, the slope stops a player at
+  y -736; backing out is free. Nav doesn't go there. Left as it is.
+- **All nine ladders walked; two were unclimbable** (Claude). Walking each one up and off its top (route tests) found:
+  (1) with only the front face climbable a climber hangs 0.14 under a floor flush with the ladder top and catches its
+  lip (the Side duct): the top face is climbable again, and nav still links all nine. (2) The corridor ladder west of
+  Middle and the Tower's tall ladder had never worked in CS2: 1.6's ladder volume was not solid, so a player stood
+  inside it; ours is, and 12 deep it left 24 (Tower shaft, a wall 36 from the backing) or a 32 gap beside a ceiling
+  edge (corridor) for a 32-wide player. Those two are now 2 deep (`THIN_LADDERS` in ref_ops.mjs). All nine pass.
 
 - **The two nav ladder warnings, both fixed** (Claude). Ladder #1 (moon pool) ended 4 over open water (surface
   -916): no floor at its foot. A steel pontoon landing at the waterline (fixes.mjs, 1b) gives it one, with a nav seed.

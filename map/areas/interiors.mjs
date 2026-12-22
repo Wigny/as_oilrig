@@ -60,6 +60,20 @@ for (const [name, cx, cy, z, yaw] of CRATES) {
   for (const z of [-1040, -880]) ops.push({ op: 'add_mesh', name: 'moon pool riser flange', shape: { shape: 'cylinder', center: [x, y], radius: 17, z0: z, z1: z + 6, sides: 16 }, material: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_beams_rusted_01.vmat' });
 }
 
+// Middle is the rig's machine hall (docs/design.md §5): a pipe bundle runs along its south wall (face y -1192, from
+// the west wall at x -576 to the east end at -144), three lines on brackets 116 to 140 over the main floor (-656),
+// standing 10 to 30 off the wall, with a valve on the middle line. Visual only: above head height and no collision.
+{
+  const Y = -1192, FLOOR = -656, VIS = { physicsType: 'none' };
+  const tube = (r) => Array.from({ length: 8 }, (_, i) => [r * Math.cos((Math.PI * i) / 4), r * Math.sin((Math.PI * i) / 4)]);
+  const lines = [[10, 116, 3.5, 'materials/mcp/rig_paint_yellow/rig_paint_yellow.vmat'], [20, 128, 5, 'materials/mcp/rig_paint_white/rig_paint_white.vmat'], [30, 140, 4, 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_beams_rusted_01.vmat']];
+  for (const [off, h, r, material] of lines)
+    ops.push({ op: 'add_mesh', name: 'middle pipe', shape: { shape: 'extrude', profile: tube(r), start: [-568, Y + off, FLOOR + h], end: [-152, Y + off, FLOOR + h], caps: true }, material, options: VIS });
+  for (let x = -540; x <= -160; x += 96)
+    ops.push({ op: 'add_mesh', name: 'middle pipe bracket', shape: { shape: 'box', mins: [x - 1.5, Y, FLOOR + 108], maxs: [x + 1.5, Y + 36, FLOOR + 111] }, material: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_beams_rusted_01.vmat', options: VIS });
+  ops.push({ op: 'add_model', model: 'models/props/de_nuke/hr_nuke/metal_pipe_001/metal_pipe_001b_valve.vmdl', origin: [-356, Y + 20, FLOOR + 128], angles: [0, 0, 0], keyvalues: { solid: 0 } });
+}
+
 export function write(outDir) {
   fs.writeFileSync(path.join(outDir, 'args_interiors.json'), JSON.stringify({ package: 'interiors', needs: [], operations: ops }));
   return ops.length;

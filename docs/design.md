@@ -204,9 +204,9 @@ wall, above head height or out of reach. No new cover in a fight lane without a 
 | Helideck | Lights, net, markings; fire monitor and extinguisher station; windsock | Done (fire station at the approach, windsock outside the net) |
 | Helicopter | Block-out stand-in until our own model | Needs a model |
 | Crane, flare boom, lifeboats, riser | See section 4 | Done |
-| CTSpawn (quarters) | Original's crates → stock; lockers, table, notice board, first-aid box against walls | Crates done |
-| Middle | Original's crates → stock; machinery, pumps, pipe bundles, valves against walls | Crates done |
-| Basement, machine rooms | Generators, machinery, tanks, cable drums, fluorescent tubes on the beams | Planned |
+| CTSpawn (quarters) | Original's crates → stock; lockers, table, notice board, first-aid box against walls | Done: crates, crew lockers, mess table, shelving, pipes, signs (`ctspawn.mjs`) |
+| Middle | Original's crates → stock; machinery, pumps, pipe bundles, valves against walls | Done: crates, a three-line pipe bundle with a valve along the south wall, machine-room kit on the walls (shelves, gas bottles, drums; no corner wide enough for a machine with 224 free in front) |
+| Basement, machine rooms | Generators, machinery, tanks, cable drums, fluorescent tubes on the beams | Done: the generator (cover), girders and purlins, pipe racks on hanger rods, fluorescent fittings under the girders, gas bottles, drums and machinery where a corner leaves 224 free |
 | Moon pool | Inflatable boat, hazard barrels at the edge, floor hatch | Done (`scenes.mjs`) |
 | Sea | Supply ship, buoys | Done in the world, not a skybox (`seaview.mjs`; decisions.md): a mesh supply vessel ~9000 out, three buoys |
 | Rails | Life rings | Done (stock Nuke life ring, by `dressing.mjs`) |

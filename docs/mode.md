@@ -129,6 +129,10 @@ On the test map `vip_lab` (1 human + bots, listen server) and on `as_oilrig`:
   → T win; money hold (bought nothing, stake back on escape, death and match restart, no double hand-back from round
   0); VIP pickup dropped and not re-picked, reopened after leaving; bot takeover (escape and death both end the
   round); last round's VIP respawns as a normal CT; a T keeps a bought P90; match restart resets the VIP rotation;
-  HUD VIP panel and escape banner (Brazilian client); escape in the remake's wider zone.
-- Not yet: the HUD seen by a non-VIP, the zone hint, hiding under the scoreboard, other HUD scales and languages;
-  several CTs (rotation, CT elimination while the VIP lives); bots playing the objective.
+  HUD VIP panel and escape banner (Brazilian client); escape in the remake's wider zone. On 2026-12-21: the HUD seen
+  by a T (VIP panel names the VIP), the zone hint for a T in the zone, both hidden under the scoreboard; three CTs
+  with the two non-VIP CTs killed (round runs on to the timeout, T win), and the VIP passing to the next CT.
+- Not yet: other HUD scales and languages.
+- Not possible: bots playing the objective. A bot VIP wanders like any CT bot (watched for a whole round: it never
+  went toward the helipad). cs_script has no call that moves or steers a bot (only `IsBot`, `OnBotControl`), and
+  the console's bot movement commands are cheats. Bots defend and hunt as usual; a human CT is picked as VIP first.
