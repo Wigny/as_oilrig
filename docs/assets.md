@@ -223,11 +223,11 @@ Fog: no asset is needed. Use `env_volumetric_fog_controller` / `env_cubemap_fog`
 What stock lacks, and how it is covered (design.md §5 for where outside models may come from):
 
 1. **Derrick:** no lattice derrick in stock. Built from our own I-beam meshes on the original's shaft (done).
-2. **SAR helicopter:** our own model (`map/models/helicopter.py`, textures baked); its landing and take-off animation is still to do, and a block-out stands in until it has been seen in CS2.
+2. **SAR helicopter:** our own model (`map/models/helicopter.py`: textures baked, landing, idle and take-off animated); a block-out stands in until it has been seen in CS2.
 3. **Helipad markings:** none in stock; painted as our own materials on meshes (done).
 4. **Offshore crane:** no pedestal crane; built from a pedestal, the Nuke cab and our own lattice boom (done).
-5. **Flare boom, lifeboats and davits:** none in stock; our own meshes (done). **Life rings, buoys, a supply ship, a
-   distant rig, a windsock:** none; to make.
+5. **Flare boom, lifeboats and davits:** none in stock; our own meshes (done). **Buoys, a supply ship, a windsock:** our
+   own meshes (done). **Life rings:** the stock Nuke one (done). **A distant rig:** none; not made.
 6. **Moon-pool riser:** our own cylinder with flanges (done).
 7. **Sea surface:** no open-ocean material made for CS2 is confirmed. Test `anubis_water_coast` against our own `material_create(kind="water")`.
 8. **Stormy sunset sky:** not confirmed. Compare the candidates in game. The fallback is a sky built from a CC0 photo (design.md §3).

@@ -47,7 +47,12 @@ roof and back down (the 1.6 stuck spot is gone). The Basement "walkway" at 48 he
   metalness maps, so every material would be redone; the Black Hawk is a military type, not the original's Wessex; the
   files need an old CS:GO install; and no Valve rule on reusing them was found. Judged from file lists, not from the
   models themselves. Ours is `map/models/helicopter.py`, a Blender script: a Wessex-type rescue helicopter, about
-  25,000 triangles. No animation yet and not seen in CS2; the block-out stays in the map until it has been.
+  25,000 triangles. Not seen in CS2 yet; the block-out stays in the map until it has been.
+- **The helicopter's flight** (Claude). In from the south-east sea, clear of the crane, down on the pad at 11.4 s of a 12 s
+  clip; away to the north-east over the sea in 14 s. Three bones (airframe and two rotors), built with `actor_build` from
+  the same script. Sampled every 0.1 s against the boxes of all our packages: only the pad itself is touched. The rotor
+  turns whole turns in every clip, so the clips join without a jump. `actor_build` marks every clip as looping, so the map
+  must play `landing` and `takeoff` once.
 - **The helicopter's surface** (Claude; owner: "cs2 look, not plastic-y"). One 4096 texture sheet baked from the model by
   the same script into `addon/materials/oilrig/helicopter/` (colour, normal, roughness; metalness and occlusion at
   half size): panel seams and rivets, dented sheet, chips to primer and metal, soot behind the exhausts, streaks and

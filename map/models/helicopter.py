@@ -4,6 +4,8 @@
 # addon/materials/oilrig/helicopter/. After any change of shape, bake again before building:
 #   blender -b --factory-startup -P map/models/helicopter.py -- bake <texture dir> <size> <preview dir>
 #   blender -b --factory-startup -P map/models/helicopter.py -- preview <texture dir> <preview dir>
+# As an actor_build script it makes the flying model instead: bones root, rotor, tail_rotor; clips landing, idle, takeoff.
+#   blender -b --factory-startup -P map/models/helicopter.py -- flight <texture dir> <out dir>   (check frames, flight.json)
 # Author space: CS2 inches, nose +X, left +Y, deck at z 0, the rotor mast on x = y = 0.
 # PARAMS["part"]: "all" (default) | "body" | "rotor" (main rotor, hub at the origin) | "tail_rotor" (hub at the origin).
 import math
@@ -756,14 +758,8 @@ def dress(tex):
             q.material_index = 0
 
 
-def preview(out):
-    vis = [o for o in SKIN]
-    tris = sum(len(p.vertices) - 2 for o in vis for p in o.data.polygons)
-    pts = [o.matrix_world @ v.co for o in vis for v in o.data.vertices]
-    print("TRIS", tris, "BOUNDS", [round(min(p[i] for p in pts), 1) for i in range(3)], [round(max(p[i] for p in pts), 1) for i in range(3)])
-    for o in bpy.data.objects:
-        if o.name.split(".")[0].endswith("_col"):
-            o.hide_render = True
+def stage():
+    """Ground, sun, cloudy sky and camera for the check renders."""
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
     sc.cycles.samples = 48
@@ -796,6 +792,18 @@ def preview(out):
     cam.data.clip_end = 20000
     sc.collection.objects.link(cam)
     sc.camera = cam
+
+
+def preview(out):
+    vis = [o for o in SKIN]
+    tris = sum(len(p.vertices) - 2 for o in vis for p in o.data.polygons)
+    pts = [o.matrix_world @ v.co for o in vis for v in o.data.vertices]
+    print("TRIS", tris, "BOUNDS", [round(min(p[i] for p in pts), 1) for i in range(3)], [round(max(p[i] for p in pts), 1) for i in range(3)])
+    for o in bpy.data.objects:
+        if o.name.split(".")[0].endswith("_col"):
+            o.hide_render = True
+    stage()
+    sc, cam = bpy.context.scene, bpy.context.scene.camera
     sc.render.resolution_x, sc.render.resolution_y = 1200, 700
     for name, pos, tgt, lens in [("front_left", (430, 330, 100), (0, 0, 80), 38), ("left", (-90, 1100, 110), (-90, 0, 95), 50),
                                  ("rear_right", (-560, -430, 170), (-120, 0, 95), 38), ("door", (20, 190, 64), (-20, 0, 74), 24)]:
@@ -806,12 +814,137 @@ def preview(out):
         bpy.ops.render.render(write_still=True)
 
 
+# ---- Flight: in from the south-east sea, clear of the crane; away over the sea to the north-east ----
+FPS, ROTOR, TAIL = 30, 30, 72     # degrees a frame: whole turns in every clip, so the clips join without a jump
+CLIPS = {"landing": 360, "idle": 60, "takeoff": 420}
+HOVER, DOWN = 8.5, 11.4           # seconds: over the pad; wheels on the deck
+
+
+def ease(t, a, b):
+    u = min(1.0, max(0.0, (t - a) / (b - a)))
+    return u * u * (3 - 2 * u)
+
+
+def track(clip, t):
+    """Where the mast's foot is: x ahead, y left, z up from the parked spot."""
+    if clip == "landing":
+        u = max(0.0, 1 - t / HOVER)
+        return Vector((-4600 * u ** 1.9, -2200 * u ** 2.4, 1400 * u ** 1.8 + 90 * (1 - ease(t, HOVER - 0.6, DOWN))))
+    if clip == "takeoff":
+        u = max(0.0, t - 2.2)
+        return Vector((62 * u ** 2 * ease(u, 0, 2.5), -5.5 * u ** 2.9 * ease(u, 0, 4), 120 * ease(t, 0.3, 3.4) + 16 * u ** 1.9))
+    return Vector((0, 0, 0))
+
+
+def pose(clip, t):
+    """The airframe's matrix: on its track, nose along the way it flies, leaning as a helicopter must to speed up, brake and turn."""
+    d = 0.1
+    at = track(clip, t)
+    v0, v1 = (at - track(clip, t - d)) / d, (track(clip, t + d) - at) / d
+    v, a = (v0 + v1) / 2, (v1 - v0) / d
+    fast = ease(v.xy.length, 60, 420)
+    yaw = math.atan2(v.y, max(v.x, 1.0)) * fast
+    ahead = a.x * math.cos(yaw) + a.y * math.sin(yaw)
+    aside = -a.x * math.sin(yaw) + a.y * math.cos(yaw)
+    air = ease(at.z, 4, 60)
+    lean = lambda g, top: max(-top, min(top, math.degrees(math.atan2(g, 386))))
+    pitch = air * (lean(ahead, 13) + 0.7 * math.sin(1.9 * t))
+    roll = air * (-lean(aside, 16) + 0.9 * math.sin(1.3 * t + 1))
+    c = Matrix.Translation((0, 0, 90))
+    R = Matrix.Rotation(yaw, 4, "Z") @ Matrix.Rotation(math.radians(pitch), 4, "Y") @ Matrix.Rotation(math.radians(roll), 4, "X")
+    settle = -1.6 * ease(t, DOWN - 0.15, DOWN + 0.1) * (1 - ease(t, DOWN + 0.1, DOWN + 0.55)) if clip == "landing" else 0.0
+    return Matrix.Translation(at + Vector((0, 0, settle))) @ c @ R @ c.inverted()
+
+
+def rig():
+    for o in [o for o in bpy.data.objects if o.name.split(".")[0].endswith("_col")]:
+        bpy.data.objects.remove(o)      # flying it has no collision; the map keeps a clip box where it parks
+    bpy.context.scene.render.fps = FPS
+    arm = bpy.data.armatures.new("helicopter_skeleton")
+    ob = bpy.data.objects.new("helicopter_rig", arm)
+    bpy.context.scene.collection.objects.link(ob)
+    bpy.ops.object.select_all(action="DESELECT")
+    bpy.context.view_layer.objects.active = ob
+    ob.select_set(True)
+    bpy.ops.object.mode_set(mode="EDIT")
+    heads = {"root": (0, 0, 0), "rotor": HUB, "tail_rotor": TAIL_HUB}
+    for n, h in heads.items():
+        b = arm.edit_bones.new(n)
+        b.head, b.tail = h, Vector(h) + Vector((0, 0, 20))
+        if n != "root":
+            b.parent = arm.edit_bones["root"]
+    bpy.ops.object.mode_set(mode="OBJECT")
+    for o in SKIN:
+        bone = {"body": "root"}.get(o["part"], o["part"])
+        o.vertex_groups.new(name=bone).add(range(len(o.data.vertices)), 1.0, "REPLACE")
+        o.modifiers.new("Skeleton", "ARMATURE").object = ob
+        o.parent = ob
+    ob.animation_data_create()
+    rest = {n: arm.bones[n].matrix_local.copy() for n in heads}
+    clips = dict(CLIPS)
+    # actor_build is written for walkers and insists on these two names: short copies of idle, never played.
+    clips.update(walk=12, turn=12)
+    for clip, frames in clips.items():
+        act = bpy.data.actions.new(clip)
+        act.use_fake_user = True
+        ob.animation_data.action = act
+        last = {}
+        for f in range(frames + 1):
+            M = {"root": pose(clip, f / FPS)}
+            for n, axis, turn in (("rotor", "Z", ROTOR), ("tail_rotor", "Y", TAIL)):
+                h = Matrix.Translation(heads[n])
+                M[n] = h @ Matrix.Rotation(math.radians(turn * f % 360), 4, axis) @ h.inverted()
+            for n, m in M.items():
+                loc, q, _ = (rest[n].inverted() @ m @ rest[n]).decompose()
+                if n in last and last[n].dot(q) < 0:
+                    q.negate()
+                last[n] = q
+                b = ob.pose.bones[n]
+                b.rotation_mode, b.location, b.rotation_quaternion = "QUATERNION", loc, q
+                b.keyframe_insert("location", frame=f + 1)
+                b.keyframe_insert("rotation_quaternion", frame=f + 1)
+    return ob
+
+
+def flight_check(out):
+    """Poses for the clearance test, and a strip of frames of the flight as it is keyed."""
+    import json
+    ob = rig()
+    for c in CLIPS:
+        for t in (0, CLIPS[c] / FPS):
+            print("END", c, round(t, 2), [round(v, 2) for v in track(c, t)])
+    data = {c: [[list(r) for r in pose(c, f / FPS)] for f in range(0, CLIPS[c] + 1, 3)] for c in CLIPS}
+    json.dump(data, open(f"{out}/flight.json", "w"))
+    stage()
+    sc = bpy.context.scene
+    sc.cycles.samples = 12
+    sc.render.resolution_x, sc.render.resolution_y = 640, 400
+    cam = sc.camera
+    cam.data.lens = 24
+    for clip, secs in (("landing", (1.5, 4, 6, 7.5, 9.5, 12)), ("takeoff", (0, 2.5, 5, 7, 9, 12))):
+        ob.animation_data.action = bpy.data.actions[clip]
+        for s in secs:
+            sc.frame_set(round(s * FPS) + 1)
+            at = (ob.matrix_world @ ob.pose.bones["root"].matrix).translation + Vector((0, 0, 90))
+            cam.location = (260, 900, 66)      # a player's eye, west of the pad
+            cam.rotation_euler = (at - cam.location).to_track_quat("-Z", "Y").to_euler()
+            cam.data.lens = min(110, max(20, (at - cam.location).length / 42))
+            sc.render.filepath = f"{out}/{clip}_{s}.png"
+            bpy.ops.render.render(write_still=True)
+
+
 if __name__ == "__main__" and "--" in sys.argv:
     args = sys.argv[sys.argv.index("--") + 1:]
     if args[0] == "bake":
         bake(args[1], int(args[2]))
     dress(args[1])
-    preview(args[-1])
+    if args[0] == "flight":
+        flight_check(args[-1])
+    else:
+        preview(args[-1])
+elif __name__ == "__actor__":   # actor_build
+    dress(None)
+    rig()
 else:                       # model_build
     dress(None)
     if PART != "all":       # one part alone, its hub at the origin

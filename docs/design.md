@@ -202,7 +202,7 @@ wall, above head height or out of reach. No new cover in a fight lane without a 
 | Roofs | AC units, antennas and dishes on the quarters (silhouette, out of reach) | Done: radio gear on the tower top; the 1.6 vent blocks are AC units on curbs |
 | Derrick | Floodlights, red aircraft warning light, ladder cage | Done: lattice crown on the tower roof, three warning lamps, three floodlights on the deck (`silhouette.mjs`). No ladder cage: the ladder is inside the shaft |
 | Helideck | Lights, net, markings; fire monitor and extinguisher station; windsock | Done (fire station at the approach, windsock outside the net) |
-| Helicopter | Block-out stand-in until our own model (`map/models/helicopter.py`) | Modelled and textured; not animated or seen in CS2 yet |
+| Helicopter | Block-out stand-in until our own model (`map/models/helicopter.py`) | Modelled, textured and animated; not seen in CS2 yet |
 | Crane, flare boom, lifeboats, riser | See section 4 | Done |
 | CTSpawn (quarters) | Original's crates → stock; lockers, table, notice board, first-aid box against walls | Done: crates, crew lockers, mess table, shelving, pipes, signs (`ctspawn.mjs`) |
 | Middle | Original's crates → stock; machinery, pumps, pipe bundles, valves against walls | Done: crates, a three-line pipe bundle with a valve along the south wall, machine-room kit on the walls (shelves, gas bottles, drums; no corner wide enough for a machine with 224 free in front) |
@@ -226,7 +226,7 @@ Nothing may change the gameplay or hide footsteps: ambience stays quiet; moving 
 
 | What | Plan | Status |
 |---|---|---|
-| Helicopter | Lands on the pad at each round start (about 12 s, before the VIP can arrive at ~34 s even with no freeze time); takes off when the VIP escapes; rotors always turn. The zone is open from the first second (1.6 rule; not OrelStealth's timed arrival). The flight is an animation in our own model on a `prop_dynamic` (stock behaviour, no script movement); the moving model has no collision, a fixed clip box where it parks always does | Needs our model |
+| Helicopter | Lands on the pad at each round start (about 12 s, before the VIP can arrive at ~34 s even with no freeze time); takes off when the VIP escapes; rotors always turn. The zone is open from the first second (1.6 rule; not OrelStealth's timed arrival). The flight is an animation in our own model on a `prop_dynamic` (stock behaviour, no script movement); the moving model has no collision, a fixed clip box where it parks always does | Model and clips done (`landing` 12 s, `idle`, `takeoff` 14 s); to place and trigger once CS2 is here |
 | Flare | Burns all the time (stock `fire_large`), light on the boom tip only; check it dazzles nobody at sunset | Done (light check pending) |
 | Elevator | Moves only when pressed; warning light, motor sound only while moving | Done: mover, motor sound (`mcp.oil_elevator`), checker-plate car, safety reversal, amber strobe while moving |
 | Crane | Boom still; hook sways slightly | Done: line and block are two rotating doors hinged on the boom tip, 2° at 0.8°/s, looped by their own end outputs and restarted each round |
