@@ -1,6 +1,7 @@
 // Deploys the mode into the CS2 addon and compiles it:
 //   - bundled scripts dist/*.js -> maps/scripts/as_oilrig/*.js (-> .vjs_c)
-//   - every file under ../addon (Panorama layouts, styles, ...) -> same path in the addon content folder
+//   - every file under ../addon -> same path in the addon content folder; layouts, styles, materials, post-processing
+//     and sound events are compiled, resource/ also goes to the game folder
 //   node tools/deploy.mjs [name ...]      (default: every dist/*.js; addon files always)
 // Each dist/<name>.js becomes content/csgo_addons/<addon>/maps/scripts/as_oilrig/<name>.js, which a point_script
 // entity references as cs_script "maps/scripts/as_oilrig/<name>.vjs".
@@ -51,7 +52,12 @@ for (const f of walk(addonSrc)) {
   const d = join(contentRoot, relative(addonSrc, f));
   mkdirSync(dirname(d), { recursive: true });
   copyFileSync(f, d);
-  if (/\.(xml|css)$/.test(f)) targets.push(d);   // layouts and styles compile; includes are resolved by the compiler
+  if (/\.(xml|css|vmat|vpost|vsndevts)$/.test(f)) targets.push(d);   // images and includes are resolved by the compiler
+  if (relative(addonSrc, f).startsWith('resource')) {                 // plain text the game reads as it is (the radar's overview)
+    const g = join(cs2, 'game/csgo_addons', ADDON, relative(addonSrc, f));
+    mkdirSync(dirname(g), { recursive: true });
+    copyFileSync(f, g);
+  }
   console.log(`copied: ${relative(addonSrc, f).replaceAll('\\', '/')}`);
 }
 const started = Date.now();
