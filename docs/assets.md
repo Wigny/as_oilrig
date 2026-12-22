@@ -11,7 +11,7 @@ What the remake is made of. Paths are stock CS2 unless marked as ours. The gener
 |---|---|
 | Nuke's steel kit, `materials/metal/hr_metal/` (panels, walls, floors, corrugated `_001b_tint`, duct, grating) | Hull and interior walls, floors, deckhouse cladding, gratings, vents |
 | Train's kit, `materials/de_train/hr_train_s2/` and `materials/models/props/de_train/hr_train_s2/train_steel/` (painted panelling, roof metal, concrete, treadplate, grate) | Painted linings, roofs, Middle's floor, decks |
-| Cache's `materials/de_cache/trim/ch2_trim_metal_painted_*` and `materials/de_cache/metal/ch2_metal_diamondplate_*` | Dark lower bands, rusted floors |
+| Cache's `materials/de_cache/metal/ch2_metal_diamondplate_*` | Rusted floors |
 
 Outside the families: `train_cement_floor_01` (concrete), `hazardstrip001a` (caution stripes), rust, dirt and drain
 decals for wear.

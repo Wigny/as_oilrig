@@ -10,6 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { MAT } from './materials.mjs';
+import { ACCENT } from './palettes.mjs';
 
 const M = {
   hull: MAT.hullPanel,
@@ -88,7 +89,8 @@ for (const [name, ax, plane, dir, from, to, gaps] of FACES) {
   pieces.push([cur, b, true]);
   for (const [p, q] of pieces) {
     if (q - p < 1) continue;
-    faceBox(`${name} band`, ax, plane, dir, p, q, BAND, F, F + BAND_H, M.band);
+    faceBox(`${name} band`, ax, plane, dir, p, q, BAND, F, F + BAND_H - 6, M.band);
+    faceBox(`${name} stripe`, ax, plane, dir, p, q, BAND, F + BAND_H - 6, F + BAND_H, ACCENT.Side);
     faceBox(`${name} panels`, ax, plane, dir, p, q, LINE, F + BAND_H, C, M.panel);
   }
   // Above a door the panels continue over the opening, from the door's top.
@@ -120,8 +122,8 @@ const frame = (ax, plane, a, b) => {
     const E = 0.5;   // the frame stands this far into the opening, so it never shares a plane with the lining's ends
     const parts = [[a - 4, a + E, F, DOOR_TOP + 4], [b - E, b + 4, F, DOOR_TOP + 4], [a - 4, b + 4, DOOR_TOP - E, DOOR_TOP + 4]];
     for (const [u0, u1, z0, z1] of parts) {
-      if (ax === 0) box('side door frame', [p0, u0, z0], [p1, u1, z1], M.steelDark, VISUAL);
-      else box('side door frame', [u0, p0, z0], [u1, p1, z1], M.steelDark, VISUAL);
+      if (ax === 0) box('side door frame', [p0, u0, z0], [p1, u1, z1], ACCENT.Side, VISUAL);
+      else box('side door frame', [u0, p0, z0], [u1, p1, z1], ACCENT.Side, VISUAL);
     }
   }
 };
@@ -206,7 +208,8 @@ decal(D.dark, [350, -1680, F], [0, 0, 1], [40, 56]);
     for (const [g0, g1] of gaps) { pieces.push([cur, g0]); cur = g1; }
     pieces.push([cur, b]);
     for (const [p, q] of pieces) {
-      faceBox(`${name} band`, ax, plane, dir, p, q, BAND, LF, LF + BAND_H, M.band);
+      faceBox(`${name} band`, ax, plane, dir, p, q, BAND, LF, LF + BAND_H - 6, M.band);
+      faceBox(`${name} stripe`, ax, plane, dir, p, q, BAND, LF + BAND_H - 6, LF + BAND_H, ACCENT.Side);
       faceBox(`${name} panels`, ax, plane, dir, p, q, LINE, LF + BAND_H, LC, M.panel);
     }
     for (const [g0, g1, top] of gaps) faceBox(`${name} over opening`, ax, plane, dir, g0, g1, LINE, top, LC, M.panel);

@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { lineInteriors, hangLights, loadCells } from './lining.mjs';
-import { area, AREAS } from './palettes.mjs';
+import { area, AREAS, zoneStripes } from './palettes.mjs';
 
 export const REGIONS = [];
 export const BOXES = [
@@ -33,9 +33,10 @@ const EQUIPMENT = [
 ];
 
 export function write(outDir, { cellsPath, carved, skip, hand, owner }) {
-  const ops = lineInteriors({ cellsPath, boxes: AREAS, skip: hand, carved, owner, only: (a) => a.name !== 'Basement' });
   const cells = loadCells(cellsPath, carved);
+  const ops = lineInteriors({ cellsPath, boxes: AREAS, skip: hand, carved, owner, only: (a) => a.name !== 'Basement' });
   ops.push(...hangLights({ cells, grid: { x: [-560, 1380, 200], y: [-1320, 300, 200] }, fromZ: [-740, -620, -470, -330, -200, -100], boxes: BOXES, skip }));
+  zoneStripes(ops);
   for (const [model, origin, yaw] of EQUIPMENT) ops.push({ op: 'add_model', model, origin, angles: [0, yaw, 0] });
   fs.writeFileSync(path.join(outDir, 'args_halls.json'), JSON.stringify({ package: 'halls', needs: [], operations: ops }));
   return ops.length;

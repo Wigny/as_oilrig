@@ -11,6 +11,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { MAT } from './materials.mjs';
+import { ACCENT } from './palettes.mjs';
 
 const M = {
   hull: MAT.hullPanel,
@@ -28,7 +29,7 @@ const box = (name, mins, maxs, material, options) => ops.push({ op: 'add_mesh', 
 const model = (model, origin, angles, solid = true) => ops.push({ op: 'add_model', model, origin, angles, ...(solid ? {} : { keyvalues: NOSOLID }) });
 
 const LF = -656, DECK = -384, LOW_TOP = -432, UP_TOP = -192; // hold floor, deck, under the deck beams, under the ceiling beams
-const LINE = 2, BAND = 3, BAND_H = 48;
+const LINE = 2, BAND = 3, BAND_H = 48, STRIPE = 6;
 
 // ---- 1. Columns: the original's 32-square pillars, as H-sections (two flanges, a web) on the same footprint ----
 // [x0, y0 (the 32-square's corner), [z ranges]]; the flanges run along x, so a column's open sides face east/west.
@@ -94,7 +95,8 @@ for (const [name, ax, plane, dir, from, to, z0, z1, holes] of FACES) {
     if (z < z1) free.push([z, z1]);
     for (const [f0, f1] of free) {
       const top = z0 + BAND_H;
-      if (f0 < top) faceBox(`${name} band`, ax, plane, dir, a, b, BAND, f0, Math.min(f1, top), M.band);
+      if (f0 < top) faceBox(`${name} band`, ax, plane, dir, a, b, BAND, f0, Math.min(f1, top - STRIPE), M.band);
+      if (f0 < top && f1 > top - STRIPE) faceBox(`${name} stripe`, ax, plane, dir, a, b, BAND, Math.max(f0, top - STRIPE), Math.min(f1, top), ACCENT.CtSpawn);
       if (f1 > top) faceBox(`${name} panels`, ax, plane, dir, a, b, LINE, Math.max(f0, top), f1, M.panel);
     }
   }
@@ -148,7 +150,8 @@ for (const x of [-40, 30]) model('models/de_overpass/industrial/industrial_shelf
 // in the same band and panels, with a steel cap and ribs, so it reads as plant, not a block.
 for (const [nm, ax, plane, dir, a, b] of [['vent housing south', 1, 312, -1, -32, 200], ['vent housing east', 0, 200, 1, 312, 352]]) {
   const fb = (d, z0, z1, mat) => (ax === 0 ? box(nm, [dir > 0 ? plane : plane - d, a, z0], [dir > 0 ? plane + d : plane, b, z1], mat) : box(nm, [a, dir > 0 ? plane : plane - d, z0], [b, dir > 0 ? plane + d : plane, z1], mat));
-  fb(BAND, DECK, DECK + BAND_H, M.band);
+  fb(BAND, DECK, DECK + BAND_H - STRIPE, M.band);
+  fb(BAND, DECK + BAND_H - STRIPE, DECK + BAND_H, ACCENT.CtSpawn);
   fb(LINE, DECK + BAND_H, -236, M.panel);
   fb(4, -236, -232, M.steelDark);
 }

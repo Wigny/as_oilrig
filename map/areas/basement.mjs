@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { lineInteriors, hangLights, loadCells, solidAt } from './lining.mjs';
-import { area, AREAS } from './palettes.mjs';
+import { area, AREAS, zoneStripes } from './palettes.mjs';
 import { MAT } from './materials.mjs';
 
 export const REGIONS = [];
@@ -28,7 +28,7 @@ const FLOOR = -656, STEP = 16, MIN_HEAD = 230, MIN_RUN = 96;
 const BEAM = MAT.structural;
 const VISUAL = { physicsType: 'none' };
 const FLUO = 'models/generic/fluorescent_lights_01/fluorescent_light_wall_48_a.vmdl';
-const PIPE_YELLOW = MAT.safetyYellow, PIPE_DARK = MAT.paintWhite;
+const PIPE_SMALL = area('Basement').accent, PIPE_LARGE = MAT.paintWhite;
 function frame(cells, skip) {
   const near = cells.filter((c) => c.hi[2] > FLOOR - 20 && c.lo[2] < FLOOR + 520 && c.hi[0] > BOX.mins[0] && c.lo[0] < BOX.maxs[0] && c.hi[1] > BOX.mins[1] && c.lo[1] < BOX.maxs[1]);
   const skipped = (x, y) => skip.some((b) => x > b.mins[0] && x < b.maxs[0] && y > b.mins[1] && y < b.maxs[1] && FLOOR > b.mins[2] && FLOOR < b.maxs[2]);
@@ -66,8 +66,8 @@ function frame(cells, skip) {
       box('basement purlin', [a, y - 3, z - 9], [b, y + 3, z - 1]);
       box('basement purlin lip', [a, y - 3, z - 10], [b, y - 1, z - 9]);
       if (b - a < 192) continue;
-      pipe([a + 8, y - 9, z - 24], [b - 8, y - 9, z - 24], 3.5, PIPE_YELLOW);
-      pipe([a + 8, y + 9, z - 30], [b - 8, y + 9, z - 30], 5, PIPE_DARK);
+      pipe([a + 8, y - 9, z - 24], [b - 8, y - 9, z - 24], 3.5, PIPE_SMALL);
+      pipe([a + 8, y + 9, z - 30], [b - 8, y + 9, z - 30], 5, PIPE_LARGE);
       for (let x = a + 32; x <= b - 32; x += 128) {
         box('basement pipe hanger', [x - 0.75, y - 0.75, z - 30], [x + 0.75, y + 0.75, z - 10]);
         box('basement pipe hanger bar', [x - 1.5, y - 16, z - 37], [x + 1.5, y + 16, z - 35]);
@@ -77,8 +77,8 @@ function frame(cells, skip) {
   for (let x = -64; x <= 1344; x += 256)
     for (const [a, b, z] of runs(1, x + 40, BOX.mins[1], BOX.maxs[1])) {
       if (b - a < 192) continue;
-      pipe([x + 34, a + 8, z - 26], [x + 34, b - 8, z - 26], 3.5, PIPE_YELLOW);
-      pipe([x + 48, a + 8, z - 30], [x + 48, b - 8, z - 30], 5, PIPE_DARK);
+      pipe([x + 34, a + 8, z - 26], [x + 34, b - 8, z - 26], 3.5, PIPE_SMALL);
+      pipe([x + 48, a + 8, z - 30], [x + 48, b - 8, z - 30], 5, PIPE_LARGE);
       for (let y = a + 32; y <= b - 32; y += 128) {
         box('basement pipe hanger', [x + 40.75, y - 0.75, z - 37], [x + 42.25, y + 0.75, z]);
         box('basement pipe hanger bar', [x + 26, y - 1.5, z - 37], [x + 56, y + 1.5, z - 35]);
@@ -100,6 +100,7 @@ export function write(outDir, { cellsPath, carved, skip, owner }) {
   ops.push(...hangLights({ cells, grid: { x: [-40, 1340, 230], y: [-1080, -200, 230] }, fromZ: [-620, -480], boxes: [BOX], skip }));
   ops.push(...frame(cells, skip));
   for (const [model, origin, yaw] of EQUIPMENT) ops.push({ op: 'add_model', model, origin, angles: [0, yaw, 0] });
+  zoneStripes(ops);
   fs.writeFileSync(path.join(outDir, 'args_basement.json'), JSON.stringify({ package: 'basement', needs: [], operations: ops }));
   return ops.length;
 }

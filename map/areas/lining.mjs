@@ -18,7 +18,7 @@ export const DEFAULT_PALETTE = {
   band: MAT.wallBand,
 };
 let refN = 0;
-const LINE = 2, BAND = 3, BAND_H = 48, STEP = 8;
+const LINE = 2, BAND = 3, BAND_H = 48, STRIPE = 6, STEP = 8;
 // Wear: stock decals, placed by a hash of the position so a rebuild puts them in the same places.
 const WEAR = {
   leak: MAT.decalLeak,
@@ -122,13 +122,16 @@ export function lineInteriors({ cellsPath, boxes, skip = [], carved = [], palett
               lo[ax] = sign > 0 ? plane : plane - depth; hi[ax] = sign > 0 ? plane + depth : plane;
               lo[ux] = ua; hi[ux] = ub;
               const ref = `lining${refN++}`;
-              ops.push({ op: 'add_mesh', name: mine ? `lining ${mine.name}` : 'interior lining', ref, shape: { shape: 'box', mins: lo, maxs: hi }, material: mat });
-              const uv = uvOf(mat, mat === P.band ? base : base + BAND_H);
+              ops.push({ op: 'add_mesh', name: mine ? `lining ${mine.name}` : 'interior lining', ref, shape: { shape: 'box', mins: lo, maxs: hi }, material: mat, ...(mat === P.stripe ? { stripe: { ax, sign, plane } } : {}) });
+              const uv = uvOf(mat, mat === P.band || mat === P.stripe ? base : base + BAND_H);
               if (uv) ops.push({ op: 'set_uv', id: '@' + ref, mode: 'world', ...uv });
               if (tint) ops.push({ op: 'texture_faces', id: '@' + ref, faces: 'all', mesh_tint: tint });
               if (blend && /blend/.test(mat) && ub - ua >= 48 && zz1 - zz0 >= 32) ops.push({ op: 'paint_blend', id: '@' + ref, faces: face, cell: 64, rule: ['bottom', 'corners', 'noise'], radius: 80, seed: Math.floor(hash(lo, hi) * 1000) });
             };
-            if (floor) { piece(BAND, za, Math.min(zb, za + BAND_H), P.band, P.bandTint, P.blend); piece(LINE, za + BAND_H, zb, P.panel, P.panelTint, P.blend); }
+            if (floor) {
+              const top = Math.min(zb, za + BAND_H), stripe = P.stripe && top === za + BAND_H ? STRIPE : 0;
+              piece(BAND, za, top - stripe, P.band, P.bandTint, P.blend); piece(BAND, top - stripe, top, P.stripe);
+              piece(LINE, za + BAND_H, zb, P.panel, P.panelTint, P.blend); }
             else piece(LINE, za, zb, P.panel, P.panelTint, P.blend);
             // Wear along walls with a floor: grime above the kick band and dirt where the floor meets the wall, about one
             // mark per 200 units. Rust leaks are not scattered here: wear.mjs runs them down from what leaks.

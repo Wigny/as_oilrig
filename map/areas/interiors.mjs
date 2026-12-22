@@ -7,6 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { MAT } from './materials.mjs';
+import { ACCENT } from './palettes.mjs';
 
 const M = { beam: MAT.structural };
 export const REGIONS = [];
@@ -67,7 +68,7 @@ for (const [name, cx, cy, z, yaw] of CRATES) {
 {
   const Y = -1192, FLOOR = -656, VIS = { physicsType: 'none' };
   const tube = (r) => Array.from({ length: 8 }, (_, i) => [r * Math.cos((Math.PI * i) / 4), r * Math.sin((Math.PI * i) / 4)]);
-  const lines = [[10, 116, 3.5, MAT.safetyYellow], [20, 128, 5, MAT.paintWhite], [30, 140, 4, MAT.darkSteel]];
+  const lines = [[10, 116, 3.5, ACCENT.Middle], [20, 128, 5, MAT.paintWhite], [30, 140, 4, MAT.darkSteel]];
   for (const [off, h, r, material] of lines)
     ops.push({ op: 'add_mesh', name: 'middle pipe', shape: { shape: 'extrude', profile: tube(r), start: [-568, Y + off, FLOOR + h], end: [-152, Y + off, FLOOR + h], caps: true }, material, options: VIS });
   for (let x = -540; x <= -160; x += 96)

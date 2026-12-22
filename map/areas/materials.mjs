@@ -34,9 +34,9 @@ export const MAT = {
   helideckYellow: OURS + 'deck_line_yellow.vmat',
   safetyNet: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_grate_rusted_01.vmat',
   // walls
-  wallPanel: 'materials/de_train/hr_train_s2/metal/hrts2_metal_panelling_02_paint.vmat',
-  wallBand: 'materials/de_train/hr_train_s2/hrts2_blend_metalpanelling01-painted_green_stripe.vmat',
-  wallRed: 'materials/de_train/hr_train_s2/hrts2_blend_metalpanelling03-painted.vmat',
+  wallPanel: 'materials/metal/hr_metal/hr_metal_wall_003.vmat',
+  wallBand: OURS + 'paint_dark.vmat',
+  wallBare: OURS + 'paint_white.vmat',
   // paint, stripes, light
   safetyYellow: OURS + 'paint_yellow.vmat',
   safetyOrange: OURS + 'paint_orange.vmat',
@@ -66,6 +66,7 @@ export const MAT = {
   lightmapRes: 'materials/tools/toolslightmapres.vmat',
   postVolume: 'materials/tools_postprocess_volume.vmat',
 };
+export const paint = (colour) => `${OURS}paint_${colour}.vmat`;   // a zone's accent: palettes.mjs
 export const signFace = (n) => `materials/mcp_decals/oilrig_sign_${n}/oilrig_sign_${n}.vmat`;   // signs.mjs
 export const flatColour = (n) => `materials/mcp/${n}/${n}.vmat`;                                 // the 1:1 reference copy only
 
@@ -117,9 +118,6 @@ const TILES = {
   [STEEL + 'grate_rusted_01']: [2048, 2048, 64, 64],
   [CACHE + 'metal/ch2_metal_diamondplate_rust_dust_blend']: [2048, 2048, 84, 84],
   [CACHE + 'metal/ch2_metal_diamondplate_rust_dirt_blend']: [4096, 4096, 151, 151],
-  [CACHE + 'trim/ch2_trim_metal_painted_blend_01b']: [2048, 2048, 86, 86],
-  [CACHE + 'trim/ch2_trim_metal_painted_blend_01c']: [2048, 2048, 86, 86],
-  [CACHE + 'trim/ch2_trim_metal_painted_wear_blend_01a']: [2048, 2048, 174, 174],
 };
 
 // World-aligned UV at the material's size. from: a height one tile starts at (a wall panel's foot), so its seams line up

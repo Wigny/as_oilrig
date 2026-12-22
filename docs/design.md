@@ -160,9 +160,11 @@ One light probe volume per room and deckhouse, one over the rig, one each for th
 - No light or dark traps: every corner, ladder top and doorway lit enough to see a player.
 - Grates: see-through sightlines only where deliberate; elsewhere plate the floor.
 - Clutter on walls and above head height; route floors clean; simple collision on anything that blocks.
-- Wayfinding by colour (`palettes.mjs`). Topside: stair tower yellow, quarters white, elevator block orange, process shed
-  blue, south module with the derrick green, helideck dark green with a yellow circle and white H. Inside: Basement
-  sea-green, Middle cream over red steel, BackHall blue train panelling, LongHall olive, SideHall salmon.
+- Wayfinding by colour (`palettes.mjs`): one neutral base everywhere (off-white panels, dark steel band, grey steel) and one accent
+  per zone on the band's stripe, pipes and door frames. Topside, muted cladding: stair tower yellow, quarters white, elevator block orange, process shed
+  blue, south module with the derrick green, helideck dark green with a yellow circle and white H. Inside: Middle
+  red, BackHall orange, LongHall olive, ramp and stairs yellow, SideHall sky blue, Basement teal, CT spawn blue, Side green.
+  A stripe takes the zone of the floor it runs along.
   Signs (`signs.mjs`): stencilled place names (MOON POOL, CREW QUARTERS, LOWER DECK, PUMP ROOM,
   HELIDECK, MAIN DECK), the rig's "56" on the derrick, the moon pool's swimming notice.
 - Radar: two layers, topside and below deck (`dev/radar.py`).

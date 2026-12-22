@@ -47,12 +47,12 @@ const FAMILY = [
 // The reference copy keeps the flat colours (prefix "world"), so the two can be told apart.
 const STOCK = {
   ref_hull_light: MAT.hullPanel,
-  ref_hull_dark: MAT.darkSteel,
+  ref_hull_dark: MAT.structural,
   ref_deck: MAT.deckPlate,
   ref_grate: MAT.grating,
   ref_caution: MAT.hazardStripe,
   ref_beam: MAT.structural,
-  ref_red: MAT.wallRed,
+  ref_red: MAT.wallBare,
   ref_rust: MAT.deckPlateWet,
   ref_roof: MAT.roof,
   ref_moss: MAT.rusted,
@@ -157,7 +157,7 @@ for (const g of cellModels) {
         if (fmat === MAT.darkSteel || fmat === MAT.structural || fmat === MAT.rusted) {
           if (fc[2] < SPLASH) fmat = MAT.rusted;
           else if (n[2] > 0.7 && fam !== 'ref_beam') fmat = MAT.deckPlate;
-          else if (fmat === MAT.rusted) fmat = MAT.darkSteel;
+          else if (fmat === MAT.rusted) fmat = MAT.structural;
         }
         if (fmat !== mat) repainted++;
       }
