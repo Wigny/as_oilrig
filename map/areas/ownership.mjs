@@ -3,7 +3,7 @@
 // the one that holds most of it: the paint can change only at a corner, a column or an opening. The linings
 // (lining.mjs) and the original's own faces (map/original/ref_ops.mjs) both ask here. Checked by dev/check_palettes.mjs.
 import { solidAt } from './lining.mjs';
-import { AREAS, areaAt } from './palettes.mjs';
+import { AREAS, areaAt, FINISHED } from './palettes.mjs';
 
 const STEP = 8;
 const inBox = (p, b) => [0, 1, 2].every((k) => p[k] > b.mins[k] && p[k] < b.maxs[k]);
@@ -58,3 +58,15 @@ export function wallOwner(cells, hand) {
 
 // The rooms rebuilt by hand: never lined.
 export const handBuilt = (sideRegions) => [{ mins: [-112, -256, -660], maxs: [624, 384, -150] }, ...sideRegions];
+
+// Freestanding columns of the finished rooms, as cells: 8 to 64 square, a storey high, open on three sides or more. They
+// are one painted piece (ref_ops.mjs) and get no lining.
+export function columns(cells) {
+  return cells.filter((c) => {
+    const [w, d, h] = c.hi.map((v, k) => v - c.lo[k]);
+    if (!c.world || Math.min(w, d) < 8 || Math.max(w, d) > 64 || h < 128) return false;
+    const m = c.lo.map((v, k) => (v + c.hi[k]) / 2), z = c.lo[2] + Math.min(64, h / 2);
+    const sides = [[c.lo[0] - 8, m[1], z], [c.hi[0] + 8, m[1], z], [m[0], c.lo[1] - 8, z], [m[0], c.hi[1] + 8, z]];
+    return sides.some((p) => FINISHED.includes(areaAt(p)?.name)) && sides.filter((p) => !solidAt(cells, p)).length >= 3;
+  });
+}

@@ -61,13 +61,13 @@ export const solidAt = (cells, p) => cells.some((c) => p[0] > c.lo[0] && p[0] < 
 
 // paletteAt(front, back): optional; picks the palette from the points in front of and behind a face (null: not lined).
 // owner + only: the area each flat wall belongs to (ownership.mjs), and which of them this call lines.
-export function lineInteriors({ cellsPath, boxes, skip = [], carved = [], paletteAt = null, owner = null, only = () => true, decals = true }) {
+export function lineInteriors({ cellsPath, boxes, skip = [], carved = [], paletteAt = null, owner = null, only = () => true, decals = true, bare = [] }) {
   const cells = loadCells(cellsPath, carved);
   const inside = (p) => boxes.some((b) => inBox(p, b)) && !skip.some((b) => inBox(p, b));
   const ops = [];
   const seen = new Set();
   for (const cell of cells) {
-    if (!cell.world) continue;
+    if (!cell.world || bare.some((c) => c.lo.every((v, k) => v === cell.lo[k] && c.hi[k] === cell.hi[k]))) continue;
     for (const { n, f } of cell.planes) {
       if (Math.abs(n[2]) > 0.01 || SKIP_TEX.test(f.tex)) continue;
       const ax = Math.abs(n[0]) > 0.999 ? 0 : Math.abs(n[1]) > 0.999 ? 1 : -1;

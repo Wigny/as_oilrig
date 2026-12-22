@@ -12,7 +12,7 @@ import path from 'node:path';
 import { areaAt, AREAS, CEILING, deckAt, DECKS, ROOF } from '../areas/palettes.mjs';
 import { MAT, flatColour, uvOf } from '../areas/materials.mjs';
 import { loadCells } from '../areas/lining.mjs';
-import { handBuilt, wallOwner } from '../areas/ownership.mjs';
+import { columns, handBuilt, wallOwner } from '../areas/ownership.mjs';
 
 const [, , facesPath, cellsPath, outDir, replacedPath, prefix = 'world', spawnFixPath] = process.argv;
 const spawnFix = spawnFixPath ? JSON.parse(fs.readFileSync(spawnFixPath, 'utf8')) : { remove_t: [], add_t: [] };
@@ -73,6 +73,7 @@ const AREA_FLOOR = new Set(['ref_rust', 'ref_deck', 'ref_concrete', 'ref_hull_li
 // Ceilings: every family but the grates, caution trims, lamps and ducts. No floor tread overhead.
 const AREA_CEILING = new Set([...AREA_FLOOR, 'ref_beam', 'ref_roof']);
 const owner = textured ? wallOwner(loadCells(cellsPath, replaced), handBuilt(replaced.filter((r) => /^side/i.test(r.name || '')))) : null;
+const wholeColumns = textured ? columns(loadCells(cellsPath, replaced)) : [];
 let repainted = 0, blended = 0, meshN = 0;
 const SPLASH = -700;   // waves and spray reach the steel up to here
 const AREA_MATS = new Set([...AREAS.flatMap((a) => [a.walls, a.floor]), ...DECKS.map((d) => d.floor), ROOF]);
@@ -166,6 +167,8 @@ for (const g of cellModels) {
     if (faces.length < 4) { skipped++; return; }
     const lo = [0, 1, 2].map((k) => Math.min(...vertices.map((v) => v[k])));
     const hi = [0, 1, 2].map((k) => Math.max(...vertices.map((v) => v[k])));
+    if (wholeColumns.some((c) => [0, 1, 2].every((k) => Math.abs(c.lo[k] - lo[k]) < 0.6 && Math.abs(c.hi[k] - hi[k]) < 0.6)))
+      for (const fc of faces) if (!/tools/.test(fc.material)) { fc.material = MAT.structural; fc.uv = { mode: 'world', ...uvOf(MAT.structural) }; }
     // 1.6's sky blocks under the hull, below the sea kill planes (z -640): nobody reaches them, and CS2 cuts the sea
     // surface (map/areas/sky.mjs) where it passes inside a solid, which showed as black holes at the waterline.
     if (g.classname === 'worldspawn' && hi[2] <= -640 && cell.every((f) => f.tex === 'sky' || f.tex === 'nodraw') && cell.some((f) => f.tex === 'sky')) { underSky++; return; }

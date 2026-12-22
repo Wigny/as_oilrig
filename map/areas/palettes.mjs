@@ -50,6 +50,8 @@ export const AREAS = [
 
 const inBox = (p, b) => p[0] > b.mins[0] && p[0] < b.maxs[0] && p[1] > b.mins[1] && p[1] < b.maxs[1] && p[2] > b.mins[2] && p[2] < b.maxs[2];
 export const areaAt = (p) => AREAS.find((a) => inBox(p, a));
+// Rooms brought to final quality (trim.mjs, whole columns, their own lights and prop groups). The rest follow Middle's review.
+export const FINISHED = ['Middle'];
 export const area = (name) => AREAS.find((a) => a.name === name);
 
 // Topside buildings: each deckhouse module clad in its own muted colour, weathered as on a real platform, so a player
