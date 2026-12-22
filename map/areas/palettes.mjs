@@ -19,6 +19,10 @@ const DIAMOND_WET = 'materials/de_cache/metal/ch2_metal_diamondplate_rust_dirt_b
 const DIAMOND_DUST = 'materials/de_cache/metal/ch2_metal_diamondplate_rust_dust_blend.vmat';
 const CONCRETE = 'materials/de_train/hr_train_s2/concrete/hrts2_concrete_floor_01.vmat';   // hr_metal_floor_001_dark draws a dev placeholder
 
+// Overhead: Nuke's roof decking, the material Nuke itself uses most for ceilings. An area may name its own `ceiling`;
+// the undersides of roofs and walkways topside take it too.
+export const CEILING = HR + 'hr_metal_corrugated_002.vmat';
+
 // Boxes are the nav places' extents (halls.mjs and basement.mjs had them first). Order matters: the first box that
 // holds a point wins.
 export const AREAS = [
@@ -43,7 +47,7 @@ export const AREAS = [
   // The lower deck round the moon pool: sea-green panels, wet rusty diamond plate.
   { name: 'Basement', mins: [-110, -1140, -700], maxs: [1390, -140, -380],
     walls: GREEN, floor: DIAMOND_WET, lining: { panel: HR + 'hr_metal_wall_002.vmat', panelTint: [0.62, 0.82, 0.74], band: WORN_BLUE } },
-].map((a) => ({ ...a, blend: true, palette: { ...a.lining, blend: true } }));
+].map((a) => ({ ceiling: CEILING, ...a, blend: true, palette: { ...a.lining, blend: true } }));
 
 const inBox = (p, b) => p[0] > b.mins[0] && p[0] < b.maxs[0] && p[1] > b.mins[1] && p[1] < b.maxs[1] && p[2] > b.mins[2] && p[2] < b.maxs[2];
 export const areaAt = (p) => AREAS.find((a) => inBox(p, a));

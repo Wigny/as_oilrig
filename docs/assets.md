@@ -22,6 +22,7 @@ the stencilled place names.
 
 **Texture scale** (`map/areas/materials.mjs`): every tiling material is shown at the tile size measured on Valve's own maps;
 a new material needs a line there, or it falls back to the tool's 0.25 units per texel, up to 16 times too large.
+**Ceilings**: Nuke's corrugated deck (`hr_metal_corrugated_002`), what Nuke itself uses most overhead; never floor tread.
 
 Learnt the hard way:
 - Mesh tint shows only on `hr_metal` panels and `hr_metal_corrugated_001b_tint`, multiplied over their own colour.

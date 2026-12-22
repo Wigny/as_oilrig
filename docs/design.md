@@ -242,7 +242,7 @@ hears where they stand.
 hand in Hammer: change a generator and rebuild.
 
 - **The original's structure.** `map/original/bsp_cells.mjs` turns each solid BSP leaf into a convex cell (1046), and
-  `ref_ops.mjs` places those that no rebuilt area replaces, in stock materials by area (`palettes.mjs`), with the
+  `ref_ops.mjs` places those that no rebuilt area replaces, in stock materials by area (`palettes.mjs`: walls, floor, ceiling), with the
   spawns, ladders, elevator, kill zone, escape trigger, buy zones and the mode's entities.
 - **`oilrig_ref`**, the 1:1 reference copy, is built the same way with flat colours, for measuring. Local only, never
   committed or released: its geometry is MacMan's work.

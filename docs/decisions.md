@@ -124,6 +124,7 @@ first-person hands with pistol and knife, the defuse kit, body shots, a one-bull
   - The three stock families stay, plus one painted-steel set of our own with wear.
 - **Texture scale is Valve's own** (2026-12-22): tile sizes measured on Nuke, Train and Cache (`materials.mjs`), wall panels
   starting on the lower band so seams line up round a room.
+- **Ceilings have their own material** (2026-12-22): see assets.md.
 
 ## Decisions: light and sound
 
