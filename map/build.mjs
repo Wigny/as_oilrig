@@ -81,3 +81,8 @@ const wear = await import('./areas/wear.mjs');
 wear.write(outDir, { factsPath });
 const { fitScales } = await import('./areas/materials.mjs');
 console.log(`texture scales: ${fitScales(outDir)} meshes`);
+// The 1:1 reference copy's flat colours (materials/mcp/ref_*) never belong in the remake.
+for (const f of fs.readdirSync(outDir).filter((x) => /^args_/.test(x))) {
+  const hit = fs.readFileSync(path.join(outDir, f), 'utf8').match(/materials\/mcp\/ref_\w+/);
+  if (hit) throw new Error(`${f} uses the reference copy's ${hit[0]}`);
+}

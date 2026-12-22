@@ -57,6 +57,10 @@ const STOCK = {
   ref_concrete: 'materials/de_train/train_cement_floor_01.vmat',
   ref_duct: 'materials/metal/hr_metal/hr_metal_duct_001.vmat',
   ref_tech: 'materials/de_train/hr_train_s2/metal/hrts2_metal_panelling_02_paint.vmat',
+  ref_crate: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_treadplate_01.vmat',   // platform tops under crates that are models now
+  ref_light: 'materials/oilrig/lamp_face.vmat',
+  ref_glass: 'materials/metal/hr_metal/hr_metal_panel_001.vmat',   // four faces of the Tower's lamp posts
+  ref_water: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_beams_rusted_01.vmat',   // the moon pool basin's walls under water
 };
 const textured = prefix !== 'world';
 const famOf = (tex) => (FAMILY.find(([re]) => re.test(tex === 'aaatrigger' ? 'tsroof' : tex)) || [, 'ref_tech'])[1];
