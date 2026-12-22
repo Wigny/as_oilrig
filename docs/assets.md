@@ -41,8 +41,8 @@ Learnt the hard way:
 lattice, crane pedestal and boom, flare boom, lifeboats and davits, helideck and its markings, moon pool riser,
 windsock, supply ship, buoys.
 
-**The VIP:** a CS2 agent reworked for the 1.6 VIP's outfit. Valve-derived, so it is kept off this repository until its
-publication is approved (decisions.md).
+**The VIP:** a CS2 agent reworked for the 1.6 VIP's outfit (`addon/models/oilrig/vip/`, `addon/materials/oilrig/vip/`).
+It derives from Valve's model and textures, which stay Valve's.
 
 ## Outside sources
 

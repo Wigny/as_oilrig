@@ -48,10 +48,6 @@ for (const n of ['as_oilrig_radar', 'as_oilrig_lower_radar']) {   // generated, 
     process.exit(1);
   }
 }
-// The VIP model is not in the repository (docs/decisions.md): it is put into the addon by hand and never touched here.
-if (!existsSync(join(contentRoot, 'models/oilrig/vip/vip.vmdl'))) {
-  console.warn(`WARNING: no VIP model in ${ADDON} (models/oilrig/vip/vip.vmdl): the VIP will show as an error model`);
-}
 for (const f of walk(addonSrc)) {
   const d = join(contentRoot, relative(addonSrc, f));
   mkdirSync(dirname(d), { recursive: true });

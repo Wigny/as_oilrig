@@ -9,7 +9,7 @@ style.
 ![Middle, the elevator hall, in game](docs/img/middle.jpg)
 
 **Status:** in development, not published. The map is built, lit and playable from end to end, and the VIP mode's
-in-game tests pass. The VIP's character model is being finished and is not in this repository. What is left:
+in-game tests pass. A release candidate is built and waits for the owner's walk-through. What is left:
 [docs/decisions.md, "What is left to do"](docs/decisions.md#what-is-left-to-do).
 
 ## Documents
@@ -27,12 +27,12 @@ in-game tests pass. The VIP's character model is being finished and is not in th
 |---|---|
 | `map/` | Generators that write the map: `build.mjs` (entry), `areas/` (one file per package or shared helper), `original/` (reads the 1.6 BSP and re-textures its structure), `data/` (moved spawns), `sky/` (grades the sky), `models/` (the helicopter) |
 | `mode/` | The VIP mode in TypeScript (`src/`), its deploy tools (`tools/`) |
-| `addon/` | Files copied as they are into the CS2 addon: HUD, materials, grading, sound events, radar overview, map icon |
+| `addon/` | Files copied as they are into the CS2 addon: HUD, the VIP model, materials, grading, sound events, radar overview, map icon |
 | `reference/` | Measurements of the original: nav areas, entities, routes, timings, its briefing text |
 | `dev/` | `radar.py` (radar images), `check_props.mjs` (props that clip or float), `cover_spots.mjs` (where cover helps), `plan_slices.py` (floor plans), `make_sea_textures.py` (waves) |
 
 Not in the repository: MacMan's artwork and geometry (and the 1:1 reference map `oilrig_ref` made from it), Valve's
-files, the VIP model, and generated images.
+own files, and generated images.
 
 ## Building
 
@@ -73,8 +73,8 @@ $env:CS2_ADDON='as_oilrig_dev'; npm run all
 Steam's main library. `npm run deploy` repeats only the last step.
 
 **4. Models.** Helicopter: copy `map/models/helicopter.py` under `<cs2-map-mcp>/my/` and run the MCP's `actor_build`
-with it, name `oilrig_helicopter`. VIP: its files go straight into the addon's `models/oilrig/vip/` (`vip.vmdl`);
-deploy warns when it is missing, and the VIP then shows as CS2's error model.
+with it, name `oilrig_helicopter`. The VIP is in `addon/models/oilrig/vip/`
+(`vip.vmdl`); deploy copies and compiles it with the rest.
 
 **5. The map.** `map_create` a map `as_oilrig` from the `basic` template, type competitive (not `empty`: `sky` and
 `lighting` update the template's own entities by id). Apply the 25 packages with `map_edit`, in this order:

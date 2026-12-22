@@ -5,12 +5,8 @@ removed; git history has them.
 
 ## What is left to do
 
-**1. The VIP model** (being finished outside this repository)
-- The four visible defects are fixed in the 2026-12-22 13:29 version. Seen in game and good: standing, crouching, moving,
-  first-person hands with pistol and knife, the defuse kit.
-- Two fixes are in the test copy only and must go into the model's own files: ragdoll joints (without them a dead VIP
-  stayed on its feet) and a black rim-light mask on the trousers (white gave a pale patch on the inner thigh).
-- Also seen in game and good: jumping, body shots, a one-bullet headshot, death by gunfire, a bot match.
+**1. The VIP model**: done, in `addon/models/oilrig/vip/`. Seen in game and good: standing, crouching, moving, jumping,
+first-person hands with pistol and knife, the defuse kit, body shots, a one-bullet headshot, death, a bot match.
 
 **2. The map**
 - Owner's walk-through of the whole map (F8 at each problem, then Y, a note, Enter), then fix the marks.
@@ -31,8 +27,7 @@ removed; git history has them.
 **5. For the owner to decide**
 - **Publishing**: MacMan's permission before any upload (the layout comes from their map), credit to MacMan and Agent
   Orange. The Workshop upload itself is the owner's.
-- **The VIP model**: whether a model reworked from a CS2 agent may be published, on the Workshop and in this public
-  repository. Until then it stays local.
+- **The VIP model on the Workshop**: whether the uploaded map may carry a model reworked from a CS2 agent.
 - **Helipad**: deck colour (green now; real ones are green or grey); whether the net should let players fall (1.6 had
   rails on two sides); whether the second way up changes the feel too much (easy to move).
 
@@ -69,7 +64,9 @@ removed; git history has them.
 - **The VIP is one generic character, not dressed for the rig** (2026-12-22): the 1.6 VIP was the same on every as_ map.
   Its outfit is that VIP's: grey shirt, black vest with pouches, olive cargo trousers with a bandaged thigh, gloves, boots.
 - **The VIP is built from a CS2 agent** (owner, 2026-12-22). Faces sculpted from scratch never fitted beside CS2's own.
-  The base is the `agent_veteran` model, which had the better head and clothes, with its defects fixed.
+  The base is the `agent_veteran` model, which had the better head and clothes, with its defects fixed, ragdoll
+  joints added (a dead VIP stayed on its feet) and a black rim-light mask on the trousers (white gave a pale patch).
+  The owner had it committed to this repository on the same day.
 
 ## Decisions: layout and play
 

@@ -12,7 +12,7 @@ Stock rules (round time, freeze time, friendly fire, ...) stay the server's own 
 | VIP | 1 random living CT per round, a human first (a bot only when no human is on CT), not last round's VIP when another CT can take it. No VIP in warmup |
 | VIP kit | 100 HP, 200 armor + helmet, knife + USP-S with 2 spare magazines (the API counts magazines and can't exceed the default) |
 | VIP limits | Can't buy (money held), can't pick up weapons |
-| VIP look | `models/oilrig/vip/vip.vmdl`, a CS2 agent reworked for the 1.6 VIP's outfit (local only, see decisions.md); last round's VIP goes back to the default CT model |
+| VIP look | `models/oilrig/vip/vip.vmdl`, a CS2 agent reworked for the 1.6 VIP's outfit (in `addon/`); last round's VIP goes back to the default CT model |
 | Escape | Fixed zone beside the helicopter on the helipad: the VIP touching `vip_escape` → CT win |
 | VIP killed | T win (any cause: enemy, fall, world, team-kill, disconnect, team change) |
 | Elimination | Wiping the other team wins (an empty team never counts as eliminated) |
