@@ -6,11 +6,11 @@ removed; git history has them.
 ## What is left to do
 
 **1. The VIP model** (being finished outside this repository)
-- Four visible defects, seen in game standing still on 2026-12-22: crumpled cloth and grey jagged pieces at the crotch
-  beside the thigh bandage; two dark rectangles and a black saw-toothed edge on the vest's back; the two front pouches'
-  openings pure black; gloves and sleeve folds slightly shiny.
-- Then install it as `models/oilrig/vip/vip.vmdl` and test what has not been seen yet: running, crouching and jumping,
-  head and chest hits, first-person arms and gloves, the defuse kit, death, and a full match with bots.
+- The four visible defects are fixed in the 2026-12-22 13:29 version. Seen in game and good: standing, crouching, moving,
+  first-person hands with pistol and knife, the defuse kit.
+- Two fixes are in the test copy only and must go into the model's own files: ragdoll joints (without them a dead VIP
+  stayed on its feet) and a black rim-light mask on the trousers (white gave a pale patch on the inner thigh).
+- Still to test: jumping, head and chest hits, a full match with bots.
 
 **2. The map**
 - A faint orange line on the storm-side sea horizon. Lowering and widening the sea's light probe did not remove it.
