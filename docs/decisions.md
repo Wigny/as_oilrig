@@ -147,7 +147,13 @@ first-person hands with pistol and knife, the defuse kit, body shots, a one-bull
   walled up stairs that are open in 1.6 and blocked sight and shots. Skipped where the face fills under half its rectangle; the
   other rooms follow at their rollout.
 
+- **Middle's floor is quiet, its lift is not** (2026-12-22). Grey non-skid with worn lanes from the two doors; the lift alone keeps
+  treadplate, with a painted border and load, and "LIFT 1" on the wall behind it. Compared with Nuke, whose centrepieces and walls carry such marks.
+
 ## Decisions: light and sound
+
+- **Our detailed steel models take their light from the probes** (2026-12-22), `bakelighting 0`: in the lightmap their small faces
+  got a few texels each and showed pink and green noise.
 
 - **Baked light with fill lamps** (2026-12-22). `fill.mjs` estimates the light on every indoor walkable spot and adds stock
   fittings where it is too dark.

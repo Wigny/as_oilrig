@@ -132,16 +132,21 @@ def nonskid():
     save('nonskid', color=color, rough=lerp(.90, .66, bald) - .04 * grit, normal=normal(grit * (1 - .75 * bald), .9))
 
 
-def deckline():
+def deckline(name='deckline', base=None):
     """Paint lines on the non-skid: worn through to the deck where the grit is bald and in scuffs. Same normal and roughness."""
     n, rng = 1024, np.random.default_rng(5)
-    deck = np.asarray(Image.open(OUT / 'nonskid_color.png')) / 255 * rgb(*DECK_GREEN)
+    deck = np.asarray(Image.open(OUT / 'nonskid_color.png')) / 255 * rgb(*(base or DECK_GREEN))
     worn = step(.50, .62, .45 * fbm(n, 5, 5, rng) + .35 * fbm(n, 30, 4, rng) + .2 * fbm(n, 60, 2, rng, .15, 1)) * .85
     paint = np.repeat((.88 + .10 * (fbm(n, 90, 2, rng) - .5))[..., None], 3, -1)
-    save('deckline', color=mix(paint, deck, worn), tint=1 - worn)
+    save(name, color=mix(paint, deck, worn), tint=1 - worn)
+
+
+def decklinegrey():
+    deckline('decklinegrey', DECK_GREY)
 
 
 DECK_GREEN = (62, 86, 72)
+DECK_GREY = (112, 116, 114)      # indoor decks
 VMAT = '''// Written by dev/make_steel.py: change it there.
 Layer0
 {{
@@ -167,11 +172,11 @@ def vmat(name, tex, color=(255, 255, 255), surface='metal'):
     extra = (f'\t"TextureTintMask" "materials/oilrig/steel/{tex}_tint.png"\n' if tint else '') + \
             (f'\t"TextureMetalness" "materials/oilrig/steel/{tex}_metal.png"\n' if metal else '\t"g_flMetalness" "0.000"\n')
     r, g, b = (c / 255 for c in color)
-    shared = 'nonskid' if tex == 'deckline' else tex
+    shared = 'nonskid' if tex.startswith('deckline') else tex
     (OUT / f'{name}.vmat').write_text(VMAT.format(has_metal=int(metal), has_tint=int(tint), r=r, g=g, b=b, tex=tex, shared=shared, extra=extra, surface=surface), newline='\n')
 
 
-for draw in (painted, rusted, galvanised, nonskid, deckline):      # name some to redraw only those
+for draw in (painted, rusted, galvanised, nonskid, deckline, decklinegrey):      # name some to redraw only those
     if len(sys.argv) < 2 or draw.__name__ in sys.argv[1:]:
         draw()
 # The rig's neutrals, then the accents: one per zone (map/areas/palettes.mjs)
@@ -181,3 +186,5 @@ for name, c in {'white': (232, 228, 214), 'grey': (150, 155, 156), 'dark': (84, 
     vmat(f'paint_{name}', 'painted', c)
 vmat('rusted', 'rusted'); vmat('galvanised', 'galvanised'); vmat('deck_nonskid', 'nonskid', DECK_GREEN)
 vmat('deck_line_white', 'deckline', (226, 224, 214)); vmat('deck_line_yellow', 'deckline', (214, 160, 44))
+vmat('deck_grey', 'nonskid', DECK_GREY)
+vmat('deck_grey_line_white', 'decklinegrey', (226, 224, 214)); vmat('deck_grey_line_yellow', 'decklinegrey', (214, 160, 44))

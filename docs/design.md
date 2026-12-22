@@ -156,7 +156,7 @@ side, closed indigo storm with one violet gap on the other. The sun follows it (
 (255 176 120), stationary, so long shadows run east; the shade takes its colour from the sky's picture. Fog takes the
 sky's colour in each direction, so the sea ends in the sky (`lighting.mjs`). Below deck: work lights at 4300 K; in finished
 rooms by purpose (`lamps.mjs`): exits brightest and neutral (5000 K), work places the same (5200 K), elevators cool (6500 K),
-stairs warm (4200 K).
+stairs warm (4200 K). In Middle, spots under the shaft's roof make a pool on the lift.
 One light probe volume per room and deckhouse, one over the rig, one each for the sea and the moon pool.
 
 **Readability rules** (override decoration)
@@ -205,7 +205,7 @@ wall, above head height or out of reach. No new cover in a fight lane without a 
 |---|---|
 | All interiors, deckhouse walls (`dressing.mjs`) | By the place's theme: panels, fuse boxes, meters, signs, clocks, plans and extinguishers on the walls; lockers, cabinets, shelves and barrels against them; machinery only in big rooms' corners |
 | Main deck (`outside.mjs`) | Crates where 1.6 had them and two as cover, pipe runs, caged bulkhead lamps |
-| Middle (`scenes.mjs`) | Groups with a purpose: the elevator's hydraulic power unit with its line, switchgear and valve; the operator's station; an electrical repair; gas bottles under their sign; a maintenance bay; a crew point. Pipe bundle on the west wall. Random dressing only as small wall gear, most walls bare |
+| Middle (`scenes.mjs`) | Three groups: the elevator's hydraulic unit with its line, switchgear and valve; cargo waiting by the lift; the workshop under the stairs. Small touches: the operator's station, the crew's lockers. The rest stays empty |
 | Basement | The generator (cover), girders and purlins, pipe racks on hangers, fluorescent fittings, gas bottles |
 | Moon pool | Riser, moored rescue boat, floor hatch, drums, pontoon |
 | CTSpawn (`ctspawn.mjs`) | Crew lockers, mess table, shelving, a changing corner |

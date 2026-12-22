@@ -32,6 +32,9 @@ export const MAT = {
   helideck: OURS + 'deck_nonskid.vmat',
   helideckWhite: OURS + 'deck_line_white.vmat',   // worn lines on the non-skid
   helideckYellow: OURS + 'deck_line_yellow.vmat',
+  deckGrey: OURS + 'deck_grey.vmat',   // indoor decks: grey non-skid, and the worn lines on it
+  deckGreyWhite: OURS + 'deck_grey_line_white.vmat',
+  deckGreyYellow: OURS + 'deck_grey_line_yellow.vmat',
   safetyNet: 'materials/models/props/de_train/hr_train_s2/train_steel/train_steel_grate_rusted_01.vmat',
   // walls
   wallPanel: 'materials/metal/hr_metal/hr_metal_wall_003.vmat',
@@ -112,6 +115,9 @@ const TILES = {
   [OURS + 'galvanised']: [1024, 1024, 128, 128],
   [OURS + 'rusted']: [1024, 1024, 192, 192],
   [OURS + 'deck_nonskid']: [1024, 1024, 256, 256],
+  [OURS + 'deck_grey']: [1024, 1024, 256, 256],
+  [OURS + 'deck_grey_line_white']: [1024, 1024, 256, 256],
+  [OURS + 'deck_grey_line_yellow']: [1024, 1024, 256, 256],
   [OURS + 'deck_line_white']: [1024, 1024, 256, 256],
   [OURS + 'deck_line_yellow']: [1024, 1024, 256, 256],
   [STEEL + 'treadplate_01']: [1024, 1024, 64, 64],

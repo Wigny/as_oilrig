@@ -11,8 +11,8 @@ const N2 = 'models/props/de_nuke/hr_nuke/';
 const EXIT = { lit: N2 + 'nuke_office_props/nuke_office_exit_001b.vmdl', right: N2 + 'signs/sign_fire_exit_right_001.vmdl' };
 const PURPOSE = {
   exit: { temperature: 5000, brightness: 1300, range: 440 },
-  elevator: { temperature: 6500, brightness: 750, range: 480 },
-  shaft: { temperature: 6500, brightness: 3000, range: 760 },
+  elevator: { temperature: 6500, brightness: 380, range: 400 },
+  shaft: { temperature: 6000, brightness: 24000, range: 900, kind: 'spot' },   // straight down: a pool on the lift, walls left darker
   stairs: { temperature: 4200, brightness: 950, range: 380 },
   work: { temperature: 5200, brightness: 800, range: 380 },
 };
@@ -28,8 +28,8 @@ export const LAMPS = {
       ['elevator', -573, -1110, -450, 0], ['elevator', -573, -900, -450, 0], ['elevator', 44, -1110, -440, 180], ['elevator', 44, -900, -440, 180],
       // Under the first landing, by the operator's board.
       ['work', -573, -790, -590, 0],
-      // Under the first flight, by the tool chest.
-      ['work', -278, -587, -582, 270],
+      // Under the first flight, over the tool chest.
+      ['work', -300, -587, -540, 270],
     ],
     sign: [['lit', -516, -1187, -550, 90], ['right', -104, -587, -204, 270]],
     // High bays under the shaft's roof, over the heads of anyone riding to the top.
@@ -49,7 +49,7 @@ export const LAMPS = {
 
 export function write(outDir, { rooms }) {
   const ops = [], model = (m, origin, yaw) => ops.push({ op: 'add_model', model: m, origin, angles: [0, yaw, 0], keyvalues: { solid: 0 } });
-  const light = (purpose, kind, origin) => ops.push({ op: 'add_light', kind, origin, ...PURPOSE[purpose], model: false });
+  const light = (purpose, kind, origin) => ops.push({ op: 'add_light', kind, origin, ...PURPOSE[purpose], ...(PURPOSE[purpose].kind ? { angles: [90, 0, 0] } : {}), model: false });
   for (const { wall = [], sign = [], bell = [], tube = [] } of rooms.map((r) => LAMPS[r])) {
     for (const [p, x, y, z, yaw] of wall) {
       model(WALL, [x, y, z], yaw);

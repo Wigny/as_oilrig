@@ -42,10 +42,10 @@ const M = {
   panelBig: N + 'nuke_electric_panel/nuke_electric_panel01_big.vmdl',
   valve: N + 'transformer_add_01/transformer_valve.vmdl',
   heavy: N + 'signs/sign_caution_heavy_machinery_001.vmdl',
-  bottles: 'models/props/de_dust/hr_dust/dust_propane_tanks/propane_tank_02_cluster_02.vmdl',
-  caution: N + 'signs/sign_caution_001.vmdl',
+  crate: 'models/generic/crate_wooden_01/crate_wooden_01_a.vmdl',
+  crateLow: 'models/generic/crate_wooden_01/crate_wooden_01_b.vmdl',
+  toolbox: 'models/props/hr_vertigo/vertigo_tools/toolbox_small.vmdl',
   lockers: N + 'nuke_locker/nuke_lockers_row.vmdl',
-  bin: N + 'nuke_recycling_bins/nuke_recycling_bin_01.vmdl',
   clock: N + 'nuke_clock/nuke_clock.vmdl',
   firstAid: N + 'signs/sign_first_aid_001.vmdl',
   buttons: N + 'control_room_displays/control_room_buttons_6x6.vmdl',
@@ -60,15 +60,6 @@ const M = {
 const FLOOR = -656;
 const DECK = -144;   // the main deck
 export const SCENES = {
-  // Middle: a repair under way at the long electrical cabinet on the west wall: stepladder, a spool of conduit, cones
-  // with a warning lamp around the work. All of it within 60 of the wall: the lane to the BackHall doorway (x -563..-469, y -1192) stays clear.
-  'Middle electrical repair': [
-    [M.ladder, -536, -930, FLOOR, 0],
-    [M.conduit, -537, -1060, FLOOR, 0],
-    [M.cone, -528, -880, FLOOR + 14.9, 0],
-    [M.lamp, -528, -880, FLOOR + 32.9, 0],
-    [M.cone, -528, -984, FLOOR + 14.9, 20],
-  ],
   // Middle: where the elevator is run from: a seat at the control board and its display, the log on the wall.
   'Middle operator station': [
     [M.chair, -540, -693, FLOOR, 180],
@@ -89,26 +80,24 @@ export const SCENES = {
   'Middle elevator call': [
     [M.callPanel, -267.5, -1185.5, -600, 90, true],
   ],
-  // Middle: gas bottles for hot work, stored together under their sign with an extinguisher to hand.
-  'Middle gas bottles': [
-    [M.bottles, 26, -960, FLOOR, 180],
-    [M.bottles, 26, -914, FLOOR, 180],
-    [M.caution, 45, -937, FLOOR + 72, 180, true],
+  // Middle: cargo set down beside the lift, waiting to go up, low enough to see over, with an extinguisher to hand.
+  'Middle cargo': [
+    [M.crate, 23, -960, FLOOR, 0],
+    [M.crateLow, 23, -913, FLOOR, 0],
+    [M.toolbox, 24, -915, FLOOR + 22, 80],
     [M.extinguisher, 41, -872, FLOOR + 40, 180, true],
   ],
-  // Middle: the maintenance bay under the stairs: parts shelf, paint, oil, the open tool chest, a cabinet, drawings.
+  // Middle: the maintenance bay under the stairs: parts shelf, paint, the open tool chest, a cabinet, drawings.
   'Middle maintenance bay': [
     [M.chest, -534, -603, FLOOR, 270],
     [M.bucket, -484, -596, FLOOR, 270],
     [M.lockbox, -400, -614, FLOOR, 270],
     [M.cabinet, -328, -600, FLOOR, 270],
     [M.plans, -262, -587, FLOOR + 62, 270, true],
-    [M.drum, -214, -606, FLOOR, 270],
   ],
-  // Middle: the crew's corner by the way through: lockers, a bin, the clock, first aid.
+  // Middle: the crew's corner by the way through: lockers, the clock, first aid.
   'Middle crew point': [
     [M.lockers, 34, -636, FLOOR, 180],
-    [M.bin, 27, -696, FLOOR, 180],
     [M.clock, 45, -748, FLOOR + 102, 180, true],
     [M.firstAid, 45, -782, FLOOR + 74, 180, true],
   ],

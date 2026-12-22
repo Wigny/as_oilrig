@@ -258,7 +258,7 @@ for (const [mi, e] of Object.entries(modelEnt)) {
     const travel = (b.maxs[2] - b.mins[2]) - Number(e.lip);
     const mins = [b.mins[0], b.mins[1], b.mins[2] - travel], maxs = [b.maxs[0], b.maxs[1], b.maxs[2] - travel];
     // The car gets the stairs' checker plate (without a material the mover was the grey dev texture).
-    eops.push({ op: 'add_mover', targetname: 'elevator', mins, maxs, to: [0, 0, travel], speed: Number(e.speed), call: 'script', texture: MAT.stairTread });   // add_mover reads 'texture'
+    eops.push({ op: 'add_mover', targetname: 'elevator', mins, maxs, to: [0, 0, travel], speed: Number(e.speed), call: 'script', texture: MAT.deckPlate });   // add_mover reads 'texture'
   }
   if (e.classname === 'func_button' && e.targetname === 'elvbtnl') {
     // The mode script runs the cycle (mode/src/elevator.ts): 1.6 timing, the motor sound only while moving, and it backs

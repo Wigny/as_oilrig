@@ -75,7 +75,7 @@ Steam's main library. `npm run deploy` repeats only the last step.
 **4. Models.** Helicopter: copy `map/models/helicopter.py` under `<cs2-map-mcp>/my/` and run the MCP's `actor_build`
 with it, name `oilrig_helicopter`. Middle's steelwork: run the MCP's `model_build` on `map/models/middle_steel.py` once per part, name
 `rig_mid_<part>`, params `{"part": "<part>"}`, collision none; parts: rails, stairs1 to stairs5, mast, mast_base, hoist, column,
-column_base. The VIP is in `addon/models/oilrig/vip/`
+column_base, lift_deck, lift_sign. The VIP is in `addon/models/oilrig/vip/`
 (`vip.vmdl`); deploy copies and compiles it with the rest.
 
 **5. The map.** `map_create` a map `as_oilrig` from the `basic` template, type competitive (not `empty`: `sky` and

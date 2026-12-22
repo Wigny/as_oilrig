@@ -61,9 +61,12 @@ export function write(outDir) {
     if (stair || col) gone++;
     return !stair && !col;
   }));
-  // 3. The models. Every one is drawn only.
+  // The lining's floor dirt is pale and was meant for bare plate: none on the painted deck.
+  edit('halls', (ops) => ops.filter((o) => !(o.op === 'add_decal' && o.material === MAT.decalFloorDirt && within(o.origin, o.origin, ROOM.mins, ROOM.maxs))));
+  // 3. The models. Every one is drawn only, and lit by the light probes: their many small faces get only a few lightmap
+  // texels each, which came out as pink and green noise.
   const ops = [];
-  const add = (name, origin, yaw = 0) => ops.push({ op: 'add_model', model: OWN(name), origin, angles: [0, yaw, 0], keyvalues: { solid: 0 } });
+  const add = (name, origin, yaw = 0) => ops.push({ op: 'add_model', model: OWN(name), origin, angles: [0, yaw, 0], keyvalues: { solid: 0, bakelighting: 0 } });
   add('rails', [-384, -758, -400]);
   for (const [n, , , y0, y1, z0, z1] of [[1, 0, 0, -832, -736, -184, -272], [2, 0, 0, -680, -584, -356, -272], [3, 0, 0, -832, -736, -368, -456],
     [4, 0, 0, -680, -584, -560, -456], [5, 0, 0, -832, -736, -560, -656]]) add(`stairs${n}`, [-384, (y0 + y1) / 2, (z0 + z1) / 2]);
@@ -71,9 +74,22 @@ export function write(outDir) {
     add('mast_base', [x, y, FLOOR]);
     for (let i = 0; i < 4; i++) add('mast', [x, y, FLOOR + i * 172], x < -268 ? 0 : 180);
   }
+  // The floor's paint, drawn only: the two ways through, and the edge of the hydraulic unit's place.
+  const line = (material, x0, y0, x1, y1) => ops.push({ op: 'add_mesh', name: 'floor line', shape: { shape: 'box', mins: [x0, y0, FLOOR - 1], maxs: [x1, y1, FLOOR + 0.25] },
+    material, options: { physicsType: 'none' } });
+  const W = MAT.deckGreyWhite, Y = MAT.deckGreyYellow;
+  line(W, -558, -1186, -554, -738); line(W, -478, -1186, -474, -848);       // BackHall's door, up the west aisle
+  line(W, -250, -826, 44, -822); line(W, -250, -742, 44, -738);             // the Basement's door to the foot of the stairs
+  line(Y, -34, -1186, -30, -998); line(Y, -30, -1002, 44, -998);
+  // Walked dark where everyone passes: inside the two doors, the foot of the stairs, the step onto the lift.
+  for (const [x, y, w, d] of [[-516, -1140, 96, 120], [-20, -782, 120, 90], [-236, -784, 90, 104], [-60, -900, 70, 110], [-512, -960, 80, 130]])
+    ops.push({ op: 'add_decal', material: MAT.decalOil, origin: [x, y, FLOOR], normal: [0, 0, 1], size: [w, d] });
   add('hoist', [-268, -1020, 0]);
+  add('lift_sign', [-288, -1189.4, -440]);      // between two of the wall's posts
+  // The lift's own deck rides with it (the mover is ref_ops.mjs' elevator, its top at -637 when down).
+  ops.push({ op: 'add_model', dynamic: true, model: OWN('lift_deck'), origin: [-268, -1020, -637], angles: [0, 0, 0], keyvalues: { solid: 0, parentname: 'elevator' } });
   add('column_base', [COLUMN.x, COLUMN.y, FLOOR]);
   for (let z = FLOOR; z < COLUMN.top - 20; z += 171) add('column', [COLUMN.x, COLUMN.y, z]);
   fs.writeFileSync(path.join(outDir, 'args_middle.json'), JSON.stringify({ package: 'middle', needs: [], operations: ops }));
-  return `${ops.length} models for ${bars} bars, ${poles} poles, ${slabs} slabs; ${gone} kit pieces dropped`;
+  return `${ops.length} pieces for ${bars} bars, ${poles} poles, ${slabs} slabs; ${gone} kit pieces dropped`;
 }

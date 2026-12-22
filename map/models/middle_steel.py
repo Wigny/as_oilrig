@@ -12,7 +12,7 @@ from mathutils import Matrix, Vector
 STEEL = "materials/oilrig/steel/"
 MATS = {  # name: (vmat, inches per texture tile)
     "red": (STEEL + "paint_red.vmat", 128), "yellow": (STEEL + "paint_yellow.vmat", 128),
-    "grey": (STEEL + "paint_grey.vmat", 128), "dark": (STEEL + "paint_dark.vmat", 128),
+    "grey": (STEEL + "paint_grey.vmat", 128), "white": (STEEL + "paint_white.vmat", 128), "dark": (STEEL + "paint_dark.vmat", 128),
     "galv": (STEEL + "galvanised.vmat", 96),
     "tread": ("materials/models/props/de_train/hr_train_s2/train_steel/train_steel_treadplate_01.vmat", 64),
 }
@@ -120,6 +120,20 @@ class Builder:
     def bolt(self, at, out, r=0.75, h=0.6, mat="galv"):
         at = Vector(at)
         self.tube([at, at + Vector(out) * h], r, mat, 6)
+
+    def text(self, words, centre, sgn, size, mat, flat=False):
+        """Letters size high, painted on: facing sgn along Y, or flat on a deck and read from the south."""
+        cu = bpy.data.curves.new("t", "FONT")
+        cu.body, cu.align_x, cu.align_y = words, "CENTER", "CENTER"
+        cu.font = bpy.data.fonts.load("C:/Windows/Fonts/impact.ttf", check_existing=True)       # as on the map's signs
+        cu.size = size * 1.26
+        ob = bpy.data.objects.new("t", cu)
+        me = ob.to_mesh()
+        x, y, z = centre
+        pts = [(x + v.co.x, y + v.co.y, z) if flat else (x - sgn * v.co.x, y, z + v.co.y) for v in me.vertices]
+        self.add(pts, [(0, 0, 1) if flat else (0, sgn, 0)] * len(pts), [list(p.vertices) for p in me.polygons], mat)
+        ob.to_mesh_clear()
+        bpy.data.objects.remove(ob)
 
     def done(self, name):
         me = bpy.data.meshes.new(name)
@@ -289,6 +303,8 @@ def hoist():
     for y in (-1052, -988):
         girder((-450, y, 13), (-86, y, 13), 10, 22, "yellow")
         b.beam((-436, y, 25), (-100, y, 25), 2.4, 2, "galv")
+    for y, sgn in ((-1052 - 5.2, -1), (-988 + 5.2, 1)):          # the safe load, stencilled on both girders' outer faces
+        b.text("SWL 10 T", (-350, y, 13), sgn, 11, "dark")
     # The winch: a frame across the girders, a roped drum, its gearbox and motor.
     for x in (-306, -230):
         b.beam((x, -1056, 8), (x, -984, 8), 5, 6, "dark")
@@ -313,24 +329,66 @@ def hoist():
     b.done("hoist")
 
 
+def lift_deck():
+    """What the lift's plain plate wears (origin: the middle of its top): an edge frame, a painted border and its load. Rides along."""
+    b, X, Y, H = Builder(), 180, 172, 22
+    for s in (-1, 1):
+        for axis, reach, half in ((0, X, Y), (1, Y, X)):
+            def at(along, out, z):
+                return (s * (reach + out), along, z) if axis == 0 else (along, s * (reach + out), z)
+
+            def size(along, out, z):
+                return (out, along, z) if axis == 0 else (along, out, z)
+            run = 2 * half - 28                      # clear of the masts at the corners
+            b.box(at(0, 0.3, -H / 2), size(run, 0.6, H - 2), "dark", c=0.1)
+            b.box(at(0, 0.7, -1.2), size(run, 1.6, 2.6), "yellow", c=0.4)
+            b.box(at(0, 0.7, -H + 1.6), size(run, 1.6, 2.4), "dark", c=0.4)
+            n = 8
+            for i in range(n + 1):
+                b.box(at((i / n - 0.5) * (run - 4), 0.8, -H / 2), size(1.6, 1.2, H - 5), "dark", c=0.2)
+    top = 0.3
+
+    def patch(x0, y0, x1, y1, mat):
+        b.add([(x0, y0, top), (x1, y0, top), (x1, y1, top), (x0, y1, top)], [(0, 0, 1)] * 4, [[0, 1, 2, 3]], mat)
+    ix, iy, w = X - 16, Y - 16, 6
+    patch(-ix, -iy, ix, -iy + w, "yellow")
+    patch(-ix, iy - w, ix, iy, "yellow")
+    patch(-ix, -iy + w, -ix + w, iy - w, "yellow")
+    patch(ix - w, -iy + w, ix, iy - w, "yellow")
+    b.text("MAX 10 T", (0, 0, top), 1, 44, "white", True)
+    b.done("lift_deck")
+
+
+def lift_sign():
+    """The lift's name, painted large on the shaft's south wall (origin: the letters' middle, on the wall)."""
+    b = Builder()
+    b.text(PARAMS.get("words", "LIFT 1"), (0, 0, 0), 1, PARAMS.get("size", 96), "red")
+    b.done("lift_sign")
+
+
 def column():
-    """One 171-high length of the built-up column round the original's 46 x 42 one."""
+    """One 171-high length of the laced column round the original's 46 x 42 one: slim corner angles, flat lacing, end battens."""
     b, w, d, H = Builder(), 23, 21, 171
     for x in (-1, 1):
         for y in (-1, 1):
-            b.box((x * (w - 3), y * (d + 0.7), H / 2), (8.4, 1.4, H), "grey", c=0.45)
-            b.box((x * (w + 0.7), y * (d - 3), H / 2), (1.4, 8.4, H), "grey", c=0.45)
-    for z in (28.5, 85.5, 142.5):
+            b.box((x * (w - 2), y * (d + 0.7), H / 2), (6, 1.4, H), "grey", c=0.45)
+            b.box((x * (w + 0.7), y * (d - 2), H / 2), (1.4, 6, H), "grey", c=0.45)
+    for s in (-1, 1):                                   # the dark core the lacing stands in front of
+        b.box((0, s * (d + 0.15), H / 2), (2 * w - 8, 0.3, H), "dark", c=0.1)
+        b.box((s * (w + 0.15), 0, H / 2), (0.3, 2 * d - 8, H), "dark", c=0.1)
+    n, lo, hi = 5, 8, H - 8
+    for i in range(n):
+        z0, z1, t = lo + (hi - lo) * i / n, lo + (hi - lo) * (i + 1) / n, 1 if i % 2 else -1
         for s in (-1, 1):
-            b.box((0, s * (d + 1.9), z), (2 * w + 2, 1.0, 12), "grey", c=0.3)
-            b.box((s * (w + 1.9), 0, z), (1.0, 2 * d + 2, 12), "grey", c=0.3)
-            for u in (-1, 1):
-                for dz in (-3.4, 3.4):
-                    b.bolt((u * (w - 3), s * (d + 2.4), z + dz), (0, s, 0), 1.0, 0.7)
-                    b.bolt((s * (w + 2.4), u * (d - 3), z + dz), (s, 0, 0), 1.0, 0.7)
-    for s in (-1, 1):                                   # plain webs between the angles
-        b.box((0, s * (d + 0.25), H / 2), (2 * w - 12, 0.5, H), "dark", c=0.1)
-        b.box((s * (w + 0.25), 0, H / 2), (0.5, 2 * d - 12, H), "dark", c=0.1)
+            b.beam((-t * (w - 2), s * (d + 1.8), z0), (t * (w - 2), s * (d + 1.8), z1), 0.7, 3, "grey", (0, 0, 1), 0.2)
+            b.beam((s * (w + 1.8), -t * (d - 2), z0), (s * (w + 1.8), t * (d - 2), z1), 0.7, 3, "grey", (0, 0, 1), 0.2)
+            if i:
+                b.bolt((-t * (w - 2), s * (d + 2.1), z0), (0, s, 0), 0.9, 0.6)
+                b.bolt((s * (w + 2.1), -t * (d - 2), z0), (s, 0, 0), 0.9, 0.6)
+    for z in (4, H - 4):
+        for s in (-1, 1):
+            b.box((0, s * (d + 1.8), z), (2 * w + 2, 0.8, 8), "grey", c=0.25)
+            b.box((s * (w + 1.8), 0, z), (0.8, 2 * d + 2, 8), "grey", c=0.25)
     b.done("column")
 
 
@@ -349,4 +407,5 @@ part = PARAMS["part"]
 if part.startswith("stairs"):
     stairs(part[6:])
 else:
-    {"rails": rails, "mast": mast, "mast_base": mast_base, "hoist": hoist, "column": column, "column_base": column_base}[part]()
+    {"rails": rails, "mast": mast, "mast_base": mast_base, "hoist": hoist, "column": column, "column_base": column_base,
+     "lift_deck": lift_deck, "lift_sign": lift_sign}[part]()

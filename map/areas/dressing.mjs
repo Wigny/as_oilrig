@@ -63,7 +63,7 @@ const K = {
 const MECH = ['powerbox', 'panelBig', 'panel', 'fuseTall', 'caution', 'extinguisher', 'buttons', 'acbox', 'meterBox', 'valve', 'fuseDeep', 'clipboard'];
 const THEMES = {
   // Finished rooms: scenes.mjs places everything that stands; here only small wall gear, and most walls stay bare.
-  Middle: { share: 0.3, wall: ['fuse', 'extinguisher', 'meterBox', 'acbox', 'fuseSmall'] },
+  Middle: { share: 0.12, wall: ['fuse', 'extinguisher', 'meterBox', 'acbox', 'fuseSmall'] },
   Basement: { wall: ['powerbox', 'panel', 'fuse', 'caution', 'acbox', 'extinguisher', 'gasMeter', 'valve', 'vent', 'fuseDeep', 'meterBox'], stand: ['shelf', 'barrel', 'bottles', 'bin', 'bucket'], corner: ['machine', 'generator', 'drum', 'crate'] },
   BackHall: { wall: ['fuse', 'fuseTall', 'panelSmall', 'plans', 'extinguisher', 'caution', 'vent', 'fuseSmall', 'meterBox', 'clipboard'], stand: ['lockers', 'shelf', 'locker', 'bucket'] },
   LongHall: { wall: ['panel', 'plans', 'panelSmall', 'clock', 'authorised', 'extinguisher', 'plans2', 'firstAid', 'clipboard', 'vent', 'fuseSmall'], stand: ['cabinet', 'lockers', 'computer'] },
