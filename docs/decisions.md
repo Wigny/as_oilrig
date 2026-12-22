@@ -40,6 +40,15 @@ roof and back down (the 1.6 stuck spot is gone). The Basement "walkway" at 48 he
 
 ### 2026-12-22
 
+- **The helicopter: our own model rather than a CS:GO one** (Claude, after the owner asked; the owner can overrule).
+  CS2 ships one helicopter, the news one already ruled out. CS:GO had two more, by Valve's file lists:
+  `props_vehicles/helicopter_rescue` (animated) and Danger Zone's `props_survival/helicopter/blackhawk`. The shapes
+  would import, but not the CS2 look: each has about one 1024 texture for the whole airframe and no roughness or
+  metalness maps, so every material would be redone; the Black Hawk is a military type, not the original's Wessex; the
+  files need an old CS:GO install; and no Valve rule on reusing them was found. Judged from file lists, not from the
+  models themselves. Ours is `map/models/helicopter.py`, a Blender script: a Wessex-type rescue helicopter, about
+  22,000 triangles, first draft (no panel lines, wear or animation yet, not seen in CS2). The block-out stays in the
+  map until it is finished.
 - **The GPU machine** (Claude). Radeon RX 6600 (hardware ray tracing), so the lighting can be baked here. The MCP stays on
   upstream e1be853 without `dev/cs2-map-mcp-renderer.patch`: the patch only adds the dx11 fallback the laptop needed.
   Working addon `as_oilrig_dev`. The map inputs were made again from this machine's CS 1.6 and all 23 packages
