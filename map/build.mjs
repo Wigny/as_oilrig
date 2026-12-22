@@ -76,6 +76,9 @@ execFileSync(process.execPath, [path.join(here, 'original', 'ref_ops.mjs'), face
 const kit = await import('./areas/kit.mjs');
 console.log(`kit: ${kit.write(outDir, { cellsPath, carved })} pieces`);
 
+const middle = await import('./areas/middle.mjs');
+console.log(`middle: ${middle.write(outDir)}`);
+
 // Composed scenes, then set dressing: each reads the packages before it to keep clear of what they place.
 const scenes = await import('./areas/scenes.mjs');
 const factsPath = path.join(outDir, '..', '..', '..', 'src', 'cs2map', 'data', 'props', 'facts.jsonl');

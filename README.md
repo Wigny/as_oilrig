@@ -25,7 +25,7 @@ in-game tests pass. A release candidate is built and waits for the owner's walk-
 
 | Folder | Contents |
 |---|---|
-| `map/` | Generators that write the map: `build.mjs` (entry), `areas/` (one file per package or shared helper), `original/` (reads the 1.6 BSP and re-textures its structure), `data/` (moved spawns), `sky/` (grades the sky), `models/` (the helicopter) |
+| `map/` | Generators that write the map: `build.mjs` (entry), `areas/` (one file per package or shared helper), `original/` (reads the 1.6 BSP and re-textures its structure), `data/` (moved spawns), `sky/` (grades the sky), `models/` (the helicopter, Middle's steelwork) |
 | `mode/` | The VIP mode in TypeScript (`src/`), its deploy tools (`tools/`) |
 | `addon/` | Files copied as they are into the CS2 addon: HUD, the VIP model, materials, grading, sound events, radar overview, map icon |
 | `reference/` | Measurements of the original: nav areas, entities, routes, timings, its briefing text |
@@ -73,7 +73,9 @@ $env:CS2_ADDON='as_oilrig_dev'; npm run all
 Steam's main library. `npm run deploy` repeats only the last step.
 
 **4. Models.** Helicopter: copy `map/models/helicopter.py` under `<cs2-map-mcp>/my/` and run the MCP's `actor_build`
-with it, name `oilrig_helicopter`. The VIP is in `addon/models/oilrig/vip/`
+with it, name `oilrig_helicopter`. Middle's steelwork: run the MCP's `model_build` on `map/models/middle_steel.py` once per part, name
+`rig_mid_<part>`, params `{"part": "<part>"}`, collision none; parts: rails, stairs1 to stairs5, mast, mast_base, hoist, column,
+column_base. The VIP is in `addon/models/oilrig/vip/`
 (`vip.vmdl`); deploy copies and compiles it with the rest.
 
 **5. The map.** `map_create` a map `as_oilrig` from the `basic` template, type competitive (not `empty`: `sky` and

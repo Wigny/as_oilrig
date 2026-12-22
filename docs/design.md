@@ -125,7 +125,9 @@ square. For the rig:
 - Decks: treadplate and grating with visible edge beams, kerbs, bevels; no flush box edges.
 - Cover: machinery, tanks, valves, cable drums, containers, crates (stock props).
 - Silhouette: chamfered and angled forms (octagonal helideck, struts, derrick lattice, crane, flare boom).
-- Circulation: steel stairs with stringers and tube handrails; ladders only where iconic.
+- Circulation: steel stairs with stringers and tube handrails; ladders only where iconic. In Middle these are modelled
+  (`middle.mjs`): open treads between channels, round rails with bent corners, a built-up bolted column, and the cargo lift as the
+  room's centrepiece (four red lattice masts, a yellow hoist under the shaft's roof).
 
 **Models.** Everything must look like CS2's shipped assets: stock first; anything new (made by us, or free) must match
 that look (CS2's PBR materials and wear). Plastic-looking or off-style models are not used.

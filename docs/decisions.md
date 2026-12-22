@@ -141,6 +141,12 @@ first-person hands with pistol and knife, the defuse kit, body shots, a one-bull
   stripe, pipes and door frames change colour. Trim sheets never tile on a wall. Bare rust only below z -700.
 - **Ceilings have their own material** (2026-12-22), and wall controls hang clear of the lower band's top at 48.
 
+- **Middle's steel is modelled, on the original's collision** (2026-12-22). `middle.mjs` turns the original's bars, poles and stair
+  slabs invisible but solid, and places drawn-only models over them. The lift is the centrepiece; hazard stripes stay at its edge only.
+- **Stair sides are open again in finished rooms** (2026-12-22). `lining.mjs` lined the whole rectangle round a sloped side face, which
+  walled up stairs that are open in 1.6 and blocked sight and shots. Skipped where the face fills under half its rectangle; the
+  other rooms follow at their rollout.
+
 ## Decisions: light and sound
 
 - **Baked light with fill lamps** (2026-12-22). `fill.mjs` estimates the light on every indoor walkable spot and adds stock
