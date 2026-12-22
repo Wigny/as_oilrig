@@ -66,7 +66,8 @@ node map/build.mjs <work>/oilrig_faces.json <work>/oilrig_cells.json <cs2-map-mc
 Then apply the 23 packages in this order (`original0`, `entities`, `helipad`, `fixes`,
 `outside`, `interiors`, `side`, `ctspawn`, `basement`, `halls`, `exterior`, `roofs`, `massing`, `silhouette`,
 `seaview`, `sounds`, `sky`, `lighting`, `storm`, `scenes`, `dressing`, `signs`, `wear`) with `map_edit` on a map
-`as_oilrig` in the addon `as_oilrig`, and build. The materials the map made with the MCP (`materials/mcp/*`: the rig
+`as_oilrig` in the working addon, and build. On a new PC name the working addon `as_oilrig_dev` (MCP setting `addon`,
+and `CS2_ADDON=as_oilrig_dev` for `npm run deploy`): the MCP's release step writes the Workshop addon `as_oilrig`. The materials the map made with the MCP (`materials/mcp/*`: the rig
 paints, deck green, sea, water, glass, lights) are in `addon/`, so `npm run deploy` in `mode/` puts them in place.
 `.mcp.json` holds this PC's paths to the MCP: change them on another PC.
 

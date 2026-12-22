@@ -38,7 +38,12 @@ roof and back down (the 1.6 stuck spot is gone). The Basement "walkway" at 48 he
 
 ## Log
 
+
 ### 2026-12-21
+
+- **Working addon `as_oilrig_dev` on the next PC** (Claude, 2026-12-21). The MCP's `map_build(name, "release")` writes
+  the Workshop addon to `content/csgo_addons/<map>` and refuses an addon it did not make; the laptop's working addon is
+  also `as_oilrig`, so the release would fail there. The GPU machine starts with `as_oilrig_dev` (README, Building).
 
 - **Basement, Middle and quarters dressing finished** (Claude). The Basement's frame carries two pipe racks on hanger
   rods (yellow and white lines, ~170 over the floor) and a fluorescent fitting every 192 under each girder (stock wall
