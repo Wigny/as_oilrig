@@ -44,8 +44,8 @@ Learnt the hard way:
 | Standing | Nuke lockers, file cabinets, machinery, supercomputer, snack machine, crates; Overpass shelf and generator; Train barrels; Dust propane tanks; Cache table and chairs; generic cable drum |
 | Roofs and outside | Train `acunit1`, generic antenna kit, Dust satellite dish, Nuke crane cab and life ring, `coop_inflatable_boat` |
 
-**Ours:** the helicopter (`map/models/helicopter.py`) and Middle's steelwork (`map/models/middle_steel.py`: lift masts and hoist,
-open stairs, guardrails, column, lift deck, wall lettering, pipework with its valves, cable tray, safety cabinets, watertight door, louvre, repair plates, hatch, the hydraulic unit's gear, cargo straps and drip tray, the stairs' wall band and handrail). Built as meshes in the generators, since stock has none: derrick
+**Ours:** the helicopter (`map/models/helicopter.py`) and the finished rooms' steelwork (`map/models/middle_steel.py`; Middle: lift masts and hoist,
+open stairs, guardrails, column, lift deck, wall lettering, pipework with its valves, cable tray, safety cabinets, watertight door, louvre, repair plates, hatch, the hydraulic unit's gear, cargo straps and drip tray, the stairs' wall band and handrail; the Basement: pool guardrails, jib crane and hoist, riser tensioner, sea-water main). Built as meshes in the generators, since stock has none: derrick
 lattice, crane pedestal and boom, flare boom, lifeboats and davits, helideck and its markings, moon pool riser,
 windsock, supply ship, buoys.
 

@@ -1,5 +1,6 @@
 // Signage (docs/design.md §3, wayfinding): stencilled names on the walls of the places a player has to tell apart,
-// in the rig's two paint colours (cream inside, safety yellow on the open deck). The letters are our own stencils
+// in the rig's paint colours (safety yellow on the open deck, cream inside; dark on the finished rooms' pale walls: their colour
+// picture is one flat ink, as an edge colour in it turned the letters black at a distance). The letters are our own stencils
 // (addon/materials/mcp_decals/oilrig_sign_*, made by the cs2-map MCP's decal_create, Impact font).
 // Each sign is given as a point in the room and the direction of its wall; the wall is found in the original's cells
 // or our meshes,
@@ -13,7 +14,7 @@ import { signFace } from './materials.mjs';
 const mat = signFace;
 // [stencil, point in the room (z = height of the letters' middle), direction to the wall, width]
 export const SIGNS = [
-  ['moonpool', [450, -340, -548], [0, 1], 208],        // the moon pool's north wall, over the water
+  ['moonpool', [480, -340, -480], [0, 1], 164],        // the moon pool's north wall, between two posts, over the block
   ['quarters', [450, 260, -586], [0, 1], 192],         // crew quarters, north wall, under the overhead slab
   ['lowerdeck', [1300, -600, -556], [1, 0], 208],      // the Basement's east room
   ['pumproom', [362, -1300, -300], [0, 1], 128],       // Side: the pump room, west of the duct

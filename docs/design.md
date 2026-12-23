@@ -160,7 +160,8 @@ side, closed indigo storm with one violet gap on the other. The sun follows it (
 (255 176 120), stationary, so long shadows run east; the shade takes its colour from the sky's picture. Fog takes the
 sky's colour in each direction, so the sea ends in the sky (`lighting.mjs`). Below deck: work lights at 4300 K; in finished
 rooms by purpose (`lamps.mjs`): exits brightest and neutral (5000 K), work places the same (5200 K), elevators cool (6500 K),
-stairs warm (4000 K) and dimmer, so the exits and the lift stand out. In Middle, spots under the shaft's roof make a pool on the lift.
+stairs warm (4000 K) and dimmer, so the exits and the lift stand out. In Middle, spots under the shaft's roof make a pool on the lift;
+the moon pool's hall has six high bays (5600 K) under its roof and lamps under its ledges, over the water.
 One light probe volume per room and deckhouse, one over the rig, one each for the sea and the moon pool.
 
 **Readability rules** (override decoration)
@@ -172,7 +173,7 @@ One light probe volume per room and deckhouse, one over the rig, one each for th
   per zone on the band's stripe, pipes and door frames. Topside, muted cladding: stair tower yellow, quarters white, elevator block orange, process shed
   blue, south module with the derrick green, helideck dark green with a yellow circle and white H. Inside: Middle
   red, BackHall orange, LongHall olive, ramp and stairs yellow, SideHall sky blue, Basement teal, CT spawn blue, Side green.
-  A stripe takes the zone of the floor it runs along.
+  A stripe takes the zone of the floor it runs along, a door frame that of the room it faces. The moon pool's hall is one zone, roof included.
   Signs (`signs.mjs`): stencilled place names (MOON POOL, CREW QUARTERS, LOWER DECK, PUMP ROOM,
   HELIDECK, MAIN DECK), the rig's "56" on the derrick, the moon pool's swimming notice.
 - Radar: two layers, topside and below deck (`dev/radar.py`).
@@ -210,8 +211,8 @@ wall, above head height or out of reach. No new cover in a fight lane without a 
 | All interiors, deckhouse walls (`dressing.mjs`) | By the place's theme: panels, fuse boxes, meters, signs, clocks, plans and extinguishers on the walls; lockers, cabinets, shelves and barrels against them; machinery only in big rooms' corners |
 | Main deck (`outside.mjs`) | Crates where 1.6 had them and two as cover, pipe runs, caged bulkhead lamps |
 | Middle (`scenes.mjs`) | Three groups: the elevator's hydraulic unit with its cooling-water main (CW-101, round the east and north walls), switchgear and valve; cargo waiting by the lift; the workshop under the stairs. Small touches: the operator's station, a marked laydown area (strapped crate, slings, a drum on its drip tray), the crew's lockers beside the muster point (lifejackets, breathing sets, fire hose), the BackHall's watertight door folded back. The rest stays empty |
-| Basement | The generator (cover), girders and purlins, pipe racks on hangers, fluorescent fittings, gas bottles |
-| Moon pool | Riser, moored rescue boat, floor hatch, drums, pontoon |
+| Basement | The generator (cover), the drums at the pool's south-east corner; small wall gear, few of it. The rest stays empty |
+| Moon pool (`moonpool.mjs`) | The original's hook as a jib crane with a wire hoist, the riser's tensioner on the block at the pool's edge, the sea-water main (SW-201) round the north and east walls, tube guardrails on the ledge and the upper landing, two life rings, painted edge and walkway lines; moored rescue boat, floor hatch, pontoon |
 | CTSpawn (`ctspawn.mjs`) | Crew lockers, mess table, shelving, a changing corner |
 | Roofs (`roofs.mjs`) | AC units where 1.6 had vent blocks; dishes and a mast on the tower top, out of reach |
 | Derrick (`silhouette.mjs`) | Lattice crown, aircraft-warning lamps, three floodlights on the deck |
@@ -257,7 +258,7 @@ edit those in the map. Hand-made art (cables, hoses, floor markings, things peop
 room, `addon/maps/prefabs/e_art_<room>.vmap`: edit it in Hammer, or rebuild it with cs2map (`prefab_save`). `art.mjs` only
 places it; no script writes it.
 
-**Finished rooms** (`FINISHED` in `palettes.mjs`; Middle first, the rest after its review) also get `trim.mjs` (skirting, band
+**Finished rooms** (`FINISHED` in `palettes.mjs`: Middle and the Basement so far) also get `trim.mjs` (skirting, band
 cap, ceiling joint, bay strips, corner posts, door frames) and `kit.mjs` (stair cleats and stringers, deck-edge channels,
 purlins, column casings), and `bulkhead.mjs` (ribs, posts, girders, braces and the rust under them) in place of the bay strips. All are worked out from the cells and drawn only, so collision and routes stay the original's.
 

@@ -121,7 +121,7 @@ export function write(outDir, { cellsPath, carved, areas }) {
       }
       // The sides of a doorway (door high, standing on a floor) are its frame, in the room's colour.
       const door = !inner && z1 - z0 >= 112 && z1 - z0 <= 136 && [-1, 1].some((k) => solidAt(cells, [c[0] - k * 3 * legs[0], c[1] - k * 3 * legs[1], z0 - 4]));
-      ops.push({ op: 'add_mesh', name: inner ? 'trim corner' : door ? 'trim door frame' : 'trim jamb', shape: { shape: 'box', mins: lo, maxs: hi }, material: door ? zone(areas[0]).accent : MAT.structural, options: VISUAL });
+      ops.push({ op: 'add_mesh', name: inner ? 'trim corner' : door ? 'trim door frame' : 'trim jamb', shape: { shape: 'box', mins: lo, maxs: hi }, material: door ? (areaAt([c[0] + legs[0] * 24, c[1] + legs[1] * 24, z0 + 60]) ?? zone(areas[0])).accent : MAT.structural, options: VISUAL });
     }
   }
   fs.writeFileSync(path.join(outDir, 'args_trim.json'), JSON.stringify({ package: 'trim', needs: [], operations: ops }));

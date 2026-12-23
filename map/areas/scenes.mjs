@@ -27,6 +27,7 @@ const M = {
   barrels: V + 'barrel_group_tintable_01.vmdl',
   drum: 'models/props/de_train/hr_t/barrel_a/barrel_a.vmdl',
   hatch: N + 'nuke_floor_hatch/nuke_floor_hatch_flat_64.vmdl',
+  lifering: N + 'nuke_lifering/nuke_lifering.vmdl',
   boat: 'models/props/coop_cementplant/coop_inflatable_boat/coop_inflatable_boat.vmdl',
   rope: 'models/props/de_venice/dock_ropes/dock_rope_1.vmdl',
   hoseReel: 'models/cs_italy/props/hose/italy_hose_1.vmdl',
@@ -112,6 +113,8 @@ export const SCENES = {
   'Moon pool': [
     [M.boat, 600, -600, -913, 90, true],
     [M.hatch, 330, -782, FLOOR, 0],
+    [M.lifering, 889, -540, FLOOR + 62, 180, true],
+    [M.lifering, 540, -279, FLOOR + 62, 270, true],
     [M.drum, 798, -790, FLOOR, 0],
     [M.drum, 838, -784, FLOOR, 0],
   ],

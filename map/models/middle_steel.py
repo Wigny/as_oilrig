@@ -1,4 +1,5 @@
-"""Middle's steelwork: the lift's lattice masts and hoist, open stairs, one winding guardrail, the column.
+"""The finished rooms' steelwork. Middle: the lift's lattice masts and hoist, open stairs, one winding guardrail, the column.
+The Basement (parts named pool_*, built as rig_base_<part>, placed by map/areas/moonpool.mjs): its rails, jib, tensioner and main.
 
 Built with cs2map model_build(name="rig_mid_<part>", script=<this file>, params={"part": ...}, collision="none"): the
 original's cells keep the collision, these are what players see. Placed by map/areas/middle.mjs. Every part is
@@ -14,13 +15,15 @@ MATS = {  # name: (vmat, inches per texture tile)
     "red": (STEEL + "paint_red.vmat", 128), "yellow": (STEEL + "paint_yellow.vmat", 128),
     "grey": (STEEL + "paint_grey.vmat", 128), "white": (STEEL + "paint_white.vmat", 128), "dark": (STEEL + "paint_dark.vmat", 128),
     "orange": (STEEL + "paint_orange.vmat", 128), "green": (STEEL + "paint_green.vmat", 128), "rust": (STEEL + "rusted.vmat", 96),
+    "teal": (STEEL + "paint_teal.vmat", 128),
     "bulkhead": (STEEL + "paint_bulkhead.vmat", 128),
     "galv": (STEEL + "galvanised.vmat", 96),
     "tread": ("materials/models/props/de_train/hr_train_s2/train_steel/train_steel_treadplate_01.vmat", 64),
 }
 ORIGIN = {"rails": (-384, -758, -400), "hoist": (-268, -1020, 0), "process": (32, -880, -506), "westpipes": (-556, -1016, -504),
           "cabletray": (-20, -705, -492), "safety": (44, -780, -590), "door_leaf": (-574, -1163, -610), "hpu": (13, -1157, -656), "cargo": (23, -960, -656),
-          "stairwall": (-384, -588, -380), "top_feet": (-384, -750, -144)}
+          "stairwall": (-384, -588, -380), "pool_rails": (480, -600, -728), "pool_deckrail": (174, -672, -470), "pool_jib": (477, -650, -330),
+          "pool_tensioner": (448, -474, -660), "pool_main": (480, -290, -416), "top_feet": (-384, -750, -144)}
 
 
 class Builder:
@@ -845,6 +848,149 @@ def top_feet():
     b.done("top_feet")
 
 
+def guard(b, points, floor, every=60):
+    """A tube guardrail along points (its top rail) over a level floor: knee rail, kick plate, posts on foot plates."""
+    b.tube(rounded(points, 6), 1.7, "yellow", 12)
+    b.tube(rounded([(x, y, z - 18) for x, y, z in points], 5), 1.0, "yellow", 8)
+    done = []
+    for p, q in zip(points, points[1:]):
+        p, q = Vector(p), Vector(q)
+        d, length = (q - p).normalized(), (q - p).length
+        b.beam((p.x, p.y, floor + 3), (q.x, q.y, floor + 3), 0.6, 5, "yellow", c=0.1)
+        n = max(1, math.ceil(length / every))
+        for i in range(n + 1):
+            s = p + d * min(max(length * i / n, 6), length - 6)
+            if any((s - t).length < 14 for t in done):
+                continue
+            done.append(s)
+            b.tube([(s.x, s.y, floor), (s.x, s.y, s.z)], 1.25, "yellow", 10)
+            b.box((s.x, s.y, floor + 0.5), (6, 6, 1), "yellow")
+            for e in (-1, 1):
+                b.bolt((s.x + e * 2, s.y + e * 2, floor + 1), (0, 0, 1), 0.55, 0.5)
+
+
+def pool_rails():
+    """Round the ledge over the water: the west and south sides in one run, and the east side north of the stair's head."""
+    b = Builder(ORIGIN["pool_rails"])
+    guard(b, [(198, -420, -730), (198, -746, -730), (756, -746, -730)], -772)
+    guard(b, [(760, -676, -730), (760, -420, -730)], -772)
+    # The corner's post carries the walkway over it.
+    b.cyl((198, -746, -772), (198, -746, -672), 2.6, "grey", 16)
+    for z, s in ((-772, 1), (-672, -1)):
+        b.box((198, -746, z + s * 0.6), (10, 10, 1.2), "grey")
+    b.done("pool_rails")
+
+
+def pool_deckrail():
+    """The upper landing's rail, and the three hangers that hold the landing from over it."""
+    b = Builder(ORIGIN["pool_deckrail"])
+    guard(b, [(-110, -466, -470), (174, -466, -470), (174, -878, -470)], -512)
+    for x, y, top in ((174, -466, -161), (174, -574, -161), (34, -466, -289)):
+        b.cyl((x, y, -512), (x, y, top), 2.0, "grey", 14)
+        for z, s in ((-512, 1), (top, -1)):
+            b.box((x, y, z + s * 0.7), (9, 9, 1.4), "grey")
+        for z in (-400, -320):
+            b.cyl((x, y, z - 3), (x, y, z + 3), 2.7, "dark", 14)
+    b.done("pool_deckrail")
+
+
+def pool_jib():
+    """The hook over the pool as a jib: an I-beam out from the south, tied up to the roof, with a wire hoist at its end."""
+    b = Builder(ORIGIN["pool_jib"])
+    y0, y1, X = -736, -584, 477
+    for z, h in ((-319.2, 2.4), (-336.8, 2.4)):
+        b.box((X, (y0 + y1) / 2, z), (22, y1 - y0, h), "yellow", c=0.4)
+    b.box((X, (y0 + y1) / 2, -328), (2, y1 - y0, 16), "yellow", c=0.2)
+    for y in (-730, -690, -650, -610, -590):
+        for e in (-1, 1):
+            b.box((X + e * 5.6, y, -328), (9, 1.2, 15.4), "yellow", c=0.2)
+    for y, top in ((-606, -640), (-700, -716)):                   # tie rods to the roof
+        for e in (-1, 1):
+            b.cyl((X + e * 8, y, -318), (X + e * 8, top, -161), 0.9, "grey", 10)
+            b.box((X + e * 8, y, -316.6), (4, 6, 2.6), "grey")
+        b.box((X, top, -161.8), (26, 10, 1.6), "grey")
+    # The cradle the riser's pump pipe rests in, where it meets the beam; not higher than the pipe, which can be walked.
+    b.box((X, -737.5, -334), (44, 3, 40), "grey", c=0.4)
+    for e in (-1, 1):
+        for z in (-349, -319):
+            b.bolt((X + e * 18, -735.8, z), (0, 1, 0), 1.4, 1)
+    for e in (-1, 1):
+        b.text("SWL 5 T", (X + e * 1.3, -670, -328), e, 9, "dark", along_x=True)
+    # The hoist: a drum between end plates, its motor, gearbox and the trolley's wheels on the lower flange.
+    for y in (-612, -574):
+        b.box((X, y, -351), (20, 2, 24), "dark")
+        for e in (-1, 1):
+            b.cyl((X + e * 9, y - 2, -334), (X + e * 9, y + 2, -334), 2.4, "galv", 14)
+    b.cyl((X, -611, -353), (X, -575, -353), 7, "galv", 24)
+    for i in range(11):
+        b.cyl((X, -608 + i * 3, -353), (X, -606.6 + i * 3, -353), 7.6, "dark", 20)
+    b.cyl((X, -628, -353), (X, -613, -353), 7.5, "teal", 20)
+    b.box((X, -568, -351), (15, 11, 20), "teal", c=1)
+    # Two falls of wire, the block and its hook.
+    for e in (-1, 1):
+        b.cyl((X + e * 4, -585, -356), (X + e * 4, -585, -534), 0.45, "dark", 6)
+    b.box((X, -585, -542), (13, 9, 20), "yellow", c=1.6)
+    for e in (-1, 1):
+        b.cyl((X, -585 + e * 4.6, -539), (X, -585 + e * 5.4, -539), 5, "dark", 18)
+        b.box((X, -585 + e * 4.8, -549), (13.2, 0.4, 3), "dark", c=0.1)
+    b.cyl((X, -585, -556), (X, -585, -551), 1.8, "galv", 12)
+    hook = [(X, -585 + 4.6 * math.sin(t), -561.5 + 4.6 * math.cos(t)) for t in [math.radians(a) for a in range(0, 281, 20)]]
+    b.tube([(X, -585, -555)] + hook, 1.15, "galv", 10)
+    b.done("pool_jib")
+
+
+def pool_tensioner():
+    """On the block at the pool's north edge, over the riser: four hydraulic cylinders that keep it in tension."""
+    b = Builder(ORIGIN["pool_tensioner"])
+    wall = -470
+    for x in (412, 436, 460, 484):
+        b.cyl((x, wall - 7, -738), (x, wall - 7, -640), 5.4, "teal", 20)
+        b.cyl((x, wall - 7, -640), (x, wall - 7, -590), 2.6, "galv", 16)
+        for z in (-738, -641):
+            b.cyl((x, wall - 7, z - 2), (x, wall - 7, z + 2), 6.4, "dark", 20)
+        b.box((x, wall - 6, -586), (8, 10, 9), "dark", c=0.8)
+        b.box((x, wall - 6, -744), (9, 11, 8), "dark", c=0.8)
+        for z in (-712, -664):
+            b.box((x, wall - 3, z), (13, 6, 4), "dark")
+        b.tube(rounded([(x + 5, wall - 8, -648), (x + 9, wall - 9, -640), (x + 9, wall - 3, -618), (x + 9, wall - 2, -606)], 6), 0.8, "dark", 8)
+    b.tube([(404, wall - 2.4, -606), (500, wall - 2.4, -606)], 1.6, "teal", 12)
+    b.box((448, wall - 0.8, -572.5), (92, 1.2, 13), "white", c=0.2)
+    b.text("RISER TENSIONER", (448, wall - 1.5, -572.5), -1, 8, "dark")
+    b.done("pool_tensioner")
+
+
+def pool_main():
+    """The sea-water main: out of the west wall, along the north one, round the corner's column and down the east one."""
+    b, Z, Y, X = Builder(ORIGIN["pool_main"]), -416, -290, 879
+    lagged(b, [(66, Y, Z), (846, Y, Z), (846, -322, Z), (X, -322, Z), (X, -874, Z)], 7, 13, "teal", 96)
+    b.cyl((66, Y, Z), (69, Y, Z), 11, "dark", 24)
+    b.cyl((X, -877, Z), (X, -873, Z), 11, "dark", 24)
+    for x in (110, 236, 350, 530, 610, 790):
+        hanger(b, (x, Y, Z), 7, (x, -274.5, Z), (1, 0, 0))
+    for y in (-380, -500, -640, -750, -840):
+        hanger(b, (X, y, Z), 7, (893.5, y, Z))
+    for x in (290, 560):
+        flange(b, (x, Y, Z), (1, 0, 0), 10)
+    for y in (-450, -700):
+        flange(b, (X, y, Z), (0, 1, 0), 10)
+    gate_valve(b, (700, Y, Z), (1, 0, 0), (0, -1, 0), 7, 22)
+    gate_valve(b, (X, -560, Z), (0, 1, 0), (-1, 0, 0), 7, 22)
+    # The suction drop through the deck to the pool, with its own valve.
+    b.tube(rounded([(640, Y, Z), (640, Y, -436), (640, -282, -444), (640, -282, -655)], 5), 4.2, "teal", 16)
+    flange(b, (640, Y, Z - 10), (0, 0, 1), 7)
+    gate_valve(b, (640, -282, -596), (0, 0, 1), (0, -1, 0), 4.2, 13)
+    b.cyl((640, -282, -655.8), (640, -282, -653.6), 8, "dark", 20)
+    b.box((640, -276, -520), (12, 4, 3), "dark")
+    gauge(b, (672, Y - 7, Z), (0, -1, 0))
+    for x in (180, 460):                                         # its plates, read from the room
+        b.box((x, Y - 7.4, Z), (26, 0.6, 9), "white", c=0.15)
+        b.text("SW-201", (x, Y - 7.8, Z), -1, 6, "dark")
+    tag(b, "SW-201", (X - 7.4, -790, Z), 6)
+    # Instrument air, a thin line over it.
+    b.tube(rounded([(66, -279, -396), (858, -279, -396), (858, -310, -396), (889, -310, -396), (889, -874, -396)], 6), 1.6, "galv", 10)
+    b.done("pool_main")
+
+
 part = PARAMS["part"]
 if part.startswith("stairs"):
     stairs(part[6:])
@@ -853,4 +999,5 @@ else:
      "lift_deck": lift_deck, "lift_sign": lift_sign, "process": process, "westpipes": westpipes, "cabletray": cabletray, "safety": safety,
      "gas_detector": gas_detector, "door_leaf": door_leaf, "splice": splice, "louvre": louvre, "hatch": hatch,
      "patch_a": lambda: patch(66, 54, "grey"), "patch_b": lambda: patch(44, 62, "bulkhead"), "hpu": hpu, "cargo": cargo,
+     "pool_rails": pool_rails, "pool_deckrail": pool_deckrail, "pool_jib": pool_jib, "pool_tensioner": pool_tensioner, "pool_main": pool_main,
      "laydown": laydown, "stairwall": stairwall, "top_feet": top_feet}[part]()

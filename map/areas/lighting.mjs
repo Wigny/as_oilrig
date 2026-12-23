@@ -45,8 +45,9 @@ export function probes() {
     const a = lo.map((v, i) => v - PAD[i]), b = hi.map((v, i) => v + (i === 2 ? TOP : PAD[i]));
     out.push(probe('probe_' + name.toLowerCase(), a, b, '24.0', '1', 2048));
   }
-  // The moon pool's water, between the Basement's volume and the sea: water outside every volume is black.
-  out.push(probe('probe_moonpool', [140, -800, -1130], [820, -360, -780], '24.0', '1', 2048, [480, -580, -850]));
+  // The moon pool's water, between the Basement's volume and the sea: all of it, out under the deck. Past the volume's edge
+  // the water took the open sea's light and showed a purple sky indoors, with a hard border.
+  out.push(probe('probe_moonpool', [-140, -1196, -1130], [1172, -132, -780], '24.0', '1', 2048, [480, -580, -850]));
   // The open sea, lit and reflecting from a point over the water: outside every volume it is black, and in the rig's it
   // reflected the room the rig's cubemap was taken in. Low over the water and wider than the sea: from higher up, the
   // sea's far rim reflected what is under the cubemap's horizon, an orange line against the dark storm.

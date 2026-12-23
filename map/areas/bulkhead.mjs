@@ -11,7 +11,8 @@ import { MAT } from './materials.mjs';
 import { FITTINGS } from './middle.mjs';
 
 const VISUAL = { physicsType: 'none' };
-const ROOM = { mins: [-600, -1200, -660], maxs: [70, -560, 60] };      // Middle, inside its walls
+// The finished rooms, inside their walls; the panels of each are the lining pieces that carry its name.
+const ROOMS = { Middle: { mins: [-600, -1200, -660], maxs: [70, -560, 60] }, Basement: { mins: [-110, -1142, -790], maxs: [1394, -130, -150] } };
 const FACE = 2, PROUD = 4.6;                                           // a rib's depths from the wall
 // Its spacing and half widths: a wider profile on the two walls across the room than on the long ones.
 const PROFILE = [{ PITCH: 24, FOOT: 7, CROWN: 4 }, { PITCH: 32, FOOT: 10, CROWN: 6 }];
@@ -19,7 +20,11 @@ const POST = 6.2, FRONT = 7.4;                                         // the fr
 const SPLICE = 'models/mcp/rig_mid_splice/rig_mid_splice.vmdl';
 // Flat places the models of middle.mjs need, as boxes: the lift's sign, the wall gear, the door leaf.
 const CLEAR = [[[-384, -1200, -498], [-192, -1180, -382]], [[36, -862, -628], [50, -688, -517]], [[-580, -1192, -656], [-560, -1134, -562]],
-  [[36, -1076, -626], [50, -1048, -600]]];
+  [[36, -1076, -626], [50, -1048, -600]],
+  // The Basement's stencils and the swimming notice (signs.mjs).
+  [[396, -278, -504], [564, -262, -456]], [[248, -278, -610], [324, -262, -566]], [[1380, -706, -584], [1394, -494, -528]],
+  // Its riser tensioner (moonpool.mjs).
+  [[384, -486, -760], [512, -466, -562]]];
 // The door leaf hangs under this post, which ends over it: [axis, plane, u, z].
 const SHORT = [0, -576, -1152, -558];
 // Tall bays with a cross brace: [axis of the wall's normal, plane, sign, u0, u1, z0, z1].
@@ -32,7 +37,7 @@ const LEAKS = [[MAT.decalLeak, 0, 48, -1, -930, -520, 34, 80], [MAT.decalDrain1,
 export function write(outDir, { cellsPath, carved, factsPath }) {
   const cells = loadCells(cellsPath, carved), ops = [];
   const read = (n) => JSON.parse(fs.readFileSync(path.join(outDir, `args_${n}.json`), 'utf8'));
-  const inRoom = (p) => p.every((v, k) => v > ROOM.mins[k] && v < ROOM.maxs[k]);
+  const within = (p, r) => p.every((v, k) => v > r.mins[k] && v < r.maxs[k]), inRoom = (p) => Object.values(ROOMS).some((r) => within(p, r));
   const pt = (ax, n, u, z) => { const p = [0, 0, z]; p[ax] = n; p[1 - ax] = u; return p; };
 
   // What hangs on the walls, as boxes.
@@ -53,11 +58,12 @@ export function write(outDir, { cellsPath, carved, factsPath }) {
 
   // The panels: { ax, sign, plane, ua, ub, z0, z1 }.
   const panels = [];
-  for (const o of read('halls').operations) {
-    if (o.op !== 'add_mesh' || o.name !== 'lining Middle' || o.material !== MAT.bulkhead) continue;
+  for (const o of [...read('halls').operations, ...read('basement').operations]) {
+    const room = o.op === 'add_mesh' && o.material === MAT.bulkhead && ROOMS[o.name?.replace('lining ', '')];
+    if (!room) continue;
     const { mins: a, maxs: b } = o.shape, ax = b[0] - a[0] < 2.5 ? 0 : 1, um = (a[1 - ax] + b[1 - ax]) / 2, zm = (a[2] + b[2]) / 2;
     const sign = solidAt(cells, pt(ax, a[ax] - 1, um, zm)) ? 1 : -1, plane = sign > 0 ? a[ax] : b[ax];
-    if (inRoom(pt(ax, plane + sign * 6, um, zm))) panels.push({ ax, sign, plane, ua: a[1 - ax], ub: b[1 - ax], z0: a[2], z1: b[2] });
+    if (within(pt(ax, plane + sign * 6, um, zm), room)) panels.push({ ax, sign, plane, ua: a[1 - ax], ub: b[1 - ax], z0: a[2], z1: b[2] });
   }
 
   // The frame. Posts stand where trim.mjs put its strips, down to the floor where there is one.

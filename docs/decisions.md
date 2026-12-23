@@ -14,7 +14,8 @@ first-person hands with pistol and knife, the defuse kit, body shots, a one-bull
   approaches within 25 % of each other, 45-55 % CT wins; round time (start at 2:30) and cover on the pad follow from it.
   Bots can't play the VIP, so win rates need people.
 - Frame time on a low-end PC.
-- Rolling Middle's finish out to the other rooms (after its review). Known then: Basement's girder fluorescents cast no light.
+- Rolling Middle's finish out to the other rooms (owner approved Middle as the model, 2026-12-22). Done: the Basement. Then BackHall, LongHall,
+  Ramp and Stairwell, SideHall, CT spawn, Side.
 
 **3. Not tested, needs other people or settings**
 - The CT-spawn ceiling boost (two players). It should be impossible with CS2's collision.
@@ -160,6 +161,15 @@ first-person hands with pistol and knife, the defuse kit, body shots, a one-bull
 - **Props keep their places, their setting changes** (2026-12-22): Middle's crates and drum are cover, so they were not moved; floor
   paint, straps, slings and a drip tray make the row a laydown area.
 - **Rust has a cause** (2026-12-22): it runs from the bolted plates, valves and pipe brackets, nowhere else on those walls.
+- **The moon pool's hall is one room** (2026-12-22). Five zones painted parts of it, and its roof belonged to none and got rusty roof
+  sheet; now it is one zone of the Basement, first in the list. Its centrepiece is working gear made from what 1.6 had there: the hook
+  hangs from a jib crane, the block at the pool's edge carries the riser's tensioner. The caution bars, the hook and the lit strip keep
+  their collision, but are drawn by the models.
+- **Fewer props in the Basement** (2026-12-22): 113 random ones became 46, all on walls. The shelves and barrels among them were not in 1.6;
+  the generator and the drums by the pool stay as cover.
+- **Standing props are tested over their full height** (2026-12-22): three samples missed a ramp's thin slab, and a locker stood through it.
+- **Stencils on the finished rooms' pale walls are dark** (2026-12-22), and a stencil's colour picture is one flat ink: a second colour round
+  the letters turned them black at a distance.
 
 ## Decisions: light and sound
 

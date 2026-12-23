@@ -7,7 +7,7 @@
 // on the Nuke hr_metal panels only, multiplied over their blue-grey. Trim sheets never tile on a wall.
 import { MAT, paint } from './materials.mjs';
 const HR = 'materials/metal/hr_metal/';
-const DIAMOND_WET = MAT.deckPlateWet, DIAMOND_DUST = MAT.deckPlateWorn;
+const DIAMOND_DUST = MAT.deckPlateWorn;
 const OFF_WHITE = [1, 0.985, 0.95];
 
 // The zones' accents. The two hand-built areas (ctspawn.mjs, side.mjs) take theirs from here too.
@@ -22,7 +22,10 @@ export const CEILING = HR + 'hr_metal_corrugated_002.vmat';
 
 // Boxes are the nav places' extents (halls.mjs and basement.mjs had them first). Order matters: the first box that
 // holds a point wins.
+const BASEMENT = { name: 'Basement', floor: MAT.deckGrey, accent: ACCENT.Basement, lining: { panel: MAT.bulkhead } };
 export const AREAS = [
+  // The moon pool's hall is one room up to its roof at -160, whatever nav places its edges are: first, so it wins.
+  { ...BASEMENT, mins: [66, -1010, -790], maxs: [896, -272, -153] },
   // The elevator core and machine hall, up to its east wall (x 48): painted non-skid, so the lift's plate stands out.
   { name: 'Middle', mins: [-585, -1235, -660], maxs: [47, -440, -150],
     floor: MAT.deckGrey, accent: ACCENT.Middle, lining: { panel: MAT.bulkhead } },
@@ -48,15 +51,14 @@ export const AREAS = [
   // Inside its own walls only (its south wall at y -110 faces the outdoor deck).
   { name: 'SideHall', mins: [-120, -100, -150], maxs: [635, 395, 40],
     floor: HR + 'hr_metal_floor_003.vmat', accent: ACCENT.SideHall, lining: { panel: HR + 'hr_metal_panel_002.vmat', panelTint: OFF_WHITE } },
-  // The lower deck round the moon pool: wet rusty diamond plate.
-  { name: 'Basement', mins: [-110, -1140, -700], maxs: [1390, -140, -380],
-    floor: DIAMOND_WET, accent: ACCENT.Basement, lining: { panel: HR + 'hr_metal_wall_002.vmat', panelTint: OFF_WHITE } },
+  // The lower deck's other rooms, east and west of the hall.
+  { ...BASEMENT, mins: [-110, -1140, -700], maxs: [1390, -140, -380] },
 ].map((a) => ({ ceiling: CEILING, walls: MAT.wallBare, ...a, blend: true, palette: { ...a.lining, band: MAT.wallBand, stripe: a.accent, blend: true } }));
 
 const inBox = (p, b) => p[0] > b.mins[0] && p[0] < b.maxs[0] && p[1] > b.mins[1] && p[1] < b.maxs[1] && p[2] > b.mins[2] && p[2] < b.maxs[2];
 export const areaAt = (p) => AREAS.find((a) => inBox(p, a));
 // Rooms brought to final quality (trim.mjs, whole columns, their own lights and prop groups). The rest follow Middle's review.
-export const FINISHED = ['Middle'];
+export const FINISHED = ['Middle', 'Basement'];
 export const area = (name) => AREAS.find((a) => a.name === name);
 
 // Topside buildings: each deckhouse module clad in its own muted colour, weathered as on a real platform, so a player

@@ -9,6 +9,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadCells, solidAt } from './lining.mjs';
+import { SIGNS } from './signs.mjs';
 
 const N = 'models/props/de_nuke/hr_nuke/';
 // Each kit item: model; back = local x of its back face (it faces local +x); w, d, h = width (local y), depth, height;
@@ -64,7 +65,7 @@ const MECH = ['powerbox', 'panelBig', 'panel', 'fuseTall', 'caution', 'extinguis
 const THEMES = {
   // Finished rooms: scenes.mjs places everything that stands; here only small wall gear, and most walls stay bare.
   Middle: { share: 0.12, wall: ['fuse', 'extinguisher', 'meterBox', 'acbox', 'fuseSmall'] },
-  Basement: { wall: ['powerbox', 'panel', 'fuse', 'caution', 'acbox', 'extinguisher', 'gasMeter', 'valve', 'vent', 'fuseDeep', 'meterBox'], stand: ['shelf', 'barrel', 'bottles', 'bin', 'bucket'], corner: ['machine', 'generator', 'drum', 'crate'] },
+  Basement: { share: 0.14, wall: ['fuse', 'extinguisher', 'meterBox', 'acbox', 'valve', 'gasMeter', 'panelSmall'] },
   BackHall: { wall: ['fuse', 'fuseTall', 'panelSmall', 'plans', 'extinguisher', 'caution', 'vent', 'fuseSmall', 'meterBox', 'clipboard'], stand: ['lockers', 'shelf', 'locker', 'bucket'] },
   LongHall: { wall: ['panel', 'plans', 'panelSmall', 'clock', 'authorised', 'extinguisher', 'plans2', 'firstAid', 'clipboard', 'vent', 'fuseSmall'], stand: ['cabinet', 'lockers', 'computer'] },
   SideHall: { wall: ['plans', 'clock', 'firstAid', 'panelSmall', 'extinguisher', 'plans2', 'clipboard', 'fuseSmall', 'vent'], stand: ['lockers', 'lockerOpen', 'cabinet', 'snacks', 'locker'] },
@@ -94,6 +95,13 @@ export function dressing({ cellsPath, carved = [], navPath, pkgDir, factsPath = 
 
   // Obstacles: what is already placed or must stay clear, as boxes [lo, hi].
   const blocked = [];
+  // The stencils and plates come after this pass: keep the wall under them clear.
+  for (const [, p, d, w] of SIGNS) {
+    let t = 0;
+    while (t < 1200 && !solidAt(cells, [p[0] + d[0] * t, p[1] + d[1] * t, p[2]])) t += 2;
+    const c = [p[0] + d[0] * t, p[1] + d[1] * t], r = [0, 1].map((k) => (d[k] ? 24 : w / 2 + 6));
+    blocked.push([[c[0] - r[0], c[1] - r[1], p[2] - w / 4 - 4], [c[0] + r[0], c[1] + r[1], p[2] + w / 4 + 4]]);
+  }
   const grow = (lo, hi, g) => [lo.map((v, i) => v - (i < 2 ? g : 0)), hi.map((v, i) => v + (i < 2 ? g : 0))];
   for (const f of fs.readdirSync(pkgDir).filter((f) => /^args_.*\.json$/.test(f) && f !== 'args_dressing.json')) {
     for (const o of JSON.parse(fs.readFileSync(path.join(pkgDir, f), 'utf8')).operations || []) {
@@ -158,9 +166,9 @@ export function dressing({ cellsPath, carved = [], navPath, pkgDir, factsPath = 
           let ok = true;
           for (let uu = ua - pad; uu <= ub + pad && ok; uu += 8) for (let z = Math.max(z0, fz + 8); z <= Math.min(z1, fz + 100) && ok; z += 12) if (!solidAt(cells, at(uu, -3, z))) ok = false;
           if (!ok) { why(k.kind, 'wall'); continue; }
-          // Open space where the item goes, floor under a standing item.
+          // Open space where the item goes, over its whole height (a ramp's thin slab fits between a few samples), floor under a standing item.
           const d = k.d + LINING;
-          for (let uu = ua; uu <= ub && ok; uu += 8) for (let o = 2; o <= d && ok; o += 6) for (const z of [z0 + 4, (z0 + z1) / 2, z1 - 2]) if (solidAt(cells, at(uu, o, z))) ok = false;
+          for (let uu = ua; uu <= ub && ok; uu += 8) for (let o = 2; o <= d && ok; o += 6) for (let z = z0 + 4; z <= z1 && ok; z += 6) if (solidAt(cells, at(uu, o, z))) ok = false;
           if (!ok) { why(k.kind, 'open'); continue; }
           if (k.kind !== 'wall' && ![[ua, 4], [ub, 4], [ua, d], [ub, d]].every(([uu, o]) => { const p = at(uu, o, fz); return onNav(p[0], p[1], fz); })) { why(k.kind, 'nav'); continue; }
           // Solid floor under the whole foot: the nav check alone let one stand half over an edge.

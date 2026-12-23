@@ -23,8 +23,8 @@ REGIONS.push({ name: 'basement block plate', mins: [405, -471, -647], maxs: [487
 ops.push({ op: 'add_mesh', name: 'moon pool stair', shape: { shape: 'stairs', mins: [300, -744, -1108], maxs: [756, -680, -772], steps: 21, rise: '+x' }, material: M.stair });
 // The east rail is cut at the stair's top: the original bars are replaced by one shorter bar, leaving y -744..-680 open.
 REGIONS.push({ name: 'moon pool east rail', mins: [750, -750, -740], maxs: [770, -540, -720] });
-ops.push({ op: 'add_mesh', name: 'moon pool east rail', shape: { shape: 'box', mins: [756, -680, -732], maxs: [764, -416, -728] }, material: M.hazard });
-ops.push({ op: 'add_mesh', name: 'moon pool east rail post', shape: { shape: 'box', mins: [756, -684, -772], maxs: [764, -676, -728] }, material: M.hazard });
+ops.push({ op: 'add_mesh', name: 'moon pool east rail', shape: { shape: 'box', mins: [756, -680, -732], maxs: [764, -416, -728] }, material: MAT.invisible });   // drawn by moonpool.mjs
+ops.push({ op: 'add_mesh', name: 'moon pool east rail post', shape: { shape: 'box', mins: [756, -684, -772], maxs: [764, -676, -728] }, material: MAT.invisible });
 ops.push({ op: 'add_mesh', name: 'moon pool east rail clip', shape: { shape: 'box', mins: [756, -680, -772], maxs: [764, -416, -708] }, material: M.clip });
 
 // 1b. Moon pool landing: the ladder on the west wall (x 204..216, y -516..-484) ended 4 over open water (surface -916),

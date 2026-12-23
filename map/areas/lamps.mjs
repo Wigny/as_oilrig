@@ -15,6 +15,7 @@ const PURPOSE = {
   shaft: { temperature: 6000, brightness: 24000, range: 900, kind: 'spot' },   // straight down: a pool on the lift, walls left darker
   stairs: { temperature: 4000, brightness: 640, range: 340 },
   work: { temperature: 5200, brightness: 600, range: 340 },
+  bay: { temperature: 5600, brightness: 20000, range: 900, kind: 'spot' },
 };
 
 // tube: [purpose, x, y, ceiling z, yaw]; bell: [purpose, x, y, ceiling z, lamp z]; wall: [purpose, x, y, z, yaw];
@@ -43,6 +44,28 @@ export const LAMPS = {
       ['stairs', -240, -700, -288, 0], ['stairs', -240, -700, -160, 0],
       // The floor under the first landing, and the landing's far end.
       ['work', -144, -660, -472, 0], ['work', -48, -780, -472, 0], ['work', -48, -650, -288, 0],
+    ],
+  },
+  Basement: {
+    // High bays under the hall's roof, in two rows along the pool; the walkways round it are lit from the walls and slabs.
+    bell: [['bay', 200, -400, -160, -226], ['bay', 480, -400, -160, -226], ['bay', 770, -400, -160, -226],
+      ['bay', 200, -760, -160, -226], ['bay', 480, -760, -160, -226], ['bay', 770, -760, -160, -226]],
+    wall: [
+      // The north walkway, under the LongHall's windows.
+      ['work', 300, -276, -520, 270], ['work', 760, -276, -520, 270],
+      // The east wall, over the way to the east rooms.
+      ['exit', 892, -340, -520, 180], ['work', 892, -800, -520, 180],
+    ],
+    tube: [
+      // Under the gallery along the south side: its edge beam, then the walkway behind it.
+      ['work', 250, -888, -528, 90], ['work', 440, -888, -528, 90], ['work', 640, -888, -528, 90], ['work', 830, -888, -528, 90],
+      ['work', 350, -950, -528, 0], ['work', 560, -950, -528, 0], ['work', 780, -950, -528, 0],
+      // Under the ledges, over the water: it read as a black hole.
+      ['work', 130, -580, -788, 90], ['work', 480, -800, -788, 0], ['work', 840, -540, -788, 90], ['work', 620, -340, -788, 0],
+      // The east rooms.
+      ['work', 1010, -340, -512, 0], ['work', 1240, -340, -512, 0], ['work', 1150, -560, -512, 90], ['work', 1330, -640, -512, 90], ['work', 1160, -1060, -280, 0],
+      // The gallery itself, and the west lane.
+      ['work', 350, -950, -384, 0], ['work', 560, -950, -384, 0], ['work', 20, -560, -528, 90],
     ],
   },
 };

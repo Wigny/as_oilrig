@@ -78,6 +78,8 @@ console.log(`kit: ${kit.write(outDir, { cellsPath, carved })} pieces`);
 
 const middle = await import('./areas/middle.mjs');
 console.log(`middle: ${middle.write(outDir)}`);
+const moonpool = await import('./areas/moonpool.mjs');
+console.log(`moonpool: ${moonpool.write(outDir)}`);
 
 // Composed scenes, then set dressing: each reads the packages before it to keep clear of what they place.
 const scenes = await import('./areas/scenes.mjs');
