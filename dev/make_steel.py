@@ -145,7 +145,7 @@ def decklinegrey():
     deckline('decklinegrey', DECK_GREY)
 
 
-DECK_GREEN = (62, 86, 72)
+DECK_GREEN = (88, 120, 98)      # helideck green, bleached: light enough that a dark uniform stands out on it
 DECK_GREY = (112, 116, 114)      # indoor decks
 VMAT = '''// Written by dev/make_steel.py: change it there.
 Layer0

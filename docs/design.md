@@ -156,7 +156,7 @@ sunset: dark purple-blue clouds all round, the sun on the horizon in the `ft` fa
 purple glow in `lf`, sea painted below. Too low-res to reuse.
 
 Ours (`map/sky/grade_sky.py`, graded from a CC0 photo) has silver-lit cloud over a red band and the sun on one
-side, closed violet storm with one brighter gap on the other. Its contrast and cloud detail stay within what Valve's own skies
+side, closed steel-blue storm with one violet gap on the other (1.6's was violet all round). Its contrast and cloud detail stay within what Valve's own skies
 have, so players and the rig read in front of it. The sun follows it (`sky.mjs`): yaw 154, 12° up, warm
 (255 176 120), stationary, so long shadows run east; the shade takes its colour from the sky's picture. Fog takes the
 sky's colour in each direction, so the sea ends in the sky (`lighting.mjs`). Below deck: work lights at 4300 K; in finished
@@ -172,7 +172,7 @@ One light probe volume per room and deckhouse, one over the rig, one each for th
 - Clutter on walls and above head height; route floors clean; simple collision on anything that blocks.
 - Wayfinding by colour (`palettes.mjs`): one neutral base everywhere (off-white panels, dark steel band, grey steel) and one accent
   per zone on the band's stripe, pipes and door frames. Topside, muted cladding: stair tower yellow, quarters white, elevator block orange, process shed
-  blue, south module with the derrick green, helideck dark green with a yellow circle and white H. Inside: Middle
+  blue, south module with the derrick green, helideck bleached green with a yellow circle and white H. Inside: Middle
   red, BackHall orange, LongHall olive, ramp and stairs yellow, SideHall sky blue, Basement teal, CT spawn blue, Side green.
   A stripe takes the zone of the floor it runs along, a door frame that of the room it faces. The moon pool's hall is one zone, roof included.
   Signs (`signs.mjs`): stencilled place names (MOON POOL, CREW QUARTERS, LOWER DECK, PUMP ROOM,

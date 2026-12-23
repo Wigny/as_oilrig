@@ -16,8 +16,6 @@ first-person hands with pistol and knife, the defuse kit, body shots, a one-bull
 - Frame time on a low-end PC.
 - Rolling Middle's finish out to the other rooms (owner approved Middle as the model, 2026-12-22). Done: the Basement, BackHall. Then LongHall,
   Ramp and Stairwell, SideHall, CT spawn, Side.
-- After the next full build: a look at the BackHall and one bot match. Its last two changes (the kill volume's outline, the plate
-  behind the ledge stair) were tested on a quick build of that part only.
 
 **3. Not tested, needs other people or settings**
 - The CT-spawn ceiling boost (two players). It should be impossible with CS2's collision.
@@ -32,7 +30,7 @@ first-person hands with pistol and knife, the defuse kit, body shots, a one-bull
 - **Publishing**: MacMan's permission before any upload (the layout comes from their map), credit to MacMan and Agent
   Orange. The Workshop upload itself is the owner's.
 - **The VIP model on the Workshop**: whether the uploaded map may carry a model reworked from a CS2 agent.
-- **Helipad**: deck colour (green now; real ones are green or grey); whether the net should let players fall (1.6 had
+- **Helipad**: whether the net should let players fall (1.6 had
   rails on two sides); whether the second way up changes the feel too much (easy to move).
 
 ## Working rules (owner)
@@ -113,7 +111,13 @@ first-person hands with pistol and knife, the defuse kit, body shots, a one-bull
   maps and are other types. Proportions come from published drawings; nothing was copied.
 - **Our own storm sky** (owner, 2026-12-22): sunset on one side, storm on the other, graded from a CC0 photo toward 1.6's
   `blue`. No stock sky is a storm at sunset. Retuned the same day against nine of Valve's skies: 3.5 stops from dark to bright
-  instead of 4.8 (theirs: 1.7-3.6), a third less fine detail, the storm lifted and less purple, the red band stronger.
+  instead of 4.8 (theirs: 1.7-3.6), a third less fine detail, the storm lifted, the red band stronger. 2026-12-23: the storm is
+  steel blue, not 1.6's violet, which tinted every shaded wall; violet stays only in the gap opposite the sunset.
+- **The owner's four tests for every art choice** (2026-12-23): looks and feels like an official CS2 map, doesn't hurt the gameplay,
+  looks amazing, matches a real oil rig. Claude decides by them.
+- **Helideck green, bleached** (2026-12-23): twice as light as the first dark green, so dark uniforms stand out on it; still green, as
+  real painted helidecks are.
+- **Under the main deck's roof every wall bay has a lamp** (2026-12-23): no sky reaches it; open walls keep one in every other bay.
 - **The storm is flash and thunder only** (2026-12-21), as in Valve's de_train, far out at sea: no stock effect draws
   distant bolts or rain, and none on the rig would be fair to footsteps or low-end PCs.
 - **Ship and buoys stand in the world, not in a 3D skybox** (2026-12-21): the sea and haze reach 14000, so a skybox ship

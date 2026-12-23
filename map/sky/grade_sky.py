@@ -1,5 +1,5 @@
 # Our storm sky: ambientCG's EveningSkyHDRI030B (CC0, a photographed storm at sunset) graded to the 1.6 sky's colours:
-# violet storm cloud, an orange-red band under it where the sun sets, a purple gap on the opposite horizon.
+# steel-blue storm cloud, an orange-red band under it where the sun sets, a violet gap on the opposite horizon (1.6 had the whole storm violet).
 # The sun is turned to where the map's light comes from (u of the picture), the lower half is a dim mirror (the sea covers it).
 # Usage: blender -b --factory-startup --python map/sky/grade_sky.py -- <source.exr> <out.exr> [preview.png]
 import sys
@@ -96,13 +96,13 @@ gap = np.exp(-(from_gap / 21) ** 2) * np.exp(-(np.maximum(E, 0) / 13) ** 2)     
 v = v * (1.35 * (1 - storm) + .84 * storm)
 v = v * (1 - .60 * storm * np.exp(-(np.maximum(E, 0) / 17) ** 2) * (1 - gap)) * (1 + 1.1 * gap)
 
-lo, mid, hi = (np.array(c, 'f') for c in ((.36, .42, .92), (.60, .66, 1.16), (.96, 1.01, 1.34)))
+lo, mid, hi = (np.array(c, 'f') for c in ((.36, .50, .74), (.62, .74, .96), (.98, 1.03, 1.16)))
 t = smooth(np.log2(np.maximum(v, 1e-3)), -1.6, .2)[..., None]
 u = smooth(np.log2(np.maximum(v, 1e-3)), .2, 1.6)[..., None]
 col = lo * (1 - t) + mid * t
 col = col * (1 - u) + hi * u
 
-indigo = v[..., None] * 0 + np.array((.46, .44, 1.22), 'f')
+indigo = v[..., None] * 0 + np.array((.36, .54, .90), 'f')
 col = col * (1 - .72 * storm[..., None]) + indigo * .72 * storm[..., None]
 
 # Warm light: strong and red-orange low by the sun, fading up into the cloud's underside.
@@ -118,7 +118,7 @@ under = (np.exp(-(A / 60) ** 2) * np.exp(-(np.maximum(E, 0) / 13) ** 2) * .42)[.
 col = col * (1 - under) + np.array((1.75, .46, .40), 'f') * under
 # The opposite gap: violet-pink.
 back = (gap * smooth(v, .5, 1.5))[..., None]
-col = col * (1 - back) + np.array((.86, .58, 1.34), 'f') * back
+col = col * (1 - back) + np.array((.88, .68, 1.18), 'f') * back
 
 out = v[..., None] * col * LEVEL
 

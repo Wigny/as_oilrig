@@ -101,6 +101,7 @@ for (const [face, plane, positions, top] of PILASTERS) {
 // jump), with a small warm light. Visual, non-solid fittings.
 {
   const LAMP = 'models/de_overpass/lights/industrial_lights/cage_light_wall_1_lit.vmdl';
+  const ROOFED = 888;      // the wall under the main deck's roof gets no sky: a lamp in every bay
   const cols = new Map();
   for (const [face, plane, positions] of PILASTERS) cols.set(face + plane, [...(cols.get(face + plane) || []), ...positions]);
   for (const [face, plane, from, to, top] of BELTS) {
@@ -110,7 +111,7 @@ for (const [face, plane, positions, top] of PILASTERS) {
     const bays = at.slice(1).map((c, i) => [at[i], c]).filter(([p, q]) => q - p >= 96);
     const yaw = face === 'x+' ? -90 : face === 'x-' ? 90 : face === 'y+' ? 0 : 180;
     bays.forEach(([p, q], i) => {
-      if (i % 2) return;
+      if (i % 2 && plane !== ROOFED) return;
       const m = Math.round((p + q) / 2), z = Math.min(FLOOR + 130, top - 20);
       const P = (out) => (face[0] === 'x' ? [plane + d * out, m, z] : [m, plane + d * out, z]);
       ops.push({ op: 'add_model', model: LAMP, origin: P(0.5), angles: [0, yaw, 0], keyvalues: { solid: 0 } });

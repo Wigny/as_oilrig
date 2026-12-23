@@ -71,7 +71,7 @@ export function ops(fog = {}) {
   out.push({ op: 'update', id: 73, keyvalues: { StartDisabled: '0', cubemapfogsource: '1', cubemapfogstartdistance: '2500', cubemapfogenddistance: '13000',
     cubemapfogfalloffexponent: '1.3', cubemapheightfog: '0', cubemapfogheightstart: '-2000', cubemapfogheightend: '6000', cubemapfogheightexponent: '1', cubemapfogmaxopacity: '1', cubemapfoglodbiase: '0.2' } });
   out.push({ op: 'add_entity', classname: 'env_gradient_fog', origin: [600, -700, 600], keyvalues: { targetname: 'storm_haze', StartDisabled: '0',
-    fogcolor: '84 70 104', fogstrength: '1', fogmaxopacity: '0.3', fogstart: '1500', fogend: '13000', fogfalloffexponent: '1',
+    fogcolor: '72 84 104', fogstrength: '1', fogmaxopacity: '0.3', fogstart: '1500', fogend: '13000', fogfalloffexponent: '1',
     heightfog: '0', fadetime: '0.1', ...fog } });
   return out;
 }
