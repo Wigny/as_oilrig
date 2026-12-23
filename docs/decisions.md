@@ -63,6 +63,7 @@ first-person hands with pistol and knife, the defuse kit, body shots, a one-bull
   out: this mode has no rooms to show. The tab's icon is CS2's running figure (`rescue`).
 - **1.6's "Protect the VIP, team" is back** (owner, 2026-12-22): each CT hears it 1.5 s after the freeze time ends, once CS2's
   own "Let's go" from a teammate is over. The Ts' call and the round-end announcer are CS2's own, so none is added.
+- **Structure follows Valve's Rush script** (2026-12-18); every round end comes from an event, with no "VIP vanished" guess.
 - **Round clock guard** (2026-12-22). After everyone goes to spectator and one player rejoins, the engine's clock reads 0
   until both teams have a player, and every round ended at once. The mode then runs on its own time. Tested in game.
 - **The VIP is one generic character, not dressed for the rig** (2026-12-22): the 1.6 VIP was the same on every as_ map.
