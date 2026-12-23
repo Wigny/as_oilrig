@@ -105,8 +105,15 @@ Timings below are from the CZ nav at 250 u/s (`reference/timings.txt`).
 | **Pink texture on the tower roof** (1.6 bug) | Gone |
 | Ts stuck at the top of the roof ladder by the zone (644, −456) | Up, off and down work |
 
-Balance targets, not measured yet: VIP to zone 30–40 s by the fastest route; no T at the CT spawn exits within 12 s;
-helipad approaches within 25 % of each other; 45–55 % CT wins; round time starting at 2:30.
+Balance targets, and the times computed on the original's nav at 250 u/s with the remake's spawns (2026-12-23; a walk with jumps and
+fights is slower):
+
+| Target | Computed |
+|---|---|
+| VIP to zone 30–40 s by the fastest route | 32 s from the lower spawns, 37 s from the upper ones |
+| Helipad approaches within 25 % of each other | Ramp 37 s, Middle 40 s: 6 % |
+| No T at the CT spawn's exits within 12 s | Nearly: 11.3 s to the stair's foot, 10.3 s into the Basement (from the Stairwell landing; eight T spawns get there within 12 s) |
+| 45–55 % CT wins; round time starting at 2:30 | Needs people |
 
 **Bots** play full rounds on CS2's generated nav, with no gaps known. They have no VIP behaviour: a human CT is VIP
 first (decisions.md).

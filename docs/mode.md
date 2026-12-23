@@ -147,7 +147,8 @@ On the test map `vip_lab` (1 human + bots, listen server) and on `as_oilrig`:
   On 2026-12-22: the round clock guard (full round, real timeout, back to the engine's clock once both teams fill), and
   an escape by the pad's stair with the helicopter flying off; the radio call with 7 bots (heard by a CT after the teammate's
   line, not by a T), and CS2's own announcer for both winners.
-- Not yet: other HUD scales and more languages.
+  On 2026-12-23: the HUD at CS2's smallest and largest scale and with a narrow safe zone; its colours in a freshly started game.
+- Not yet: the HUD running in more languages (the texts' lengths are checked in all 29).
 - Not possible: bots playing the objective. A bot VIP wanders like any CT bot (watched for a whole round: it never
   went toward the helipad). cs_script has no call that moves or steers a bot (only `IsBot`, `OnBotControl`), and
   the console's bot movement commands are cheats. Bots defend and hunt as usual; a human CT is picked as VIP first.

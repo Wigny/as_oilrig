@@ -10,16 +10,15 @@ first-person hands with pistol and knife, the defuse kit, body shots, a one-bull
 
 **2. The map**
 - Owner's walk-through of the whole map (F8 at each problem, then Y, a note, Enter), then fix the marks.
-- Balance, never measured (design.md §2, targets): VIP to zone 30-40 s, no T at the CT exits within 12 s, helipad
-  approaches within 25 % of each other, 45-55 % CT wins; round time (start at 2:30) and cover on the pad follow from it.
-  Bots can't play the VIP, so win rates need people.
+- Balance: route times are computed and near the targets (design.md §2). To watch in real matches: the fastest Ts reach the
+  Basement at about 10 s. The 45-55 % CT wins, round time (start at 2:30) and cover on the pad need people: bots can't play the VIP.
 - Frame time on a low-end PC.
 - Rolling Middle's finish out to the other rooms (owner approved Middle as the model, 2026-12-22). Done: the Basement, BackHall. Then LongHall,
   Ramp and Stairwell, SideHall, CT spawn, Side.
 
 **3. Not tested, needs other people or settings**
 - The CT-spawn ceiling boost (two players). It should be impossible with CS2's collision.
-- The HUD at other scales and in more languages.
+- The HUD running in other languages: only the length of its texts was checked, in all 29 (the longest fits).
 
 **4. Release candidate** (built and tested 2026-12-22: mode, HUD, VIP model, escape and takeoff, sounds, a bot match)
 - Rebuild it after the marks are fixed: `map_build("as_oilrig", "release", vis=false, bots=true)`; then start Workshop Tools

@@ -2,6 +2,8 @@
 // Panels: banner (round-end VIP outcome, everyone), hint (per player), vip_info (who the VIP is, everyone).
 // Text is always a CS2 localization token (`#...`, translated by each client) or a player name: addons can't ship
 // their own localization, and English strings would not follow the player's language.
+// Colour classes are `true` or left unset, never `false`: in a freshly started game, a class whose first value is `false`
+// ignores its first `true` (seen 2026-12-23).
 import { CustomHudLayout, Entities, Instance } from 'cs_script/point_script';
 import { ENT, TEAM_CT, TEAM_T } from './constants';
 
@@ -33,8 +35,8 @@ export function showBanner(title: string, body: string, team: number): void {
   const token = ++bannerToken;
   h.SetDialogVariableString('banner_title', 'title', title);
   h.SetDialogVariableString('banner_body', 'body', body);
-  h.SetHasClass('banner', 'CT', team === TEAM_CT);
-  h.SetHasClass('banner', 'T', team === TEAM_T);
+  h.SetHasClass('banner', 'CT', team === TEAM_CT || undefined);
+  h.SetHasClass('banner', 'T', team === TEAM_T || undefined);
   h.SetHasClass('banner', 'Hidden', false);
   Instance.Delay(BANNER_SECONDS).then(() => { if (bannerToken === token) hud()?.SetHasClass('banner', 'Hidden', true); });
 }
@@ -54,7 +56,7 @@ export function hint(slot: number, text: string, seconds = 5): void {
 
 /** The VIP tab's colours for one player: light for a T, dark for anyone else. */
 export function setVipSide(slot: number, team: number): void {
-  hud()?.SetHasClassForPlayer(slot, 'vip_info', 'Enemy', team === TEAM_T);
+  hud()?.SetHasClassForPlayer(slot, 'vip_info', 'Enemy', team === TEAM_T || undefined);
 }
 
 /** Shows who the VIP is to everyone (highlighted for the VIP, light for the Ts), or hides it with `undefined`. */
