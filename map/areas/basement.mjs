@@ -7,6 +7,7 @@ import path from 'node:path';
 import { lineInteriors, flushWalls, loadCells } from './lining.mjs';
 import { columns } from './ownership.mjs';
 import { area, AREAS, FINISHED, zoneStripes } from './palettes.mjs';
+import { clearRamp } from './longhall.mjs';
 
 export const REGIONS = [];
 // The Basement's own paint comes from palettes.mjs (every place distinguishable).
@@ -27,6 +28,7 @@ export function write(outDir, { cellsPath, carved, skip, owner }) {
   for (const [model, origin, yaw] of EQUIPMENT) ops.push({ op: 'add_model', model, origin, angles: [0, yaw, 0] });
   // The west side of the stair down to the ledge.
   flushWalls(ops, [{ ax: 0, sign: 1, plane: 128, u: [-1200, -904], z: [-772, -656], palette: BOX.palette, bandOnly: true }]);
+  clearRamp(ops);
   zoneStripes(ops);
   fs.writeFileSync(path.join(outDir, 'args_basement.json'), JSON.stringify({ package: 'basement', needs: [], operations: ops }));
   return ops.length;

@@ -25,7 +25,7 @@ const ROOMS = [
   ['CTSpawn', [-100, -250, -656], [600, 375, -384]],
   ['SideHall', [-100, -125, -144], [625, 375, 28]],
   ['Side', [112, -1800, -368], [875, -875, -224]],      // from Middle's east wall (x 64): further west its probes are black in Middle
-  ['Tower', [25, -1800, -256], [200, -1601, 232]],
+  ['Tower', [25, -1800, -256], [200, -1601, 232], [110, -1700, 280]],   // from the cabin: the box's middle is solid
 ];
 const PAD = [48, 48, 24], TOP = 160;   // walls and floor a little beyond the walkable area; the ceiling well above it
 const RIG = [[-1400, -2400, -1200], [2600, 900, 700]];
@@ -41,10 +41,15 @@ const probe = (name, lo, hi, voxel, level, bakefarz, at) => {
 
 export function probes() {
   const out = [];
-  for (const [name, lo, hi] of ROOMS) {
+  for (const [name, lo, hi, at] of ROOMS) {
     const a = lo.map((v, i) => v - PAD[i]), b = hi.map((v, i) => v + (i === 2 ? TOP : PAD[i]));
-    out.push(probe('probe_' + name.toLowerCase(), a, b, '24.0', '1', 2048));
+    out.push(probe('probe_' + name.toLowerCase(), a, b, '24.0', '1', 2048, at));
   }
+  // The LongHall's own three, over the rooms' boxes that overlap in it: from those its ceiling reflected the Basement and
+  // the Ramp in patches, with a hard border.
+  out.push(probe('probe_longhall_upper', [-408, -584, -280], [644, -104, -140], '24.0', '2', 2048, [240, -192, -205]));
+  out.push(probe('probe_longhall_lower', [644, -272, -392], [1400, -104, -140], '24.0', '2', 2048, [1000, -192, -310]));
+  out.push(probe('probe_longhall_ramp', [1272, -728, -516], [1400, -272, -200], '24.0', '2', 2048, [1336, -420, -360]));
   // The moon pool's water, between the Basement's volume and the sea: all of it, out under the deck. Past the volume's edge
   // the water took the open sea's light and showed a purple sky indoors, with a hard border.
   out.push(probe('probe_moonpool', [-140, -1196, -1130], [1172, -132, -780], '24.0', '1', 2048, [480, -580, -850]));

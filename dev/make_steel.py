@@ -182,7 +182,7 @@ for draw in (painted, rusted, galvanised, nonskid, deckline, decklinegrey):     
 # The rig's neutrals, then the accents: one per zone (map/areas/palettes.mjs)
 for name, c in {'white': (232, 228, 214), 'bulkhead': (186, 187, 176), 'grey': (150, 155, 156), 'dark': (84, 90, 94),
                 'red': (158, 44, 34), 'orange': (206, 92, 32), 'yellow': (222, 164, 36), 'green': (52, 104, 82),
-                'blue': (44, 88, 126), 'teal': (52, 122, 122), 'olive': (112, 112, 58), 'sky': (112, 154, 178)}.items():
+                'blue': (44, 88, 126), 'teal': (52, 122, 122), 'olive': (88, 96, 54), 'sky': (112, 154, 178)}.items():
     vmat(f'paint_{name}', 'painted', c)
 vmat('rusted', 'rusted'); vmat('galvanised', 'galvanised'); vmat('deck_nonskid', 'nonskid', DECK_GREEN)
 vmat('deck_line_white', 'deckline', (226, 224, 214)); vmat('deck_line_yellow', 'deckline', (214, 160, 44))

@@ -5,9 +5,10 @@
 // Usage: imported by map/build.mjs → args_halls.json.
 import fs from 'node:fs';
 import path from 'node:path';
-import { lineInteriors, flushWalls, hangLights, loadCells } from './lining.mjs';
+import { lineInteriors, flushWalls, footWalls, hangLights, loadCells } from './lining.mjs';
 import { columns } from './ownership.mjs';
 import { area, AREAS, FINISHED, zoneStripes } from './palettes.mjs';
+import { clearRamp } from './longhall.mjs';
 
 export const REGIONS = [];
 export const BOXES = [
@@ -42,6 +43,9 @@ export function write(outDir, { cellsPath, carved, skip, hand, owner }) {
   const back = area('BackHall').palette;
   flushWalls(ops, [{ ax: 1, sign: -1, plane: -1024, u: [272, 644], z: [-656, -528], palette: back }, { ax: 1, sign: -1, plane: -1024, u: [644, 800], z: [-656, -528], palette: back },
     { ax: 0, sign: -1, plane: 256, u: [-1200, -904], z: [-772, -656], palette: back, bandOnly: true }]);
+  // The LongHall's lower corridor under CT spawn's upper deck stands on a kerb of its own.
+  footWalls(ops, cells, { mins: [-112.1, -256.1, -373], maxs: [624.1, -127.9, -283], from: -372, floor: -384, name: 'LongHall', palette: area('LongHall').palette });
+  clearRamp(ops);
   zoneStripes(ops);
   for (const [model, origin, yaw] of EQUIPMENT) ops.push({ op: 'add_model', model, origin, angles: [0, yaw, 0] });
   fs.writeFileSync(path.join(outDir, 'args_halls.json'), JSON.stringify({ package: 'halls', needs: [], operations: ops }));

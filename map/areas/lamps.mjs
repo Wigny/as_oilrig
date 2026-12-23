@@ -56,6 +56,13 @@ export const LAMPS = {
     // High bays down its middle, clear of the stair and the air duct.
     bell: [['bay', 200, -1250, -160, -330], ['bay', 380, -1210, -160, -330], ['bay', 620, -1240, -160, -330], ['bay', 780, -1180, -160, -330]],
   },
+  LongHall: {
+    // The lower corridor, brightest at its two ends and the shaft; the ramp's pair; then the upper corridor and its lobby.
+    tube: [['work', 40, -192, -288, 0], ['work', 228, -192, -288, 0], ['work', 420, -192, -288, 0], ['exit', 560, -192, -288, 0],
+      ['work', 940, -192, -272, 0], ['work', 1090, -192, -272, 0], ['work', 1230, -192, -272, 0], ['exit', 1336, -200, -272, 90], ['work', 1336, -340, -272, 90], ['work', 1336, -528, -272, 90], ['work', 1336, -624, -272, 90],
+      ['exit', -328, -190, -160, 90], ['work', -328, -390, -160, 90], ['work', -150, -192, -160, 0], ['work', 30, -192, -160, 0], ['work', 200, -192, -160, 0], ['work', 390, -192, -160, 0], ['exit', 540, -192, -160, 0]],
+    bell: [['exit', 706, -192, -160, -214], ['exit', 830, -192, -160, -214]],
+  },
   Basement: {
     // High bays under the hall's roof, in two rows along the pool; the walkways round it are lit from the walls and slabs.
     bell: [['bay', 200, -400, -160, -226], ['bay', 480, -400, -160, -226], ['bay', 770, -400, -160, -226],

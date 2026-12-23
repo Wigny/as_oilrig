@@ -15,7 +15,7 @@ MATS = {  # name: (vmat, inches per texture tile)
     "red": (STEEL + "paint_red.vmat", 128), "yellow": (STEEL + "paint_yellow.vmat", 128),
     "grey": (STEEL + "paint_grey.vmat", 128), "white": (STEEL + "paint_white.vmat", 128), "dark": (STEEL + "paint_dark.vmat", 128),
     "orange": (STEEL + "paint_orange.vmat", 128), "green": (STEEL + "paint_green.vmat", 128), "rust": (STEEL + "rusted.vmat", 96),
-    "teal": (STEEL + "paint_teal.vmat", 128),
+    "teal": (STEEL + "paint_teal.vmat", 128), "olive": (STEEL + "paint_olive.vmat", 128),
     "bulkhead": (STEEL + "paint_bulkhead.vmat", 128),
     "galv": (STEEL + "galvanised.vmat", 96),
     "tread": ("materials/models/props/de_train/hr_train_s2/train_steel/train_steel_treadplate_01.vmat", 64),
@@ -23,7 +23,7 @@ MATS = {  # name: (vmat, inches per texture tile)
 ORIGIN = {"rails": (-384, -758, -400), "hoist": (-268, -1020, 0), "process": (32, -880, -506), "westpipes": (-556, -1016, -504),
           "cabletray": (-20, -705, -492), "safety": (44, -780, -590), "door_leaf": (-574, -1163, -610), "hpu": (13, -1157, -656), "cargo": (23, -960, -656),
           "stairwall": (-384, -588, -380), "pool_rails": (480, -600, -728), "pool_deckrail": (174, -672, -470), "pool_jib": (477, -650, -330),
-          "pool_tensioner": (448, -474, -660), "pool_main": (480, -290, -416), "hall_main": (20, -1330, -540), "hall_rail": (670, -1150, -560), "top_feet": (-384, -750, -144)}
+          "pool_tensioner": (448, -474, -660), "pool_main": (480, -290, -416), "hall_main": (20, -1330, -540), "hall_rail": (670, -1150, -560), "long_low": (1070, -192, -290), "long_up": (240, -192, -180), "top_feet": (-384, -750, -144)}
 
 
 class Builder:
@@ -1031,6 +1031,75 @@ def hall_rail():
     b.done("hall_rail")
 
 
+def plate(b, words, x, y, z, sgn, w):
+    b.box((x, y, z), (w, 0.6, 7), "white", c=0.15)
+    b.text(words, (x, y + sgn * 0.4, z), sgn, 4.6, "dark")
+
+
+def long_low():
+    """LongHall, lower level: the cable tray along the south wall, and the lube oil line with its return along the north one."""
+    b, y, z = Builder(ORIGIN["long_low"]), -239, -290
+    x0, x1 = 690, 1262
+    for s in (-1, 1):
+        b.box(((x0 + x1) / 2, y + s * 8, z), (x1 - x0, 0.8, 5), "galv")
+        b.box(((x0 + x1) / 2, y + s * 7.2, z + 2.3), (x1 - x0, 2, 0.6), "galv")
+    n = 48
+    for i in range(n + 1):
+        b.box((x0 + 4 + (x1 - x0 - 8) * i / n, y, z - 1.6), (2, 15.6, 0.8), "galv")
+    rng = [0.7, -0.5, 0.3, -0.8, 0.5, -0.2, 0.6]
+    for i, (r, mat) in enumerate(((1.3, "dark"), (1.0, "dark"), (1.4, "dark"), (0.8, "red"), (1.0, "dark"))):
+        cy, h = y - 5.6 + i * 2.7, z - 1.2 + r
+        run = [(x0 + 24 + (x1 - x0 - 48) * k / 24, cy + rng[(i + k) % 7] * 0.5, h) for k in range(25)]
+        a, c = x0 + 4 + i * 2.6, x1 - 4 - i * 2.6                     # both ends turn through the wall's cable transit
+        b.tube(rounded([(a, -254, h), (a, cy, h)] + run + [(c, cy, h), (c, -254, h)], 5, 5), r, mat, 8)
+    for x in (x0 + 9, x1 - 9):
+        b.box((x, -252.4, z), (24, 3.6, 12), "dark")
+    for x in (720, 800, 868, 944, 1024, 1104, 1184, 1240):           # cantilever brackets
+        b.box((x, y - 1.5, z - 3.4), (3, 19, 2), "dark")
+        b.box((x, -253, z - 6), (7, 2, 20), "dark")
+        b.beam((x, -252, z - 14), (x, y + 2, z - 4.2), 1.8, 1.4, "dark", (1, 0, 0))
+        for dz in (-13, 1.5):
+            b.bolt((x + 2.4, -252, z + dz), (0, 1, 0), 0.7, 0.6)
+    wall = -128
+    for py, pz, r, mat in ((-139, -283, 4, "olive"), (-138, -293, 2.2, "galv")):
+        b.tube(rounded([(896, wall, pz), (896, py, pz), (1390, py, pz)], 8, 7), r, mat, 18)
+        b.cyl((896, wall - 2, pz), (896, wall - 5, pz), r + 2.6, "dark", 20)
+        b.cyl((1386, py, pz), (1390, py, pz), r + 2.6, "dark", 20)
+        for x in (1010, 1150, 1290):
+            flange(b, (x + r, py, pz), (1, 0, 0), r + 2.2, mat if mat == "olive" else "dark")
+    for x in (930, 1000, 1080, 1170, 1250, 1350):
+        for h in (-288, -296.2):
+            b.box((x, -137, h), (2.6, 18, 1.6), "dark")
+        b.box((x, wall - 1, -290), (7, 2, 22), "dark")
+        for dz in (-9, 9):
+            b.bolt((x, wall - 2, -290 + dz), (0, -1, 0), 0.7, 0.6)
+    gate_valve(b, (1110, -139, -283), (1, 0, 0), (0, -1, 0), 4, 15)
+    gauge(b, (1132, -143, -283), (0, -1, 0), 2.8)
+    for x in (960, 1210):
+        plate(b, "LO-411", x, -143.4, -283, -1, 22)
+    b.done("long_low")
+
+
+def long_up():
+    """LongHall, upper level: the two lube oil headers under the ceiling along the south wall, and the rail in the opening to CT spawn."""
+    b = Builder(ORIGIN["long_up"])
+    for y, z, r, mat in ((-240, -178, 5, "olive"), (-230, -176, 2.6, "galv")):
+        b.cyl((-398, y, z), (874, y, z), r, mat, 20)
+        for x, e in ((-398, 1), (874, -1)):
+            b.cyl((x, y, z), (x + e * 4, y, z), r + 2.6, "dark", 20)
+        for x in (-250, -40, 170, 380, 590, 750):
+            flange(b, (x + r, y, z), (1, 0, 0), r + 2.2, mat if mat == "olive" else "dark")
+    for x in (-340, -210, -90, 60, 130, 270, 340, 480, 550, 660, 720, 820):
+        b.box((x, -237, -184.2), (3, 28, 2), "dark")
+        for y in (-249.5, -224.5):                                    # hung from the ceiling
+            b.tube([(x, y, -185.4), (x, y, -160)], 0.45, "galv", 6)
+    gate_valve(b, (450, -240, -178), (1, 0, 0), (0, 1, 0), 5, 18)
+    for x in (-140, 210, 690):
+        plate(b, "LO-410", x, -226.8, -176, 1, 24)
+    guard(b, [(130, -126, -234), (382, -126, -234)], -272)
+    b.done("long_up")
+
+
 part = PARAMS["part"]
 if part.startswith("stairs"):
     stairs(part[6:])
@@ -1039,5 +1108,5 @@ else:
      "lift_deck": lift_deck, "lift_sign": lift_sign, "process": process, "westpipes": westpipes, "cabletray": cabletray, "safety": safety,
      "gas_detector": gas_detector, "door_leaf": door_leaf, "splice": splice, "louvre": louvre, "hatch": hatch,
      "patch_a": lambda: patch(66, 54, "grey"), "patch_b": lambda: patch(44, 62, "bulkhead"), "hpu": hpu, "cargo": cargo,
-     "pool_rails": pool_rails, "pool_deckrail": pool_deckrail, "pool_jib": pool_jib, "pool_tensioner": pool_tensioner, "pool_main": pool_main, "hall_main": hall_main, "hall_rail": hall_rail,
+     "pool_rails": pool_rails, "pool_deckrail": pool_deckrail, "pool_jib": pool_jib, "pool_tensioner": pool_tensioner, "pool_main": pool_main, "hall_main": hall_main, "hall_rail": hall_rail, "long_low": long_low, "long_up": long_up,
      "laydown": laydown, "stairwall": stairwall, "top_feet": top_feet}[part]()

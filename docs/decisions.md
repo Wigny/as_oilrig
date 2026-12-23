@@ -13,7 +13,7 @@ first-person hands with pistol and knife, the defuse kit, body shots, a one-bull
 - Balance: route times are computed and near the targets (design.md §2). To watch in real matches: the fastest Ts reach the
   Basement at about 10 s. The 45-55 % CT wins, round time (start at 2:30) and cover on the pad need people: bots can't play the VIP.
 - Frame time on a low-end PC.
-- Rolling Middle's finish out to the other rooms (owner approved Middle as the model, 2026-12-22). Done: the Basement, BackHall. Then LongHall,
+- Rolling Middle's finish out to the other rooms (owner approved Middle as the model, 2026-12-22). Done: the Basement, BackHall, LongHall. Then
   Ramp and Stairwell, SideHall, CT spawn, Side.
 
 **3. Not tested, needs other people or settings**
@@ -186,7 +186,16 @@ first-person hands with pistol and knife, the defuse kit, body shots, a one-bull
   floor and the band climbed with it in broken squares.
 - **Kill volumes keep the original's outline** (2026-12-23, `outline` in `ref_ops.mjs`): as a bounding box, the one along the
   slanted hull wall reached into the BackHall's tall end and killed whoever walked in its corner.
+- **The LongHall is one room** (2026-12-23): both levels, the shaft between them, the west lobby and the ramp share one finish,
+  also where the nav calls it CT spawn. Its floors, solid steel under the original's grate texture, are painted deck
+  (`plated` in `palettes.mjs`): the see-through grating showed the inside of the slab in patches.
 - **No scattered floor dirt in finished rooms** (2026-12-23): on the grey deck the stock decal read as brown plates.
+- **Ladders are Nuke's models** (2026-12-23, `ladderModels` in `ref_ops.mjs`): the original painted them on flat plates, which
+  the new materials left blank. The plates stay as invisible collision and the climb volumes are unchanged.
+- **A reflection probe stands in the open space it lights** (2026-12-23, `lighting.mjs`): the LongHall's stood in the Basement
+  and the Tower's in solid steel, which showed as black and brown patches on their ceilings.
+- **Dark spots are also filled topside where covered** (2026-12-23, `fill.mjs`): the process shed and the Tower's cabin, a T
+  spawn, showed players as black figures.
 
 - **Judge light only at release quality** (2026-12-22): cs2map's `full` preset caps the lightmap at 512, which paints pink and green
   blotches on ribbed walls; at 2048 (`final`, `release`) they are gone. One room takes 11 minutes to bake at 2048.

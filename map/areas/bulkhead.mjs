@@ -13,7 +13,7 @@ import { FITTINGS } from './middle.mjs';
 const VISUAL = { physicsType: 'none' };
 // The finished rooms, inside their walls; the panels of each are the lining pieces that carry its name.
 const ROOMS = { Middle: { mins: [-600, -1200, -660], maxs: [70, -560, 60] }, Basement: { mins: [-110, -1142, -790], maxs: [1394, -130, -150] },
-  BackHall: { mins: [-600, -1350, -790], maxs: [900, -860, -150] } };
+  BackHall: { mins: [-600, -1350, -790], maxs: [900, -860, -150] }, LongHall: { mins: [-410, -590, -500], maxs: [1396, -110, -150] } };
 const FACE = 2, PROUD = 4.6;                                           // a rib's depths from the wall
 // Its spacing and half widths: a wider profile on the two walls across the room than on the long ones.
 const PROFILE = [{ PITCH: 24, FOOT: 7, CROWN: 4 }, { PITCH: 32, FOOT: 10, CROWN: 6 }];

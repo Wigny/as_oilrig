@@ -67,7 +67,7 @@ const THEMES = {
   Middle: { share: 0.12, wall: ['fuse', 'extinguisher', 'meterBox', 'acbox', 'fuseSmall'] },
   Basement: { share: 0.14, wall: ['fuse', 'extinguisher', 'meterBox', 'acbox', 'valve', 'gasMeter', 'panelSmall'] },
   BackHall: { share: 0.18, wall: ['fuse', 'extinguisher', 'caution', 'meterBox', 'panelSmall', 'fuseSmall'] },
-  LongHall: { wall: ['panel', 'plans', 'panelSmall', 'clock', 'authorised', 'extinguisher', 'plans2', 'firstAid', 'clipboard', 'vent', 'fuseSmall'], stand: ['cabinet', 'lockers', 'computer'] },
+  LongHall: { share: 0.16, wall: ['panelSmall', 'extinguisher', 'fuseSmall', 'firstAid', 'meterBox', 'clipboard'] },
   SideHall: { wall: ['plans', 'clock', 'firstAid', 'panelSmall', 'extinguisher', 'plans2', 'clipboard', 'fuseSmall', 'vent'], stand: ['lockers', 'lockerOpen', 'cabinet', 'snacks', 'locker'] },
   CTSpawn: { wall: ['clock', 'firstAid', 'plans', 'authorised', 'extinguisher', 'plans2', 'clipboard', 'fuseSmall'], stand: ['lockers', 'snacks', 'cabinet', 'lockerOpen'] },
   Side: { wall: ['powerbox', 'panel', 'caution', 'fuse', 'extinguisher', 'gasMeter', 'valve', 'fan'], stand: ['shelf', 'barrel', 'bottles'], corner: ['drum', 'generator', 'crate'] },

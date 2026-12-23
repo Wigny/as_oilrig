@@ -142,7 +142,7 @@ for (const g of cellModels) {
         if (n.reduce((t, x, k) => t + x * (fc[k] - cc[k]), 0) < 0) n = n.map((x) => -x);
         const ar = areaAt(fc.map((x, k) => x + n[k] * 8));
         const fam = famOf(f.tex);
-        if (ar && n[2] > 0.7 && AREA_FLOOR.has(fam)) fmat = ar.floor;
+        if (ar && n[2] > 0.7 && (AREA_FLOOR.has(fam) || (ar.plated && /grat/.test(f.tex + fam + mat)))) fmat = ar.floor;
         else if (ar && Math.abs(n[2]) < 0.3 && AREA_WALL.has(fam)) {
           const ax = Math.abs(n[0]) > 0.999 ? 0 : Math.abs(n[1]) > 0.999 ? 1 : -1;
           fmat = ((ax >= 0 && owner(ax, Math.sign(n[ax]), P[0][ax], fc[1 - ax], fc[2])) || ar).walls;
@@ -195,11 +195,12 @@ for (const g of cellModels) {
 }
 fs.mkdirSync(outDir, { recursive: true });
 const packages = [];
-for (let i = 0; i * OPS_PER_PACKAGE < ops.length; i++) {
+const save = () => { packages.length = 0; for (let i = 0; i * OPS_PER_PACKAGE < ops.length; i++) {
   const name = `${prefix}${i}`;
   fs.writeFileSync(path.join(outDir, `args_${name}.json`), JSON.stringify({ package: name, needs: [], operations: ops.slice(i * OPS_PER_PACKAGE, (i + 1) * OPS_PER_PACKAGE) }));
   packages.push(name);
-}
+} };
+save();
 const meshCount = ops.filter((o) => o.op === 'add_mesh').length;
 // ---- entities ----
 const eops = [];
@@ -217,6 +218,21 @@ const THIN_LADDERS = [[-108, -352], [44, -1768]];
 // A ladder volume as a polyhedron: the ladder surface on its front face (outward direction `front`) and its top (a
 // climber rises over the top edge onto the floor, as with the all-faces box: with a plain top the climber hangs just
 // under a floor flush with it and catches its lip), invisible solid on the other four. Faces are counter-clockwise seen from outside.
+// What players see of a ladder: Nuke's modules and wall brackets, standing where the original had a flat plate with a ladder
+// painted on it. That plate stays as invisible collision. base: the plate's front, where the climb volume starts.
+const NUKE_LADDER = 'models/props/de_nuke/hr_nuke/metal_ladder_001/metal_ladder_001_';
+function ladderModels(mins, maxs, thin, low, plate) {
+  const at = (z) => { const p = [(mins[0] + maxs[0]) / 2, (mins[1] + maxs[1]) / 2, z]; p[thin] = low ? mins[thin] : maxs[thin]; return p; };
+  const yaw = thin === 0 ? (low ? 0 : 180) : low ? 90 : 270;
+  const put = (part, z) => eops.push({ op: 'add_model', model: `${NUKE_LADDER}${part}.vmdl`, origin: at(z), angles: [0, yaw, 0], keyvalues: { solid: 0 } });
+  let z = mins[2];
+  for (const size of [256, 128, 64, 32, 16]) while (maxs[2] - z >= size) { put(size, z); z += size; }
+  const n = Math.max(1, Math.round((z - mins[2] - 48) / 112));
+  for (let i = 0; i <= n; i++) put('wall_support_small', Math.round(mins[2] + 20 + ((z - mins[2] - 44) * i) / n));
+  const cells = ops.filter((o) => o.name?.startsWith(`ref func_wall ${plate}.`));
+  if (!cells.length) throw new Error(`ladder at ${mins}: no plate`);
+  for (const o of cells) for (const f of o.shape.faces) { f.material = MAT.invisible; delete f.uv; }
+}
 function ladderVolume([x0, y0, z0], [x1, y1, z1], front) {
   const vertices = [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]];
   const faces = { '-z': [0, 3, 2, 1], '+z': [4, 5, 6, 7], '-y': [0, 1, 5, 4], '+x': [1, 2, 6, 5], '+y': [2, 3, 7, 6], '-x': [3, 0, 4, 7] };
@@ -238,7 +254,7 @@ for (const [mi, e] of Object.entries(modelEnt)) {
     // The GoldSrc ladder volume is 4 deep, against a func_wall carrying the ladder texture. Find that wall,
     // then make a 12-deep climb volume standing out of it.
     const thin = [0, 1].reduce((a, i) => (b.maxs[i] - b.mins[i] < b.maxs[a] - b.mins[a] ? i : a), 0);
-    const wall = Object.entries(modelEnt).map(([i, w]) => ({ w, m: data.models[+i] })).find(({ w, m: wm }) => w.classname === 'func_wall'
+    const wall = Object.entries(modelEnt).map(([i, w]) => ({ i, w, m: data.models[+i] })).find(({ w, m: wm }) => w.classname === 'func_wall'
       && [0, 1, 2].every((i) => i === thin || (wm.mins[i] < b.maxs[i] && wm.maxs[i] > b.mins[i]))
       && (Math.abs(wm.maxs[thin] - b.mins[thin]) < 1 || Math.abs(wm.mins[thin] - b.maxs[thin]) < 1));
     const wallLow = wall ? Math.abs(wall.m.maxs[thin] - b.mins[thin]) < 1 : true;
@@ -253,6 +269,7 @@ for (const [mi, e] of Object.entries(modelEnt)) {
     // facing -x or +y were linked on their wall side ("Unconnected ladder", the Side duct ladder). Measured on a test
     // map: the same ladder links once only its front carries the surface (docs/decisions.md, 2026-12-21).
     eops.push({ op: 'add_mesh', name: 'ladder', shape: ladderVolume(mins, maxs, `${wallLow ? '+' : '-'}${'xy'[thin]}`) });
+    ladderModels(mins, maxs, thin, wallLow, wall?.i);
   }
   if (e.classname === 'trigger_hurt') {
     const ring = outline(m), n = ring.length, corners = ring.every(([x, y]) => [b.mins[0], b.maxs[0]].includes(x) && [b.mins[1], b.maxs[1]].includes(y));
@@ -307,6 +324,7 @@ const centreOf = (o) => o.origin ?? (o.shape?.vertices ? [0, 1, 2].map((k) => (M
   : o.shape ? [0, 1, 2].map((k) => (o.shape.mins[k] + o.shape.maxs[k]) / 2) : o.mins ? [0, 1, 2].map((k) => (o.mins[k] + o.maxs[k]) / 2) : null);
 const kept = eops.filter((o) => { const c = centreOf(o); return !c || !inReplaced(c); });
 eops.length = 0; eops.push(...kept);
+save();   // the ladders' plates have gone invisible
 fs.writeFileSync(path.join(outDir, 'args_entities.json'), JSON.stringify({ package: 'entities', needs: [], operations: eops }));
 for (const r of reshapes) if (r.done !== 1) throw new Error(`reshape ${r.name}: matched ${r.done ?? 0} cells, expected 1`);
 console.log(`${prefix}: ${meshCount} cells (${skipped} degenerate, ${carved} replaced, ${reshaped} reshaped, ${underSky} sky blocks under the hull dropped, ${repainted} faces in area palettes, ${blended} worn) in ${packages.join(', ')}; entities: ${eops.length} ops`);

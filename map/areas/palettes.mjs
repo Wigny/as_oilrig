@@ -24,9 +24,18 @@ export const CEILING = HR + 'hr_metal_corrugated_002.vmat';
 // holds a point wins.
 const BASEMENT = { name: 'Basement', floor: MAT.deckGrey, accent: ACCENT.Basement, lining: { panel: MAT.bulkhead } };
 const BACKHALL = { name: 'BackHall', floor: MAT.deckGrey, accent: ACCENT.BackHall, lining: { panel: MAT.bulkhead } };
+// plated: its floor is solid steel under the original's grate texture, so it is drawn as a deck, not as a grating.
+const LONGHALL = { name: 'LongHall', plated: true, floor: MAT.deckGrey, accent: ACCENT.LongHall, lining: { panel: MAT.bulkhead } };
 export const AREAS = [
   // The moon pool's hall is one room up to its roof at -160, whatever nav places its edges are: first, so it wins.
   { ...BASEMENT, mins: [66, -1010, -790], maxs: [896, -272, -153] },
+  // The long corridor: its lower level and the ramp down at its east end, the shaft where the two levels meet, and the
+  // upper level with the lobby at its west end, up to the walls of Middle and the stairwell.
+  { ...LONGHALL, mins: [-112, -262, -400], maxs: [1396, -112, -262] },
+  { ...LONGHALL, mins: [1276, -660, -500], maxs: [1396, -256, -262] },
+  { ...LONGHALL, mins: [624, -262, -262], maxs: [880, -112, -153] },
+  { ...LONGHALL, mins: [-260, -258, -288], maxs: [624, -112, -150] },
+  { ...LONGHALL, mins: [-404, -440, -288], maxs: [-241, -112, -150] },
   // The south corridor between its own two walls (y -1344 and -1208), before Middle's box, which reaches into it; and its tall east end.
   { ...BACKHALL, mins: [-600, -1352, -780], maxs: [66, -1200, -500] },
   { ...BACKHALL, mins: [66, -1352, -780], maxs: [900, -1012, -370] },
@@ -43,9 +52,8 @@ export const AREAS = [
     floor: MAT.deckGrey, accent: ACCENT.Middle, lining: { panel: MAT.bulkhead } },
   // What is left of the nav place: the way down to the ledge.
   { ...BACKHALL, mins: [-585, -1335, -780], maxs: [885, -865, -500] },
-  // The long east-west corridor: Nuke panels with their pipes.
-  { name: 'LongHall', mins: [-410, -660, -500], maxs: [1385, -115, -262],
-    floor: HR + 'hr_metal_floor_001.vmat', accent: ACCENT.LongHall, lining: { panel: HR + 'hr_metal_wall_001.vmat', panelTint: OFF_WHITE } },
+  // The Basement's upper walkways, beside the ramp's room.
+  { ...BASEMENT, mins: [-110, -660, -500], maxs: [1385, -272, -262] },
   // The ramp and both stairwells are one way up.
   { name: 'Ramp', mins: [-385, -910, -520], maxs: [185, 310, -150],
     floor: DIAMOND_DUST, accent: ACCENT.Stairs, lining: { panel: HR + 'hr_metal_wall_003.vmat', panelTint: OFF_WHITE } },
@@ -63,7 +71,7 @@ export const AREAS = [
 const inBox = (p, b) => p[0] > b.mins[0] && p[0] < b.maxs[0] && p[1] > b.mins[1] && p[1] < b.maxs[1] && p[2] > b.mins[2] && p[2] < b.maxs[2];
 export const areaAt = (p) => AREAS.find((a) => inBox(p, a));
 // Rooms brought to final quality (trim.mjs, whole columns, their own lights and prop groups). The rest follow Middle's review.
-export const FINISHED = ['Middle', 'Basement', 'BackHall'];
+export const FINISHED = ['Middle', 'Basement', 'BackHall', 'LongHall'];
 export const area = (name) => AREAS.find((a) => a.name === name);
 
 // Topside buildings: each deckhouse module clad in its own muted colour, weathered as on a real platform, so a player

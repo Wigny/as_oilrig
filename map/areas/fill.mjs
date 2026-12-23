@@ -9,7 +9,8 @@ import { loadCells } from './lining.mjs';
 
 const MIN = 0.035;                    // lumens / unit²: a 1600 lm lamp about 210 away
 const LUMENS = 1600, KELVIN = 4300, REACH = 420, V = 8, GRID = 64;
-const INDOOR = new Set(['CTSpawn', 'Middle', 'Basement', 'Side', 'SideHall', 'Stairwell', 'BackHall', 'LongHall', 'Ramp']);
+// The topside places count too, where they are covered (the process shed, the Tower's cabin): spots open to the sky are skipped below.
+const INDOOR = new Set(['Outside', 'Tower', 'Roof', 'CTSpawn', 'Middle', 'Basement', 'Side', 'SideHall', 'Stairwell', 'BackHall', 'LongHall', 'Ramp']);
 const LO = [-900, -2000, -900], HI = [1700, 700, 400];
 const L = 'models/props/de_nuke/hr_nuke/nuke_light_fixture/';
 const WORDS = { dim: 300, normal: 1000, bright: 2400 };

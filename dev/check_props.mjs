@@ -17,7 +17,7 @@ const boxes = [], models = [];
 for (const f of pkgs) {
   for (const op of JSON.parse(fs.readFileSync(path.join(pkgDir, f), 'utf8')).operations) {
     if (op.op === 'add_mesh' && op.shape?.shape === 'box' && op.options?.physicsType !== 'none' && !/clip|lightmapres|trigger/.test(op.material)) boxes.push(op.shape);
-    if (op.op === 'add_model') models.push({ ...op, pkg: f });
+    if (op.op === 'add_model' && !/metal_ladder_001/.test(op.model)) models.push({ ...op, pkg: f });   // ladders hang in the plates they replace, now invisible
   }
 }
 const inBox = (p) => boxes.some((b) => p.every((v, k) => v > b.mins[k] + 0.5 && v < b.maxs[k] - 0.5));

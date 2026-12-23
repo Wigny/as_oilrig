@@ -180,6 +180,25 @@ export function flushWalls(ops, walls) {
   }
 }
 
+// Walls whose foot is a separate low cell (a kerb flush with them): the lining starts over it and takes the wall for one without
+// a floor, so it gets no band. Those inside box, all starting at from, are lined again from the floor with palette P.
+export function footWalls(ops, cells, { mins, maxs, from, floor, name, palette: P }) {
+  const old = ops.filter((o) => /^lining /.test(o.name || '') && o.shape.mins[2] === from && o.shape.mins.every((v, k) => v >= mins[k]) && o.shape.maxs.every((v, k) => v <= maxs[k]));
+  const refs = new Set(old.map((o) => '@' + o.ref)), rest = ops.filter((o) => !old.includes(o) && !refs.has(o.id));
+  if (!old.length) throw new Error('footWalls: nothing to line');
+  ops.length = 0; for (const o of rest) ops.push(o);
+  for (const { shape: { mins: a, maxs: b } } of old) {
+    const ax = b[0] - a[0] <= BAND ? 0 : 1, m = a.map((v, k) => (v + b[k]) / 2), behind = [...m]; behind[ax] = a[ax] - 2;
+    const sign = solidAt(cells, behind) ? 1 : -1, plane = sign > 0 ? a[ax] : b[ax];
+    for (const [depth, z0, z1, material, base] of [[BAND, floor, floor + BAND_H - STRIPE, P.band, floor], [BAND, floor + BAND_H - STRIPE, floor + BAND_H, P.stripe, floor], [LINE, floor + BAND_H, b[2], P.panel, floor + BAND_H]]) {
+      const lo = [...a], hi = [...b], ref = `lining${refN++}`; lo[2] = z0; hi[2] = z1;
+      lo[ax] = Math.min(plane, plane + sign * depth); hi[ax] = Math.max(plane, plane + sign * depth);
+      ops.push({ op: 'add_mesh', name: `lining ${name}`, ref, shape: { shape: 'box', mins: lo, maxs: hi }, material, ...(material === P.stripe ? { stripe: { ax, sign, plane } } : {}) });
+      const uv = uvOf(material, base); if (uv) ops.push({ op: 'set_uv', id: '@' + ref, mode: 'world', ...uv });
+    }
+  }
+}
+
 // Hanging lights on a grid over an area: at each grid point with open floor below (found by scanning down from
 // each of fromZ, one height or a list) and a ceiling within reach, a caged bell light on a cable from the ceiling (visual) and its light.
 // Returns map_edit operations. grid: {x: [x0, x1, step], y: [y0, y1, step]}.

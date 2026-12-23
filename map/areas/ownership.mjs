@@ -56,8 +56,8 @@ export function wallOwner(cells, hand) {
   };
 }
 
-// The rooms rebuilt by hand: never lined.
-export const handBuilt = (sideRegions) => [{ mins: [-112, -256, -660], maxs: [624, 384, -150] }, ...sideRegions];
+// The rooms rebuilt by hand: never lined. CT spawn, over and under the LongHall's floor (z -400..-384), which runs along its south side.
+export const handBuilt = (sideRegions) => [{ mins: [-112, -112, -660], maxs: [624, 384, -150] }, { mins: [-112, -256, -660], maxs: [624, -112, -400] }, ...sideRegions];
 
 // Freestanding columns of the finished rooms, as cells: 8 to 64 square, a storey high, open on three sides or more. They
 // are one painted piece (ref_ops.mjs) and get no lining.
