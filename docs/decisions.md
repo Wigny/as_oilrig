@@ -166,6 +166,8 @@ first-person hands with pistol and knife, the defuse kit, body shots, a one-bull
   fittings where it is too dark.
 - **Shade comes from the sky's picture** (2026-12-22): `skytexturescale` is the knob; `skycolor` and `skyintensity` do
   nothing with a sky texture. The sun is stationary, so players and the helicopter cast its shadow.
+- **Gulls stay high and quiet** (2026-12-22): Valve's own gulls, no collision or shadow, never at a height where a moving
+  shape could be taken for a player. No chickens: they do not belong on a rig.
 - **Water needs its own probe volume** (2026-12-22), whose origin lies in open space; props turn black otherwise.
 - **A room's light volume stops at its walls** (2026-12-22): Side's reached 21 units into Middle, and models there came out black.
 - **Fog takes the sky's colour in each direction** (2026-12-22), so the sea ends in the sky.

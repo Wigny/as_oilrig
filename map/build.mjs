@@ -98,6 +98,8 @@ console.log(`bulkhead: ${bulkhead.write(outDir, { cellsPath, carved, factsPath }
 // Wear with a cause, from everything placed above.
 const wear = await import('./areas/wear.mjs');
 wear.write(outDir, { factsPath });
+const gulls = await import('./areas/gulls.mjs');
+console.log(`gulls: ${gulls.write(outDir)} ops`);
 const { fitScales } = await import('./areas/materials.mjs');
 console.log(`texture scales: ${fitScales(outDir)} meshes`);
 // The 1:1 reference copy's flat colours (materials/mcp/ref_*) never belong in the remake.

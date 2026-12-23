@@ -79,12 +79,12 @@ column_base, lift_deck, lift_sign, process, westpipes, cabletray, safety, gas_de
 (`vip.vmdl`); deploy copies and compiles it with the rest.
 
 **5. The map.** `map_create` a map `as_oilrig` from the `basic` template, type competitive (not `empty`: `sky` and
-`lighting` update the template's own entities by id). Apply the 31 packages with `map_edit`, in this order (copy
+`lighting` update the template's own entities by id). Apply the 32 packages with `map_edit`, in this order (copy
 `addon/maps/prefabs/` into the addon first: `art` places those files):
 
 `original0`, `entities`, `helipad`, `fixes`, `outside`, `interiors`, `side`, `ctspawn`, `basement`, `halls`,
 `trim`, `kit`, `middle`, `lamps`, `exterior`, `roofs`, `massing`, `silhouette`, `seaview`, `sounds`, `sky`, `lighting`, `storm`,
-`scenes`, `dressing`, `fill`, `art`, `signs`, `bulkhead`, `wear`, `probes`
+`scenes`, `dressing`, `fill`, `art`, `signs`, `bulkhead`, `wear`, `gulls`, `probes`
 
 Then `map_build` with `full` (baked light). In-game checks need the screen unlocked: CS2 draws nothing while it is
 locked.

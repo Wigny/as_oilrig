@@ -52,6 +52,9 @@ windsock, supply ship, buoys.
 **The VIP:** a CS2 agent reworked for the 1.6 VIP's outfit (`addon/models/oilrig/vip/`, `addon/materials/oilrig/vip/`).
 It derives from Valve's model and textures, which stay Valve's.
 
+**Gulls:** `models/props_critters/seagull_group.vmdl`, three birds on a looping flight, as Valve uses it on cs_italy.
+CS2 has no other bird model but the chicken (de_anubis has only chickens and bird sounds).
+
 ## Outside sources
 
 | Source | Licence | Used for |
