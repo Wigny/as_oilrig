@@ -114,7 +114,7 @@ export function lineInteriors({ cellsPath, boxes, skip = [], carved = [], palett
             const mid = at((ua + ub) / 2, (za + Math.min(zb, za + 64)) / 2);
             const mine = owner && owner(ax, sign, plane, (ua + ub) / 2, mid[2]);
             if (owner && (!mine || !only(mine))) continue;
-            if (sliver && mine && leaveOpen(mine)) continue;
+            if (sliver) continue;   // the side of a sloped slab: a box over it would stand in the open beside the flight
             const P = mine ? mine.palette : paletteAt ? paletteAt(mid, at((ua + ub) / 2, (za + Math.min(zb, za + 64)) / 2, -4)) : boxes.find((b) => inBox(mid, b))?.palette || DEFAULT_PALETTE;
             if (!P) continue;
             // Panels start on the band of the floor under them, the bands on the floor: seams line up all round a room.

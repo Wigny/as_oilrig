@@ -190,6 +190,8 @@ first-person hands with pistol and knife, the defuse kit, body shots, a one-bull
   also where the nav calls it CT spawn. Its floors, solid steel under the original's grate texture, are painted deck
   (`plated` in `palettes.mjs`): the see-through grating showed the inside of the slab in patches.
 - **No scattered floor dirt in finished rooms** (2026-12-23): on the grey deck the stock decal read as brown plates.
+- **No lining on the side of a sloped slab** (2026-12-23): the Ramp and the Stairwell had 15 solid panels standing in the open
+  beside their flights, where the original has only a rail. `dev/check_linings.mjs` finds such pieces.
 - **Ladders are Nuke's models** (2026-12-23, `ladderModels` in `ref_ops.mjs`): the original painted them on flat plates, which
   the new materials left blank. The plates stay as invisible collision and the climb volumes are unchanged.
 - **A reflection probe stands in the open space it lights** (2026-12-23, `lighting.mjs`): the LongHall's stood in the Basement
