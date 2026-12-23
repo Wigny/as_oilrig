@@ -46,6 +46,16 @@ export const LAMPS = {
       ['work', -144, -660, -472, 0], ['work', -48, -780, -472, 0], ['work', -48, -650, -288, 0],
     ],
   },
+  BackHall: {
+    // The corridor, between the original's three small lamps on its ceiling; brightest at Middle's door.
+    tube: [['exit', -470, -1262, -512, 0], ['work', -330, -1262, -512, 0], ['work', -130, -1262, -512, 0], ['work', 40, -1262, -512, 0],
+      // Under the walkway at its east end, and over the way down to the ledge.
+      ['work', 740, -1080, -528, 0], ['work', 200, -960, -528, 90]],
+    // The tall end, off its south wall, over the pipes.
+    wall: [['work', 180, -1340, -470, 90], ['work', 400, -1340, -470, 90], ['work', 580, -1340, -470, 90]],
+    // High bays down its middle, clear of the stair and the air duct.
+    bell: [['bay', 200, -1250, -160, -330], ['bay', 380, -1210, -160, -330], ['bay', 620, -1240, -160, -330], ['bay', 780, -1180, -160, -330]],
+  },
   Basement: {
     // High bays under the hall's roof, in two rows along the pool; the walkways round it are lit from the walls and slabs.
     bell: [['bay', 200, -400, -160, -226], ['bay', 480, -400, -160, -226], ['bay', 770, -400, -160, -226],

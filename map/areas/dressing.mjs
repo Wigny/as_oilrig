@@ -66,7 +66,7 @@ const THEMES = {
   // Finished rooms: scenes.mjs places everything that stands; here only small wall gear, and most walls stay bare.
   Middle: { share: 0.12, wall: ['fuse', 'extinguisher', 'meterBox', 'acbox', 'fuseSmall'] },
   Basement: { share: 0.14, wall: ['fuse', 'extinguisher', 'meterBox', 'acbox', 'valve', 'gasMeter', 'panelSmall'] },
-  BackHall: { wall: ['fuse', 'fuseTall', 'panelSmall', 'plans', 'extinguisher', 'caution', 'vent', 'fuseSmall', 'meterBox', 'clipboard'], stand: ['lockers', 'shelf', 'locker', 'bucket'] },
+  BackHall: { share: 0.18, wall: ['fuse', 'extinguisher', 'caution', 'meterBox', 'panelSmall', 'fuseSmall'] },
   LongHall: { wall: ['panel', 'plans', 'panelSmall', 'clock', 'authorised', 'extinguisher', 'plans2', 'firstAid', 'clipboard', 'vent', 'fuseSmall'], stand: ['cabinet', 'lockers', 'computer'] },
   SideHall: { wall: ['plans', 'clock', 'firstAid', 'panelSmall', 'extinguisher', 'plans2', 'clipboard', 'fuseSmall', 'vent'], stand: ['lockers', 'lockerOpen', 'cabinet', 'snacks', 'locker'] },
   CTSpawn: { wall: ['clock', 'firstAid', 'plans', 'authorised', 'extinguisher', 'plans2', 'clipboard', 'fuseSmall'], stand: ['lockers', 'snacks', 'cabinet', 'lockerOpen'] },

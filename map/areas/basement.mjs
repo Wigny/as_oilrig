@@ -4,7 +4,7 @@
 // Usage: imported by map/build.mjs → args_basement.json.
 import fs from 'node:fs';
 import path from 'node:path';
-import { lineInteriors, loadCells } from './lining.mjs';
+import { lineInteriors, flushWalls, loadCells } from './lining.mjs';
 import { columns } from './ownership.mjs';
 import { area, AREAS, FINISHED, zoneStripes } from './palettes.mjs';
 
@@ -25,6 +25,8 @@ export function write(outDir, { cellsPath, carved, skip, owner }) {
   const ops = lineInteriors({ cellsPath, boxes: AREAS, skip, carved, owner, only: (a) => a.name === 'Basement', bare: columns(cells),
     leaveOpen: (a) => FINISHED.includes(a.name) });
   for (const [model, origin, yaw] of EQUIPMENT) ops.push({ op: 'add_model', model, origin, angles: [0, yaw, 0] });
+  // The west side of the stair down to the ledge.
+  flushWalls(ops, [{ ax: 0, sign: 1, plane: 128, u: [-1200, -904], z: [-772, -656], palette: BOX.palette, bandOnly: true }]);
   zoneStripes(ops);
   fs.writeFileSync(path.join(outDir, 'args_basement.json'), JSON.stringify({ package: 'basement', needs: [], operations: ops }));
   return ops.length;

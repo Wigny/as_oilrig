@@ -80,6 +80,8 @@ const middle = await import('./areas/middle.mjs');
 console.log(`middle: ${middle.write(outDir)}`);
 const moonpool = await import('./areas/moonpool.mjs');
 console.log(`moonpool: ${moonpool.write(outDir)}`);
+const backhall = await import('./areas/backhall.mjs');
+console.log(`backhall: ${backhall.write(outDir)}`);
 
 // Composed scenes, then set dressing: each reads the packages before it to keep clear of what they place.
 const scenes = await import('./areas/scenes.mjs');

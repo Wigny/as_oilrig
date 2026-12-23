@@ -224,6 +224,13 @@ function ladderVolume([x0, y0, z0], [x1, y1, z1], front) {
   return { shape: 'polyhedron', vertices, faces: sides.map((k) => faces[k]),
     face_materials: sides.map((k) => (k === front || k === '+z' ? MAT.invisibleLadder : MAT.invisible)) };
 }
+// A trigger in its true outline: the convex hull, seen from above, of its brush's corners. Two of the sea's kill volumes are
+// cut along the hull's slanted walls; as boxes, one reached into the BackHall and killed whoever walked in its corner.
+function outline(m) {
+  const pts = [...new Set(Object.values(m.groups).flat().flatMap((f) => f.v.map((v) => v.slice(0, 2).map((x) => Math.round(x)).join())))].map((s) => s.split(',').map(Number)).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const half = (list) => { const h = []; for (const p of list) { while (h.length > 1 && (h.at(-1)[0] - h.at(-2)[0]) * (p[1] - h.at(-2)[1]) - (h.at(-1)[1] - h.at(-2)[1]) * (p[0] - h.at(-2)[0]) <= 0) h.pop(); h.push(p); } return h.slice(0, -1); };
+  return [...half(pts), ...half([...pts].reverse())];   // counter-clockwise from above
+}
 for (const [mi, e] of Object.entries(modelEnt)) {
   const m = data.models[+mi];
   const b = box(m);
@@ -247,7 +254,13 @@ for (const [mi, e] of Object.entries(modelEnt)) {
     // map: the same ladder links once only its front carries the surface (docs/decisions.md, 2026-12-21).
     eops.push({ op: 'add_mesh', name: 'ladder', shape: ladderVolume(mins, maxs, `${wallLow ? '+' : '-'}${'xy'[thin]}`) });
   }
-  if (e.classname === 'trigger_hurt') eops.push({ op: 'add_zone', kind: 'hurt', mins: b.mins, maxs: b.maxs, params: { damage: 1000 } });
+  if (e.classname === 'trigger_hurt') {
+    const ring = outline(m), n = ring.length, corners = ring.every(([x, y]) => [b.mins[0], b.maxs[0]].includes(x) && [b.mins[1], b.maxs[1]].includes(y));
+    if (corners) eops.push({ op: 'add_zone', kind: 'hurt', mins: b.mins, maxs: b.maxs, params: { damage: 1000 } });
+    else eops.push({ op: 'add_brush_entity', classname: 'trigger_hurt', material: MAT.trigger, keyvalues: { targetname: `hurt_sea_${mi}`, spawnflags: '1', StartDisabled: '0', damage: '1000', damagetype: '0' },
+      shape: { shape: 'polyhedron', vertices: [...ring.map((p) => [...p, b.mins[2]]), ...ring.map((p) => [...p, b.maxs[2]])],
+        faces: [ring.map((_, i) => n - 1 - i), ring.map((_, i) => n + i), ...ring.map((_, i) => [i, (i + 1) % n, n + ((i + 1) % n), n + i])] } });
+  }
   if (e.classname === 'func_vip_safetyzone') {
     eops.push({ op: 'add_brush_entity', classname: 'trigger_multiple', shape: { shape: 'box', ...b }, material: MAT.trigger, keyvalues: { targetname: 'vip_escape', spawnflags: '1', wait: '0.1' } });
     eops.push({ op: 'add_entity', classname: 'radar_element', origin: [(b.mins[0] + b.maxs[0]) / 2, (b.mins[1] + b.maxs[1]) / 2, b.mins[2] + 8], keyvalues: { targetname: 'vip_escape_radar', element_type: '0', element_color: '6', team_filter: '0' } });

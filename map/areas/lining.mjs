@@ -146,7 +146,7 @@ export function lineInteriors({ cellsPath, boxes, skip = [], carved = [], palett
                 const r = hash(ax, sign, plane, Math.round(u));
                 const on = (z, off) => at(u + (r - 0.5) * 80, z, off).map(Math.round);
                 if (r < 0.45) ops.push({ op: 'add_decal', material: WEAR.stain, origin: on(za + BAND_H + 30 + r * 60, LINE), normal, size: [80, 70] });
-                if (r > 0.6) ops.push({ op: 'add_decal', material: WEAR.floor, origin: on(za, 28), normal: [0, 0, 1], size: [72, 56] });
+                if (r > 0.6 && !(mine && leaveOpen(mine))) ops.push({ op: 'add_decal', material: WEAR.floor, origin: on(za, 28), normal: [0, 0, 1], size: [72, 56] });
               }
             }
           }
@@ -156,6 +156,28 @@ export function lineInteriors({ cellsPath, boxes, skip = [], carved = [], palett
     }
   }
   return ops;
+}
+
+// A wall beside a stair, lined flush: the steps in front of it are no floors, so its band must not climb with them.
+// walls: { ax, sign, plane, u: [u0, u1], z: [z0, z1], palette, bandOnly? }; the lining pieces inside are replaced by one set.
+export function flushWalls(ops, walls) {
+  for (const { ax, sign, plane, u, z, palette: P, bandOnly } of walls) {
+    const near = (o) => { if (!/^lining /.test(o.name || '')) return false; const { mins: a, maxs: b } = o.shape;
+      return b[ax] - a[ax] <= BAND && Math.abs((sign > 0 ? a[ax] : b[ax]) - plane) < 0.01 && a[1 - ax] >= u[0] && b[1 - ax] <= u[1] && a[2] >= z[0] && b[2] <= z[1]; };
+    const old = ops.filter(near), refs = new Set(old.map((o) => '@' + o.ref));
+    if (old.length < 2) throw new Error(`flushWalls: nothing stepped at ${[ax, plane, ...u]}`);
+    const rest = ops.filter((o) => !old.includes(o) && !refs.has(o.id));
+    ops.length = 0; for (const o of rest) ops.push(o);
+    const piece = (depth, z0, z1, material, base) => {
+      const lo = [0, 0, z0], hi = [0, 0, z1], ref = `lining${refN++}`;
+      lo[ax] = Math.min(plane, plane + sign * depth); hi[ax] = Math.max(plane, plane + sign * depth); [lo[1 - ax], hi[1 - ax]] = u;
+      ops.push({ op: 'add_mesh', name: old[0].name, ref, shape: { shape: 'box', mins: lo, maxs: hi }, material, ...(material === P.stripe ? { stripe: { ax, sign, plane } } : {}) });
+      const uv = uvOf(material, base); if (uv) ops.push({ op: 'set_uv', id: '@' + ref, mode: 'world', ...uv });
+    };
+    if (bandOnly) { piece(BAND, z[0], z[1], P.band, z[0]); continue; }
+    piece(BAND, z[0], z[0] + BAND_H - STRIPE, P.band, z[0]); piece(BAND, z[0] + BAND_H - STRIPE, z[0] + BAND_H, P.stripe, z[0]);
+    piece(LINE, z[0] + BAND_H, z[1], P.panel, z[0] + BAND_H);
+  }
 }
 
 // Hanging lights on a grid over an area: at each grid point with open floor below (found by scanning down from

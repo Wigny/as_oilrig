@@ -14,8 +14,10 @@ first-person hands with pistol and knife, the defuse kit, body shots, a one-bull
   approaches within 25 % of each other, 45-55 % CT wins; round time (start at 2:30) and cover on the pad follow from it.
   Bots can't play the VIP, so win rates need people.
 - Frame time on a low-end PC.
-- Rolling Middle's finish out to the other rooms (owner approved Middle as the model, 2026-12-22). Done: the Basement. Then BackHall, LongHall,
+- Rolling Middle's finish out to the other rooms (owner approved Middle as the model, 2026-12-22). Done: the Basement, BackHall. Then LongHall,
   Ramp and Stairwell, SideHall, CT spawn, Side.
+- After the next full build: a look at the BackHall and one bot match. Its last two changes (the kill volume's outline, the plate
+  behind the ledge stair) were tested on a quick build of that part only.
 
 **3. Not tested, needs other people or settings**
 - The CT-spawn ceiling boost (two players). It should be impossible with CS2's collision.
@@ -176,6 +178,12 @@ first-person hands with pistol and knife, the defuse kit, body shots, a one-bull
 
 - **Our detailed steel models take their light from the probes** (2026-12-22), `bakelighting 0`: in the lightmap their small faces
   got a few texels each and showed pink and green noise.
+
+- **A wall beside a stair keeps one level band** (2026-12-23, `flushWalls` in `lining.mjs`): the lining took every step for a
+  floor and the band climbed with it in broken squares.
+- **Kill volumes keep the original's outline** (2026-12-23, `outline` in `ref_ops.mjs`): as a bounding box, the one along the
+  slanted hull wall reached into the BackHall's tall end and killed whoever walked in its corner.
+- **No scattered floor dirt in finished rooms** (2026-12-23): on the grey deck the stock decal read as brown plates.
 
 - **Judge light only at release quality** (2026-12-22): cs2map's `full` preset caps the lightmap at 512, which paints pink and green
   blotches on ribbed walls; at 2048 (`final`, `release`) they are gone. One room takes 11 minutes to bake at 2048.

@@ -23,7 +23,7 @@ MATS = {  # name: (vmat, inches per texture tile)
 ORIGIN = {"rails": (-384, -758, -400), "hoist": (-268, -1020, 0), "process": (32, -880, -506), "westpipes": (-556, -1016, -504),
           "cabletray": (-20, -705, -492), "safety": (44, -780, -590), "door_leaf": (-574, -1163, -610), "hpu": (13, -1157, -656), "cargo": (23, -960, -656),
           "stairwall": (-384, -588, -380), "pool_rails": (480, -600, -728), "pool_deckrail": (174, -672, -470), "pool_jib": (477, -650, -330),
-          "pool_tensioner": (448, -474, -660), "pool_main": (480, -290, -416), "top_feet": (-384, -750, -144)}
+          "pool_tensioner": (448, -474, -660), "pool_main": (480, -290, -416), "hall_main": (20, -1330, -540), "hall_rail": (670, -1150, -560), "top_feet": (-384, -750, -144)}
 
 
 class Builder:
@@ -991,6 +991,46 @@ def pool_main():
     b.done("pool_main")
 
 
+def hall_main():
+    """BackHall: the diesel main and two thinner lines along the south wall, under its ceiling, down through the floor at the east end."""
+    b, W = Builder(ORIGIN["hall_main"]), -1342
+    for y, z, r, mat, x1 in ((-1332, -534, 6, "orange", 624), (-1317, -531, 3, "galv", 608), (-1333, -552, 3, "dark", 604)):
+        b.tube(rounded([(-590, y, z), (x1, y, z), (x1, y, -655)], 11, 7), r, mat, 18)
+        b.cyl((x1, y, -655.8), (x1, y, -653.8), r + 3.5, "dark", 20)
+        for x in (-420, -180, 90, 330, 520):
+            flange(b, (x + r, y, z), (1, 0, 0), r + 2.8, "dark" if mat != "orange" else "orange")
+    for x in (-540, -340, -240, -90, 30, 160, 260, 440, 560):          # a bracket under all three, its strut and wall plate
+        b.box((x, -1327, -541.5), (3, 30, 2.4), "dark")
+        b.box((x, -1333, -556.2), (3, 18, 2), "dark")
+        b.box((x, W + 0.8, -548), (8, 1.6, 26), "dark")
+        b.beam((x, W + 1.5, -570), (x, -1322, -543), 1.8, 1.6, "dark", (1, 0, 0))
+        for z in (-538, -558):
+            b.bolt((x + 2.8, W + 1.6, z), (0, 1, 0), 0.7, 0.6)
+    gate_valve(b, (-10, -1332, -534), (1, 0, 0), (0, 1, 0), 6, 21)
+    gate_valve(b, (624, -1332, -600), (0, 0, 1), (0, 1, 0), 6, 21)
+    gauge(b, (22, -1325.5, -534), (0, 1, 0))
+    for x in (-460, -130, 210, 480):
+        b.box((x, -1325.6, -534), (24, 0.6, 7.5), "white", c=0.15)
+        b.text("DO-301", (x, -1325.2, -534), 1, 5, "dark")
+    b.done("hall_main")
+
+
+def hall_rail():
+    """BackHall: the tube rail up the stair to the walkway and along its open side."""
+    b, y = Builder(ORIGIN["hall_rail"]), -1150
+    nose = lambda x: min(-656 + (x - 446) * 0.5625, -512)
+    top = [(446, y, -622), (704, y, -478), (892, y, -478)]
+    b.tube(rounded(top, 6), 1.7, "yellow", 12)
+    b.tube(rounded([(x, y, z - 17) for x, y, z in top], 5), 1.0, "yellow", 8)
+    b.beam((710, y, -509), (892, y, -509), 0.6, 5, "yellow", c=0.1)
+    for x in (447, 512, 576, 640, 702, 765, 828, 890):
+        z = -622 + (min(x, 704) - 446) * 144 / 258
+        b.tube([(x, y, nose(x) - (1 if x < 704 and x > 450 else 0)), (x, y, z)], 1.25, "yellow", 10)
+        if x > 700 or x < 450:
+            b.box((x, y, nose(x) + 0.5), (6, 4, 1), "yellow")
+    b.done("hall_rail")
+
+
 part = PARAMS["part"]
 if part.startswith("stairs"):
     stairs(part[6:])
@@ -999,5 +1039,5 @@ else:
      "lift_deck": lift_deck, "lift_sign": lift_sign, "process": process, "westpipes": westpipes, "cabletray": cabletray, "safety": safety,
      "gas_detector": gas_detector, "door_leaf": door_leaf, "splice": splice, "louvre": louvre, "hatch": hatch,
      "patch_a": lambda: patch(66, 54, "grey"), "patch_b": lambda: patch(44, 62, "bulkhead"), "hpu": hpu, "cargo": cargo,
-     "pool_rails": pool_rails, "pool_deckrail": pool_deckrail, "pool_jib": pool_jib, "pool_tensioner": pool_tensioner, "pool_main": pool_main,
+     "pool_rails": pool_rails, "pool_deckrail": pool_deckrail, "pool_jib": pool_jib, "pool_tensioner": pool_tensioner, "pool_main": pool_main, "hall_main": hall_main, "hall_rail": hall_rail,
      "laydown": laydown, "stairwall": stairwall, "top_feet": top_feet}[part]()

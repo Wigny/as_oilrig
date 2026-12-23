@@ -5,7 +5,7 @@
 // Usage: imported by map/build.mjs → args_halls.json.
 import fs from 'node:fs';
 import path from 'node:path';
-import { lineInteriors, hangLights, loadCells } from './lining.mjs';
+import { lineInteriors, flushWalls, hangLights, loadCells } from './lining.mjs';
 import { columns } from './ownership.mjs';
 import { area, AREAS, FINISHED, zoneStripes } from './palettes.mjs';
 
@@ -38,6 +38,10 @@ export function write(outDir, { cellsPath, carved, skip, hand, owner }) {
   const ops = lineInteriors({ cellsPath, boxes: AREAS, skip: hand, carved, owner, only: (a) => a.name !== 'Basement', bare: columns(cells),
     leaveOpen: (a) => FINISHED.includes(a.name) });
   ops.push(...hangLights({ cells, grid: { x: [-560, 1380, 200], y: [-1320, 300, 200] }, fromZ: [-740, -620, -470, -330, -200, -100], boxes: BOXES, skip: [...skip, ...BOXES.filter((b) => FINISHED.includes(b.name))] }));   // lamps.mjs lights the finished rooms
+  // The wall behind the BackHall's stair, and the east side of the stair down to the ledge.
+  const back = area('BackHall').palette;
+  flushWalls(ops, [{ ax: 1, sign: -1, plane: -1024, u: [272, 644], z: [-656, -528], palette: back }, { ax: 1, sign: -1, plane: -1024, u: [644, 800], z: [-656, -528], palette: back },
+    { ax: 0, sign: -1, plane: 256, u: [-1200, -904], z: [-772, -656], palette: back, bandOnly: true }]);
   zoneStripes(ops);
   for (const [model, origin, yaw] of EQUIPMENT) ops.push({ op: 'add_model', model, origin, angles: [0, yaw, 0] });
   fs.writeFileSync(path.join(outDir, 'args_halls.json'), JSON.stringify({ package: 'halls', needs: [], operations: ops }));

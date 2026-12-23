@@ -14,7 +14,7 @@ style.
 | ![The helideck with the helicopter](docs/img/helideck.jpg) | ![The moon pool](docs/img/moonpool.jpg) |
 | The helideck, where the VIP must get to | The moon pool, in the Basement |
 
-**Middle**, the elevator hall, and the Basement with its moon pool are in the new style; the other rooms still have the older one.
+**Middle**, the elevator hall, the Basement with its moon pool and the BackHall are in the new style; the other rooms still have the older one.
 
 ![Middle from the BackHall's door](docs/img/middle.jpg)
 
@@ -32,7 +32,14 @@ The **Basement** and its moon pool:
 | ![The moon pool from the upper landing](docs/img/moonpool_above.jpg) | ![The north walkway](docs/img/moonpool_walkway.jpg) |
 | From the upper landing | The north walkway |
 
-In-game screenshots, 2026-12-22.
+The **BackHall**, the south corridor between Middle and the Basement:
+
+| | |
+|---|---|
+| ![The corridor from Middle's door](docs/img/backhall.jpg) | ![The tall end with the stair](docs/img/backhall_stair.jpg) |
+| From Middle's door | The tall end, with the stair to the walkway |
+
+In-game screenshots, 2026-12-22 and 23.
 
 **Status:** in development, not published. The map is built, lit and playable from end to end, and the VIP mode's
 in-game tests pass. A release candidate is built and waits for the owner's walk-through. What is left:
@@ -104,15 +111,15 @@ if it is missing: the mode then runs without the call.
 with it, name `oilrig_helicopter`. The rooms' steelwork: run the MCP's `model_build` on `map/models/middle_steel.py` once per part, name
 `rig_mid_<part>`, params `{"part": "<part>"}`, collision none; parts: rails, stairs1 to stairs5, mast, mast_base, hoist, column,
 column_base, lift_deck, lift_sign, process, westpipes, cabletray, safety, gas_detector, door_leaf, splice, louvre, hatch, patch_a, patch_b, hpu, cargo, laydown, stairwall, top_feet. The
-Basement's parts the same way, name `rig_base_<part>`: pool_rails, pool_deckrail, pool_jib, pool_tensioner, pool_main. The VIP is in `addon/models/oilrig/vip/`
+Basement's parts the same way, name `rig_base_<part>`: pool_rails, pool_deckrail, pool_jib, pool_tensioner, pool_main; and the BackHall's, name `rig_<part>`: hall_main, hall_rail. The VIP is in `addon/models/oilrig/vip/`
 (`vip.vmdl`); deploy copies and compiles it with the rest.
 
 **5. The map.** `map_create` a map `as_oilrig` from the `basic` template, type competitive (not `empty`: `sky` and
-`lighting` update the template's own entities by id). Apply the 33 packages with `map_edit`, in this order (copy
+`lighting` update the template's own entities by id). Apply the 34 packages with `map_edit`, in this order (copy
 `addon/maps/prefabs/` into the addon first: `art` places those files):
 
 `original0`, `entities`, `helipad`, `fixes`, `outside`, `interiors`, `side`, `ctspawn`, `basement`, `halls`,
-`trim`, `kit`, `middle`, `moonpool`, `lamps`, `exterior`, `roofs`, `massing`, `silhouette`, `seaview`, `sounds`, `sky`, `lighting`, `storm`,
+`trim`, `kit`, `middle`, `moonpool`, `backhall`, `lamps`, `exterior`, `roofs`, `massing`, `silhouette`, `seaview`, `sounds`, `sky`, `lighting`, `storm`,
 `scenes`, `dressing`, `fill`, `art`, `signs`, `bulkhead`, `wear`, `gulls`, `probes`
 
 Then `map_build` with `full` (baked light). In-game checks need the screen unlocked: CS2 draws nothing while it is

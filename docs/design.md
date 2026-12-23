@@ -214,6 +214,7 @@ wall, above head height or out of reach. No new cover in a fight lane without a 
 | Middle (`scenes.mjs`) | Three groups: the elevator's hydraulic unit with its cooling-water main (CW-101, round the east and north walls), switchgear and valve; cargo waiting by the lift; the workshop under the stairs. Small touches: the operator's station, a marked laydown area (strapped crate, slings, a drum on its drip tray), the crew's lockers beside the muster point (lifejackets, breathing sets, fire hose), the BackHall's watertight door folded back. The rest stays empty |
 | Basement | The generator (cover), the drums at the pool's south-east corner; small wall gear, few of it. The rest stays empty |
 | Moon pool (`moonpool.mjs`) | The original's hook as a jib crane with a wire hoist, the riser's tensioner on the block at the pool's edge, the sea-water main (SW-201) round the north and east walls, tube guardrails on the ledge and the upper landing, two life rings, painted edge and walkway lines; moored rescue boat, floor hatch, pontoon |
+| BackHall (`backhall.mjs`) | The diesel main (DO-301) and two thinner lines along the south wall, down through the floor at the tall end; tube rail on the stair; a walked lane on the floor; small wall gear only, nothing stands in the corridor |
 | CTSpawn (`ctspawn.mjs`) | Crew lockers, mess table, shelving, a changing corner |
 | Roofs (`roofs.mjs`) | AC units where 1.6 had vent blocks; dishes and a mast on the tower top, out of reach |
 | Derrick (`silhouette.mjs`) | Lattice crown, aircraft-warning lamps, three floodlights on the deck |
@@ -259,7 +260,7 @@ edit those in the map. Hand-made art (cables, hoses, floor markings, things peop
 room, `addon/maps/prefabs/e_art_<room>.vmap`: edit it in Hammer, or rebuild it with cs2map (`prefab_save`). `art.mjs` only
 places it; no script writes it.
 
-**Finished rooms** (`FINISHED` in `palettes.mjs`: Middle and the Basement so far) also get `trim.mjs` (skirting, band
+**Finished rooms** (`FINISHED` in `palettes.mjs`: Middle, the Basement and BackHall so far) also get `trim.mjs` (skirting, band
 cap, ceiling joint, bay strips, corner posts, door frames) and `kit.mjs` (stair cleats and stringers, deck-edge channels,
 purlins, column casings), and `bulkhead.mjs` (ribs, posts, girders, braces and the rust under them) in place of the bay strips. All are worked out from the cells and drawn only, so collision and routes stay the original's.
 
