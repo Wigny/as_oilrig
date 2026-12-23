@@ -8,15 +8,20 @@
 	     a player name, or "VIP". Workshop addons can't ship their own localization (docs/decisions.md). -->
 	<Panel class="Root" hittest="false">
 		<Panel id="banner" class="Hidden" hittest="false">
+			<Panel class="BannerFade" />
+			<Panel class="BannerFade Right" />
 			<Label id="banner_title" class="BannerTitle" text="{s:title}" />
 			<Label id="banner_body" class="BannerBody" text="{s:body}" />
 		</Panel>
 		<Panel id="hint" class="Hidden" hittest="false">
+			<Panel class="HintBar" />
+			<Panel class="HintBar Right" />
 			<Label id="hint_text" class="HintText" text="{s:text}" />
 		</Panel>
 		<Panel id="vip_info" class="Hidden" hittest="false">
 			<Label class="VipTitle" text="VIP" />
 			<Label id="vip_name" class="VipName" text="{s:name}" />
+			<Image class="VipIcon" src="s2r://panorama/images/icons/ui/rescue.vsvg" />
 		</Panel>
 		<!-- Never shown: referencing the radar images makes resourcecompiler build them as
 		     panorama/images/overheadmaps/as_oilrig[_lower]_radar_psd.vtex_c, the names CS2's radar loads (dev/radar.py). -->

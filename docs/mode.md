@@ -63,10 +63,11 @@ round end
   mode's strings in every language (`SFUI_Notice_VIP_Escaped`, `_Assassinated`, `_Not_Escaped`, `winpanel_end_vip_*`,
   `Cstrike_TitlesTXT_Hint_ct_vip_zone` / `_terrorist_vip_zone`, `VipRescueZone`, `SFUI_Notice_CTs_Win` ...), and a
   `#token` works in a layout and as a dialog-variable value.
-- **Panels:** round-end banner (VIP outcome and winner, centred like Rush's, 5 s; none for eliminations, the stock
-  panel names those right); who the VIP is, for everyone, mid left edge (highlighted for the VIP); 1.6's escape-zone
-  hints when a CT or T first enters the zone.
-- **Styles:** CS2's `csgostyles.vcss`, font Stratum2 with an Arial Unicode MS fallback; anchored to free screen edges
+- **Panels, in the look of Valve's Rush** (`panorama/styles/hud/hudrush.vcss`): the round-end banner (VIP outcome and winner,
+  centred, 5 s, the winner's colour fading in from below, as in its room list; none for eliminations, the stock panel names
+  those right); who the VIP is, for everyone, a rounded tab on the left edge where Rush says who owns the tower (dark, orange
+  for the VIP); 1.6's escape-zone hints when a CT or T first enters the zone, below the crosshair like its countdown box.
+- **Styles:** CS2's `csgostyles.vcss` (team colours, blur), font Stratum2 with an Arial Unicode MS fallback; anchored to free screen edges
   and centre (no offsets against stock panels); hidden with the engine's `HUD_*_VISIBLE` classes (scoreboard, buy,
   team, end of match, team intro).
 - The escape zone shows on the radar (`radar_element` `vip_escape_radar`).

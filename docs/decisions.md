@@ -59,7 +59,8 @@ first-person hands with pistol and knife, the defuse kit, body shots, a one-bull
 - **The VIP can't pick up weapons** (owner, 2026-12-19), done with the weapon's own pickup toggle.
 - **No custom bot VIP** (owner, 2026-12-19): it means replacing every bot's behaviour tree. A human CT is VIP first.
 - **HUD text is CS2's own translated strings** (owner, 2026-12-19): addons can't ship translations.
-- **Structure follows Valve's Rush script** (2026-12-18); every round end comes from an event, with no "VIP vanished" guess.
+- **The HUD looks like Valve's Rush** (owner, 2026-12-22): its left tab, message box and centre panel. Its room pictures are left
+  out: this mode has no rooms to show. The tab's icon is CS2's running figure (`rescue`).
 - **1.6's "Protect the VIP, team" is back** (owner, 2026-12-22): each CT hears it 1.5 s after the freeze time ends, once CS2's
   own "Let's go" from a teammate is over. The Ts' call and the round-end announcer are CS2's own, so none is added.
 - **Round clock guard** (2026-12-22). After everyone goes to spectator and one player rejoins, the engine's clock reads 0
