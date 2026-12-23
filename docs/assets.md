@@ -55,6 +55,9 @@ It derives from Valve's model and textures, which stay Valve's.
 **Gulls:** `models/props_critters/seagull_group.vmdl`, three birds on a looping flight, as Valve uses it on cs_italy.
 CS2 has no other bird model but the chicken (de_anubis has only chickens and bird sounds).
 
+**Radio call:** `cstrike/sound/radio/vip.wav` of CS 1.6, Valve's recording; CS2 ships no VIP call. Deploy copies it from
+the local install, so it is not in this repository. CS2's own round-end announcer lines are the 1.6 recordings, cleaned.
+
 ## Outside sources
 
 | Source | Licence | Used for |

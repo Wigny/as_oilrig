@@ -89,7 +89,9 @@ $env:CS2_ADDON='as_oilrig_dev'; npm run all
 
 `npm run all` copies Valve's typings (not committed: they change with CS2), type-checks, bundles, copies `dist/` and
 `addon/` into the CS2 addon and compiles them; a running CS2 hot-reloads the script. Set `CS2_PATH` if CS2 is not in
-Steam's main library. `npm run deploy` repeats only the last step.
+Steam's main library. `npm run deploy` repeats only the last step. It also takes the radio call "Protect the VIP, team"
+from the installed CS 1.6 (Valve's recording, not in this repository; `HL_PATH` if Half-Life is not beside CS2) and warns
+if it is missing: the mode then runs without the call.
 
 **4. Models.** Helicopter: copy `map/models/helicopter.py` under `<cs2-map-mcp>/my/` and run the MCP's `actor_build`
 with it, name `oilrig_helicopter`. Middle's steelwork: run the MCP's `model_build` on `map/models/middle_steel.py` once per part, name

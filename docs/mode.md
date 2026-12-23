@@ -71,13 +71,19 @@ round end
   team, end of match, team intro).
 - The escape zone shows on the radar (`radar_element` `vip_escape_radar`).
 
+## Radio call
+
+As the freeze time ends the script fires `StartSoundOnSingleClient` (value: the player's slot) on `radio_vip` for every human
+CT, 1.5 s late: CS2 has a random CT say "Let's go" at that moment (longest line 1.5 s), and the two overlapped. CS2 itself
+plays the Ts' "Let's go" and, after `TerminateRound`, the "Counter-terrorists win" / "Terrorists win" announcer. No VIP, no call.
+
 ## Map contract
 
 Entities the script needs: `vip_escape` (`trigger_multiple`, clients), `vip_escape_radar` (`radar_element`),
 `as_oilrig_hud` (`custom_hud_layout`), and the `point_script` running `maps/scripts/as_oilrig/vip_mode.vjs`
 (names in `mode/src/constants.ts`). The elevator (`mode/src/elevator.ts`) needs `elevator` (`func_movelinear`),
 `elevator_motor` (`point_soundevent`), `elevator_beacon` (`light_omni2`, server-side) and the button `elvbtnl` sending `RunScriptInput elevator_call` to the script. The helicopter needs `helicopter` (`prop_dynamic` with
-the clips `landing`, `idle` and `takeoff`).
+the clips `landing`, `idle` and `takeoff`). The radio call needs `radio_vip` (`point_soundevent`); without it the call is silent.
 
 ## API findings (probed 2026-12-18, `mode/src/probe.ts`, cheat commands `probe_*`)
 
@@ -138,7 +144,8 @@ On the test map `vip_lab` (1 human + bots, listen server) and on `as_oilrig`:
   by a T (VIP panel names the VIP), the zone hint for a T in the zone, both hidden under the scoreboard; three CTs
   with the two non-VIP CTs killed (round runs on to the timeout, T win), and the VIP passing to the next CT.
   On 2026-12-22: the round clock guard (full round, real timeout, back to the engine's clock once both teams fill), and
-  an escape by the pad's stair with the helicopter flying off.
+  an escape by the pad's stair with the helicopter flying off; the radio call with 7 bots (heard by a CT after the teammate's
+  line, not by a T), and CS2's own announcer for both winners.
 - Not yet: other HUD scales and more languages.
 - Not possible: bots playing the objective. A bot VIP wanders like any CT bot (watched for a whole round: it never
   went toward the helipad). cs_script has no call that moves or steers a bot (only `IsBot`, `OnBotControl`), and

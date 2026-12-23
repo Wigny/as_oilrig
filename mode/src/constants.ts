@@ -12,6 +12,7 @@ export const ENT = {
   helicopter: 'helicopter',      // prop_dynamic on the helipad (clips landing, idle, takeoff)
   elevator: 'elevator',          // func_movelinear, the west elevator's car
   elevatorMotor: 'elevator_motor', // point_soundevent riding the car
+  radioVip: 'radio_vip',         // point_soundevent, 1.6's "Protect the VIP, team"
   elevatorBeacon: 'elevator_beacon', // server-side light_omni2 at the lower landing, on while the car moves
 } as const;
 

@@ -242,6 +242,7 @@ Nothing may change the gameplay or hide footsteps: ambience stays quiet; moving 
 | Interiors | Machine hum at the pump skid, the Basement and CT spawn's hold; ventilation in LongHall and BackHall; drips at the moon pool |
 | Groans | 1.6's three trigger boxes: metal creaks 2 s later, every 10 s at most |
 | Storm | Every 25-60 s the haze flashes far out at sea, quiet thunder 5-6 s later; never on the rig (`storm.mjs`) |
+| Radio | 1.6's "Protect the VIP, team", to the CTs only, as the freeze time ends (`docs/mode.md`) |
 | Gulls | Three groups of three, in wide circles round the derrick, the west edge and the north side, above every place a player can stand and clear of the helicopter; one quiet call every 25-70 s (`gulls.mjs`) |
 
 Every source is a quiet 3D loop with falloff (`sounds.mjs`; events `mcp.oil_*` in `addon/soundevents/`), so each player

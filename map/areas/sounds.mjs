@@ -42,6 +42,8 @@ export function write(outDir) {
   ops.push({ op: 'add_light', kind: 'wall', name: 'elevator_beacon', ref: 'beacon', origin: [-574, -1020, -548], color: [255, 140, 20], brightness: 'normal', range: 420, style: 'slow_strobe', size: 3, model: false, shadows: false });
   ops.push({ op: 'update', id: '@beacon', keyvalues: { clientSideEntity: '0', enabled: '0', directlight: '2' } });
   ops.push({ op: 'add_sound', event: 'mcp.oil_elevator', origin: [-268, -1020, -620], name: 'elevator_motor', start: false, parent: 'elevator' });
+  // 1.6's "Protect the VIP, team": the mode script plays it to each CT (mode/src/vip_mode.ts), the same everywhere.
+  ops.push({ op: 'add_sound', event: 'mcp.oil_radio_vip', origin: [600, -700, 300], name: 'radio_vip', start: false });
   // The original's three groans (reference/entities_summary.txt): walking through one of three boxes makes the Side
   // machine (now the pump skid) groan 2 s later, at most every 10 s, heard by everyone near it as in 1.6.
   const GROANS = [

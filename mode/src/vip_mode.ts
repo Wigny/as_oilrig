@@ -33,7 +33,9 @@ let heldMoney: { slot: number; amount: number } | null = null;
 const closedWeapons = new Map<CSWeaponBase, number | null>();
 const REACH = 160;
 const REOPEN_AFTER_SECONDS = 2;
+const RADIO_DELAY = 1.5; // CS2 has a CT say "let's go" as the freeze time ends; its longest such line lasts 1.5 s
 let modelPrecache: CSPrecache | undefined;
+let radioCalled = false;                  // this round's "Protect the VIP, team" has gone out
 
 // ---- helpers -------------------------------------------------------------------------------------------------------
 const controllersOf = (team: number) => Instance.GetAllPlayerControllers().filter((c) => c.GetTeamNumber() === team);
@@ -149,6 +151,18 @@ function announceRoles(): void {
   hud.setVip(vip ? { slot: vip.GetPlayerSlot(), name: vip.GetPlayerName() } : undefined);
 }
 
+/** 1.6's radio call to the CTs as the freeze time ends. The Ts' call and the round's result are CS2's own voices. */
+function callProtectVip(): void {
+  if (radioCalled) return;
+  radioCalled = true;
+  if (vipSlot === null) return;
+  for (const c of controllersOf(TEAM_CT)) {
+    if (c.IsBot() || !c.IsConnected()) continue;
+    Instance.EntFireAtName({ name: ENT.radioVip, input: 'StartSoundOnSingleClient', value: c.GetPlayerSlot(), delay: RADIO_DELAY });
+  }
+  log('radio: protect the VIP');
+}
+
 function holdVipMoney(c: CSPlayerController): void {
   const amount = c.GetMoneySpendableNow();
   heldMoney = { slot: c.GetPlayerSlot(), amount };
@@ -209,6 +223,7 @@ Instance.OnRoundStart(() => {
   roundOver = false;
   roundEndsAt = null;
   clockFixed = false;
+  radioCalled = false;
   elevator.reset();
   helicopter.land();
   pendingBanner = null;
@@ -324,7 +339,11 @@ function roundTimeIsUp(): boolean {
 }
 
 Instance.SetThink(() => {
-  if (isLive() && !GameRules.IsFreezePeriod() && roundTimeIsUp()) endRound('timeout');  reopenWeapons();
+  if (isLive() && !GameRules.IsFreezePeriod()) {
+    callProtectVip();
+    if (roundTimeIsUp()) endRound('timeout');
+  }
+  reopenWeapons();
   elevator.think();
   Instance.SetNextThink(Instance.GetGameTime() + THINK_SECONDS);
 });
