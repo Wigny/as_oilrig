@@ -10,6 +10,14 @@ const OWN = (n) => `models/mcp/rig_mid_${n}/rig_mid_${n}.vmdl`;
 const FLOOR = -656;
 const ROOM = { mins: [-600, -1210, -660], maxs: [70, -570, 40] };
 const MASTS = [[-442, -1186], [-94, -1186], [-442, -854], [-94, -854]];
+const WINDOW = 'models/props/de_nuke/hr_nuke/window_001/window_001_96.vmdl';
+// What breaks the ribbed walls up: [part, axis of the wall's normal, plane, sign, u, z, half width, half height]. The ribs
+// (bulkhead.mjs) stop round them. The window is the lift operator's, over the hydraulic unit's corner.
+export const FITTINGS = [
+  ['louvre', 1, -1192, 1, -288, -268, 38, 28], ['patch_a', 1, -1192, 1, -472, -446, 33, 27], ['hatch', 1, -1192, 1, -142, -560, 19, 24],
+  ['patch_b', 1, -1192, 1, -500, -250, 22, 31], ['louvre', 0, -576, 1, -1056, -410, 38, 28], ['patch_b', 0, -576, 1, -912, -290, 22, 31],
+  ['patch_a', 0, 48, -1, -1052, -424, 33, 27], ['window', 0, 48, -1, -896, -262, 52, 36], ['patch_a', 1, -576, -1, -30, -422, 33, 27],
+];
 const PLATE = { mins: [44, -1084, -412], maxs: [48, -956, -332] };
 const COLUMN = { x: -315, y: -703, lo: FLOOR + 4, top: 28 };
 // The stairs' sloped slabs, by their corners: [x0, x1, y0, y1, z0, z1].
@@ -104,6 +112,29 @@ export function write(outDir) {
   add('safety', [44, -780, -590]);
   add('gas_detector', [-333, -729.5, -590], 270);
   add('door_leaf', [-574, -1163, -610]);
+  // The last pass: fittings that break up the walls, the hydraulic unit's gear, the laydown area, the wall beside the stairs.
+  for (const [part, ax, plane, sign, u, z] of FITTINGS) {
+    const yaw = ax === 0 ? (sign > 0 ? 0 : 180) : sign > 0 ? 90 : 270;
+    if (part !== 'window') { add(part, ax === 0 ? [plane, u, z] : [u, plane, z], yaw); continue; }
+    // The stock window's origin is at one end of it (its glass is y -96..0); a dark plate behind stands for the room.
+    ops.push({ op: 'add_model', model: WINDOW, origin: [plane - 5, u - 48, z], angles: [0, yaw, 0], keyvalues: { solid: 0 } });
+    ops.push({ op: 'add_mesh', name: 'window dark', shape: { shape: 'box', mins: [plane - 2.6, u - 48, z - 32], maxs: [plane - 1, u + 48, z + 32] }, material: MAT.darkSteel, options: { physicsType: 'none' } });
+  }
+  add('hpu', [13, -1157, FLOOR]);
+  add('cargo', [23, -960, FLOOR]);
+  line(Y, -14, -998, -10, -880); line(Y, -10, -884, 44, -880);
+  add('laydown', [-24, -941, FLOOR], 270);
+  add('stairwall', [-384, -588, -380]);
+  add('top_feet', [-384, -750, -144]);
+  // Wear low down, where boots, trolleys and wash water reach: [material, normal, x, y, z, width, height].
+  const E = [-1, 0, 0], S = [0, 1, 0], V = [1, 0, 0], N = [0, -1, 0], UP = [0, 0, 1];
+  for (const [m, n, x, y, z, w, h] of [
+    [MAT.decalFoot, E, 45, -1120, -634, 120, 44], [MAT.decalFoot, E, 45, -930, -632, 130, 48], [MAT.decalFoot, E, 45, -680, -636, 110, 40],
+    [MAT.decalFoot, S, -420, -1189, -634, 130, 44], [MAT.decalFoot, S, -150, -1189, -632, 110, 48], [MAT.decalFoot, V, -573, -1040, -634, 130, 44],
+    [MAT.decalFoot, V, -573, -880, -636, 100, 40], [MAT.decalFoot, N, -40, -587, -634, 120, 44], [MAT.decalFoot, N, -220, -587, -636, 100, 40],
+    [MAT.decalRuns, S, -288, -1190, -330, 80, 60], [MAT.decalRuns, V, -574, -1056, -480, 80, 80], [MAT.decalRuns, E, 46, -896, -332, 100, 64],
+    [MAT.decalOil, UP, -30, -1130, FLOOR, 90, 80], [MAT.decalOil, UP, 16, -930, FLOOR, 90, 110], [MAT.decalOil, UP, -440, -650, FLOOR, 150, 90],
+  ]) ops.push({ op: 'add_decal', material: m, origin: [x, y, z], normal: n, size: [w, h] });
   // The lift's own deck rides with it (the mover is ref_ops.mjs' elevator, its top at -637 when down).
   ops.push({ op: 'add_model', dynamic: true, model: OWN('lift_deck'), origin: [-268, -1020, -637], angles: [0, 0, 0], keyvalues: { solid: 0, parentname: 'elevator' } });
   add('column_base', [COLUMN.x, COLUMN.y, FLOOR]);

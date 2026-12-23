@@ -19,7 +19,8 @@ MATS = {  # name: (vmat, inches per texture tile)
     "tread": ("materials/models/props/de_train/hr_train_s2/train_steel/train_steel_treadplate_01.vmat", 64),
 }
 ORIGIN = {"rails": (-384, -758, -400), "hoist": (-268, -1020, 0), "process": (32, -880, -506), "westpipes": (-556, -1016, -504),
-          "cabletray": (-20, -705, -492), "safety": (44, -780, -590), "door_leaf": (-574, -1163, -610)}
+          "cabletray": (-20, -705, -492), "safety": (44, -780, -590), "door_leaf": (-574, -1163, -610), "hpu": (13, -1157, -656), "cargo": (23, -960, -656),
+          "stairwall": (-384, -588, -380), "top_feet": (-384, -750, -144)}
 
 
 class Builder:
@@ -652,10 +653,204 @@ def splice():
     b.done("splice")
 
 
+def louvre():
+    """A framed intake louvre (front +X, origin on the wall behind its middle): angled blades over a dark duct."""
+    b, w, h = Builder(), 76, 56
+    b.box((2.2, 0, 0), (0.6, w - 4, h - 4), "dark", c=0.1)
+    for s in (-1, 1):
+        b.box((3.4, s * (w / 2 - 2), 0), (6.4, 4, h), "grey", c=0.5)
+        b.box((3.4, 0, s * (h / 2 - 2)), (6.4, w - 8, 4), "grey", c=0.5)
+        for i in range(5):
+            b.bolt((6.6, s * (w / 2 - 2), (i - 2) * 11.5), (1, 0, 0), 0.7, 0.5)
+    b.box((4, 0, 0), (3, 1.6, h - 8), "grey")
+    n, t = 9, math.radians(38)
+    rot = Matrix(((math.cos(t), 0, math.sin(t)), (0, 1, 0), (-math.sin(t), 0, math.cos(t))))
+    for i in range(n):
+        b.box((4.1, 0, (i - (n - 1) / 2) * (h - 10) / n), (4.6, w - 8, 0.6), "galv", rot, 0.15)
+    b.done("louvre")
+
+
+def patch(w, h, mat):
+    """A repair: a doubler plate bolted over the wall, its bolts rusting (front +X)."""
+    b = Builder()
+    b.box((2.7, 0, 0), (1.4, w, h), mat, c=0.4)
+    for n, along in ((max(2, round(w / 13)), 0), (max(2, round(h / 13)), 1)):
+        for i in range(n + 1):
+            for s in (-1, 1):
+                k = -1 + 2 * i / n
+                y, z = (k * (w / 2 - 2.5), s * (h / 2 - 2.5)) if not along else (s * (w / 2 - 2.5), k * (h / 2 - 2.5))
+                if along and i in (0, n):
+                    continue
+                b.cyl((3.3, y, z), (3.48, y, z), 1.3, "rust", 10)
+                b.bolt((3.4, y, z), (1, 0, 0), 0.75, 0.6)
+    b.done("patch")
+
+
+def hatch():
+    """A dogged access hatch in the wall (front +X)."""
+    b, w, h = Builder(), 38, 48
+    b.box((2.6, 0, 0), (2.4, w, h), "dark", c=0.6)
+    b.box((4.4, 0, 0), (1.8, w - 7, h - 7), "grey", c=0.7)
+    for y in (-1, 1):
+        for z in (-15, 0, 15):
+            b.cyl((3.6, y * (w / 2 - 2), z), (5.6, y * (w / 2 - 2), z), 1.2, "galv", 10)
+            b.beam((5.4, y * (w / 2 - 2), z), (5.4, y * (w / 2 - 7), z + 1), 1.8, 1, "galv", (1, 0, 0))
+    for z in (-3, 3):
+        b.tube([(5.2, 0, z), (6.8, 0, z)], 0.5, "yellow", 8)
+    b.tube([(6.8, 0, -4), (6.8, 0, 4)], 0.6, "yellow", 8)
+    b.done("hatch")
+
+
+def hpu():
+    """What makes the plain vessel a hydraulic power unit: a skid, accumulators, a gauge board, a level glass, its cap and plate."""
+    b, cx, cy, F = Builder(ORIGIN["hpu"]), 13, -1157, -656
+
+    def at(deg, r, z):
+        t = math.radians(deg)
+        return Vector((cx + r * math.cos(t), cy + r * math.sin(t), z))
+    for s in (-1, 1):
+        b.box((cx, cy + s * 30.5, F + 2.2), (64, 3, 4.4), "dark")
+        b.box((cx + s * 30.5, cy, F + 2.2), (3, 58, 4.4), "dark")
+    for deg in (118, 142):                              # accumulators, strapped to the shell
+        p = at(deg, 36.5, 0)
+        b.cyl((p.x, p.y, F + 9), (p.x, p.y, F + 50), 4.4, "red", 20)
+        b.tube([(p.x, p.y, F + 50), (p.x, p.y, F + 52.4)], 3.2, "red", 20)
+        b.cyl((p.x, p.y, F + 52), (p.x, p.y, F + 56), 1.5, "galv", 12)
+        b.cyl((p.x, p.y, F + 4), (p.x, p.y, F + 9), 1.8, "galv", 12)
+        for z in (18, 40):
+            b.cyl((p.x, p.y, F + z), (p.x, p.y, F + z + 2), 4.8, "galv", 20)
+            b.beam(p + Vector((0, 0, F + z + 1)), at(deg, 30, F + z + 1), 3, 1.6, "dark")
+    a, c = at(118, 36.5, F + 56), at(142, 36.5, F + 56)
+    b.tube(rounded([a, a + Vector((0, 0, 5)), c + Vector((0, 0, 5)), c], 3), 0.8, "galv", 8)
+    # The gauge board on the side players pass.
+    d = (at(166, 1, 0) - at(0, 0, 0)).normalized()
+    rot = Matrix((d, Vector((-d.y, d.x, 0)), Vector((0, 0, 1)))).transposed()
+    b.box(at(166, 33, F + 50), (4, 17, 21), "grey", rot, 0.8)
+    side = Vector((-d.y, d.x, 0))
+    for dy, dz, r in ((-4.2, 5, 3), (4.2, 5, 3), (-4.2, -4, 2.2)):
+        gauge(b, at(166, 35, F + 50 + dz) + side * dy, d, r)
+    for i, m in enumerate(("green", "red")):
+        q = at(166, 35, F + 46) + side * (2.6 + i * 3.6)
+        b.cyl(q, q + d * 1.1, 1.2, m, 12)
+    b.tube([at(166, 33, F + 39.5), at(166, 33, F + 6)], 0.8, "dark", 8)
+    # The level glass, and the plate with the unit's name.
+    for z in (12, 38):
+        b.beam(at(197, 30, F + z), at(197, 34, F + z), 2.4, 2.4, "galv")
+    b.tube([at(197, 33.6, F + 11), at(197, 33.6, F + 39)], 1.1, "white", 12)
+    b.tube([at(197, 33.6, F + 13), at(197, 33.6, F + 29)], 1.2, "red", 12)
+    b.box((cx, cy + 31.2, F + 44), (17, 1.6, 7), "white", c=0.2)
+    b.text("HPU-1", (cx, cy + 32.05, F + 44), 1, 5, "dark")
+    # On its head: the filler cap, a breather and two lifting eyes.
+    b.cyl((3, -1149, F + 76), (3, -1149, F + 81), 4.2, "dark", 20)
+    b.cyl((3, -1149, F + 81), (3, -1149, F + 82.4), 4.8, "yellow", 20)
+    b.cyl((12, -1141, F + 75), (12, -1141, F + 80), 1.4, "galv", 10)
+    b.cyl((12, -1141, F + 80), (12, -1141, F + 84), 2.6, "dark", 14)
+    # A drain with its cock.
+    b.cyl(at(78, 29, F + 9), at(78, 36, F + 9), 1.4, "galv", 12)
+    handwheel(b, at(78, 36.5, F + 9), at(78, 1, 0) - at(0, 0, 0), 2.6)
+    b.done("hpu")
+
+
+def cargo():
+    """The laydown area by the lift: webbing and a consignment plate on the crate, slings on the low one, a drip tray under the drum."""
+    b, F = Builder(ORIGIN["cargo"]), -656
+    x, y, h = 23, -960, 22.5
+    for dy in (-11, 11):
+        b.box((x, y + dy, F + 44.6), (2 * h + 0.6, 2.4, 0.5), "orange", c=0.1)
+        for s in (-1, 1):
+            b.box((x + s * h, y + dy, F + 22.3), (0.5, 2.4, 44.4), "orange", c=0.1)
+        b.box((x - h - 0.7, y + dy, F + 27), (1.4, 3.2, 6), "galv", c=0.3)
+        b.box((x - h - 1.4, y + dy, F + 29), (0.8, 2.6, 5), "dark", c=0.2)
+    b.box((x - h - 0.2, y, F + 30), (0.4, 16, 9), "white", c=0.1)
+    b.text("RIG 7", (x - h - 0.45, y, F + 32), -1, 3.6, "dark", along_x=True)
+    b.text("DECK STORES", (x - h - 0.45, y, F + 27.6), -1, 2, "dark", along_x=True)
+    # Wire slings coiled on the low crate, with their ring and shackle.
+    X, Y, Z = 20, -908, F + 22.3
+    for i, (r, z, e) in enumerate(((13, 0.8, 0), (11.8, 0.9, 1), (12.6, 2.2, 0.6), (10.6, 2.1, -0.8), (11.9, 3.5, 0.3))):
+        ring = [(X + e + r * math.cos(t * math.pi / 16), Y + e * 0.6 + r * 0.92 * math.sin(t * math.pi / 16), Z + z) for t in range(33)]
+        b.tube(ring, 0.75, "galv" if i % 2 else "dark", 8, False)
+    ring = [(X - 9 + 3.4 * math.cos(t * math.pi / 10), Y + 6 + 3.4 * math.sin(t * math.pi / 10), Z + 4.8) for t in range(21)]
+    b.tube(ring, 0.8, "yellow", 8, False)
+    # The drip tray.
+    cx, cy, w = 25.5, -1024, 41
+    b.box((cx, cy, F + 0.6), (w, w, 1), "dark", c=0.2)
+    for s in (-1, 1):
+        b.box((cx, cy + s * w / 2, F + 1.9), (w + 1, 1, 3.6), "yellow", c=0.3)
+        b.box((cx + s * w / 2, cy, F + 1.9), (1, w - 1, 3.6), "yellow", c=0.3)
+    b.done("cargo")
+
+
+def laydown():
+    """The area's name, painted on the floor (read towards +Y)."""
+    b = Builder()
+    b.text("LAYDOWN AREA", (0, 0, 0.3), 1, 11, "yellow", True)
+    b.done("laydown")
+
+
+# Beside the flights along the north wall: (x0, x1, the band's top at x0 and its slope, the treads' height at x0 and slope).
+WALL_FLIGHTS = [(-480, -304, -298.9, 0.43, -356, 0.4375), (-480, -296, -501.9, 0.53, -560, 0.5417)]
+
+
+def stairwall():
+    """The painted band up the stairs as one slope, over the lining's steps, with a handrail and two conduits on the wall."""
+    b, Y = Builder(ORIGIN["stairwall"]), -584
+
+    def strip(x0, x1, lo, hi, depth, mat):
+        """A sheared plate from the wall out to depth: lo and hi give its edges' heights at x."""
+        y = Y - depth
+        front = [(x0, y, lo(x0)), (x1, y, lo(x1)), (x1, y, hi(x1)), (x0, y, hi(x0))]
+        back = [(px, Y, pz) for px, _, pz in front]
+        b.add(front, [(0, -1, 0)] * 4, [[0, 1, 2, 3]], mat)
+        for i, j, n in ((3, 2, (0, 0, 1)), (0, 1, (0, 0, -1)), (0, 3, (-1, 0, 0)), (1, 2, (1, 0, 0))):
+            b.add([front[i], front[j], back[j], back[i]], [n] * 4, [[0, 1, 2, 3]], mat)
+    for x0, x1, top0, k, tread0, m in WALL_FLIGHTS:
+        def top(x, d=0):
+            return top0 + k * (x - x0) + d
+
+        def tread(x, d=0):
+            return tread0 + m * (x - x0) + d
+        strip(x0, x1, lambda x: tread(x, 5), lambda x: top(x, -9), 5, "dark")
+        strip(x0, x1, lambda x: top(x, -9), lambda x: top(x, -3), 5, "red")
+        strip(x0, x1, lambda x: top(x, -3), lambda x: top(x, 0.5), 6.5, "grey")
+        # The handrail, turned back to the wall at both ends.
+        ry, rail = Y - 9.5, [(x, tread(x, 34)) for x in (x0 + 8, x1 - 8)]
+        (ax, az), (cx, cz) = rail
+        b.tube(rounded([(ax, Y - 4, az), (ax, ry, az), (cx, ry, cz), (cx, Y - 4, cz)], 3), 1.3, "yellow", 12)
+        for i in range(4):
+            x = ax + (cx - ax) * (i + 0.5) / 4
+            z = tread(x, 34)
+            b.tube(rounded([(x, ry, z - 1), (x, ry, z - 4), (x, Y - 5, z - 4)], 2), 0.6, "yellow", 8)
+            b.cyl((x, Y - 5.8, z - 4), (x, Y - 4.8, z - 4), 2, "yellow", 14)
+        for off, r in ((15, 1.1), (19, 0.8)):
+            b.tube([(x0 + 4, Y - 2.6, top(x0 + 4, off)), (x1 - 4, Y - 2.6, top(x1 - 4, off))], r, "galv", 10)
+        for i in range(5):
+            x = x0 + 12 + (x1 - x0 - 24) * i / 4
+            b.box((x, Y - 1.8, top(x, 17)), (2.4, 3.6, 8), "dark", c=0.3)
+    b.done("stairwall")
+
+
+# The feet of the stairwell's top rails (outside.mjs): stock ones stay white under any tint.
+TOP_FEET = [(-286, y) for y in (-830, -828, -764, -700, -692, -684, -676)] + [(x, -678) for x in (-480, -416, -352, -288)] \
+    + [(x, -830) for x in (-260, -254, -244)] + [(-482, y) for y in (-722, -694, -690, -678)]
+
+
+def top_feet():
+    b, z = Builder(ORIGIN["top_feet"]), -144
+    for x, y in TOP_FEET:
+        b.box((x, y, z + 1.3), (8, 8, 2.7), "yellow", c=0.5)
+        b.cyl((x, y, z + 2.4), (x, y, z + 7.5), 2.2, "yellow", 14)
+        for i in (-1, 1):
+            for j in (-1, 1):
+                b.bolt((x + i * 3, y + j * 3, z + 2.6), (0, 0, 1), 0.5, 0.4)
+    b.done("top_feet")
+
+
 part = PARAMS["part"]
 if part.startswith("stairs"):
     stairs(part[6:])
 else:
     {"rails": rails, "mast": mast, "mast_base": mast_base, "hoist": hoist, "column": column, "column_base": column_base,
      "lift_deck": lift_deck, "lift_sign": lift_sign, "process": process, "westpipes": westpipes, "cabletray": cabletray, "safety": safety,
-     "gas_detector": gas_detector, "door_leaf": door_leaf, "splice": splice}[part]()
+     "gas_detector": gas_detector, "door_leaf": door_leaf, "splice": splice, "louvre": louvre, "hatch": hatch,
+     "patch_a": lambda: patch(66, 54, "grey"), "patch_b": lambda: patch(44, 62, "bulkhead"), "hpu": hpu, "cargo": cargo,
+     "laydown": laydown, "stairwall": stairwall, "top_feet": top_feet}[part]()

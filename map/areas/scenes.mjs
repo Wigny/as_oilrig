@@ -175,7 +175,7 @@ export function scenes({ cellsPath, carved = [], pkgDir, factsPath }) {
         if (!hung && !solidAt(cells, c) && !boxes.some((b) => inside(c, b)) && !placed.some((b) => inside(c, b, -1))) problems.push(`${name}: ${path.basename(model)} at ${x},${y} stands on nothing`);
         placed.push({ ...h, what: model });
       }
-      ops.push({ op: 'add_model', model, origin: [x, y, z], angles: [0, yaw, 0], ...(solid ? {} : { keyvalues: { solid: 0 } }) });
+      ops.push({ op: 'add_model', model, origin: [x, y, z], angles: [0, yaw, 0], ...(solid ? (model === M.machine ? { keyvalues: { rendercolor: '150 162 158' } } : {}) : { keyvalues: { solid: 0 } }) });
     }
   }
   // The call panel's modules have gaps between them: a plate behind, drawn only.

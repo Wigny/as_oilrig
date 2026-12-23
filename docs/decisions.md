@@ -153,6 +153,8 @@ first-person hands with pistol and knife, the defuse kit, body shots, a one-bull
 - **Middle's walls are ribbed steel, not panels** (2026-12-22). Smooth cream panels read as an office; ribs, H-posts and girders read
   as a rig and give the light edges to catch. At most 7.4 proud and drawn only; ribs stop short of what hangs on the wall. The neutral
   went from off-white to a darker stone (`paint_bulkhead`), which off-white lamps had burnt out.
+- **Props keep their places, their setting changes** (2026-12-22): Middle's crates and drum are cover, so they were not moved; floor
+  paint, straps, slings and a drip tray make the row a laydown area.
 - **Rust has a cause** (2026-12-22): it runs from the bolted plates, valves and pipe brackets, nowhere else on those walls.
 
 ## Decisions: light and sound

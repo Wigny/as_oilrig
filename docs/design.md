@@ -129,7 +129,9 @@ square. For the rig:
   (`middle.mjs`): open treads between channels, round rails with bent corners, a built-up bolted column, and the cargo lift as the
   room's centrepiece (four red lattice masts, a yellow hoist under the shaft's roof).
 - Machinery rooms' walls are ribbed steel in a visible frame of posts, girders and braces (`bulkhead.mjs`), with the process pipes
-  on them: lagged mains with flanges, valves, handwheels and line numbers, red fire water, cable trays.
+  on them: lagged mains with flanges, valves, handwheels and line numbers, red fire water, cable trays. Louvres, repair plates, a
+  hatch and the lift operator's window break the ribs up (`FITTINGS` in `middle.mjs`), and the rib profile differs between the long and
+  the short walls. Beside stairs the painted band runs as one slope with a handrail, never as steps.
 
 **Models.** Everything must look like CS2's shipped assets: stock first; anything new (made by us, or free) must match
 that look (CS2's PBR materials and wear). Plastic-looking or off-style models are not used.
@@ -207,7 +209,7 @@ wall, above head height or out of reach. No new cover in a fight lane without a 
 |---|---|
 | All interiors, deckhouse walls (`dressing.mjs`) | By the place's theme: panels, fuse boxes, meters, signs, clocks, plans and extinguishers on the walls; lockers, cabinets, shelves and barrels against them; machinery only in big rooms' corners |
 | Main deck (`outside.mjs`) | Crates where 1.6 had them and two as cover, pipe runs, caged bulkhead lamps |
-| Middle (`scenes.mjs`) | Three groups: the elevator's hydraulic unit with its cooling-water main (CW-101, round the east and north walls), switchgear and valve; cargo waiting by the lift; the workshop under the stairs. Small touches: the operator's station, the crew's lockers beside the muster point (lifejackets, breathing sets, fire hose), the BackHall's watertight door folded back. The rest stays empty |
+| Middle (`scenes.mjs`) | Three groups: the elevator's hydraulic unit with its cooling-water main (CW-101, round the east and north walls), switchgear and valve; cargo waiting by the lift; the workshop under the stairs. Small touches: the operator's station, a marked laydown area (strapped crate, slings, a drum on its drip tray), the crew's lockers beside the muster point (lifejackets, breathing sets, fire hose), the BackHall's watertight door folded back. The rest stays empty |
 | Basement | The generator (cover), girders and purlins, pipe racks on hangers, fluorescent fittings, gas bottles |
 | Moon pool | Riser, moored rescue boat, floor hatch, drums, pontoon |
 | CTSpawn (`ctspawn.mjs`) | Crew lockers, mess table, shelving, a changing corner |

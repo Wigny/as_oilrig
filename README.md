@@ -5,8 +5,27 @@ rebuilt in cs_script. One CT is the VIP and must reach the helicopter on the hel
 VIP first. The layout, routes and landmarks are the original's; the forms, art, light and sound are rebuilt in CS2
 style.
 
-![The helideck with the helicopter, storm side, in game](docs/img/helideck.jpg)
-![Middle, the elevator hall, in game](docs/img/middle.jpg)
+![The rig from the south-east, in game](docs/img/overview_east.jpg)
+
+| | |
+|---|---|
+| ![The rig from the south-west](docs/img/overview_west.jpg) | ![The rig from the north-east, at sunset](docs/img/overview_sunset.jpg) |
+| The south-west side and the derrick | The north-east side at sunset |
+| ![The helideck with the helicopter](docs/img/helideck.jpg) | ![The moon pool](docs/img/moonpool.jpg) |
+| The helideck, where the VIP must get to | The moon pool (before its rework) |
+
+**Middle**, the elevator hall, is the first room in the new style; the other rooms still have the older one.
+
+![Middle from the BackHall's door](docs/img/middle.jpg)
+
+| | |
+|---|---|
+| ![Middle from the stairs](docs/img/middle_above.jpg) | ![The hydraulic unit and the laydown area](docs/img/middle_plant.jpg) |
+| From the stairs | The hydraulic unit and the laydown area |
+| ![The east wall with the lift operator's window](docs/img/middle_window.jpg) | ![The muster point](docs/img/middle_muster.jpg) |
+| The east wall and the lift operator's window | The muster point |
+
+In-game screenshots, 2026-12-22.
 
 **Status:** in development, not published. The map is built, lit and playable from end to end, and the VIP mode's
 in-game tests pass. A release candidate is built and waits for the owner's walk-through. What is left:
@@ -75,7 +94,7 @@ Steam's main library. `npm run deploy` repeats only the last step.
 **4. Models.** Helicopter: copy `map/models/helicopter.py` under `<cs2-map-mcp>/my/` and run the MCP's `actor_build`
 with it, name `oilrig_helicopter`. Middle's steelwork: run the MCP's `model_build` on `map/models/middle_steel.py` once per part, name
 `rig_mid_<part>`, params `{"part": "<part>"}`, collision none; parts: rails, stairs1 to stairs5, mast, mast_base, hoist, column,
-column_base, lift_deck, lift_sign, process, westpipes, cabletray, safety, gas_detector, door_leaf, splice. The VIP is in `addon/models/oilrig/vip/`
+column_base, lift_deck, lift_sign, process, westpipes, cabletray, safety, gas_detector, door_leaf, splice, louvre, hatch, patch_a, patch_b, hpu, cargo, laydown, stairwall, top_feet. The VIP is in `addon/models/oilrig/vip/`
 (`vip.vmdl`); deploy copies and compiles it with the rest.
 
 **5. The map.** `map_create` a map `as_oilrig` from the `basic` template, type competitive (not `empty`: `sky` and

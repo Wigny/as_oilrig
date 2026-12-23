@@ -8,10 +8,13 @@ import path from 'node:path';
 import { loadCells, solidAt } from './lining.mjs';
 import { bar } from './kit.mjs';
 import { MAT } from './materials.mjs';
+import { FITTINGS } from './middle.mjs';
 
 const VISUAL = { physicsType: 'none' };
 const ROOM = { mins: [-600, -1200, -660], maxs: [70, -560, 60] };      // Middle, inside its walls
-const PITCH = 24, FOOT = 7, CROWN = 4, FACE = 2, PROUD = 4.6;          // a rib: half widths, and its depths from the wall
+const FACE = 2, PROUD = 4.6;                                           // a rib's depths from the wall
+// Its spacing and half widths: a wider profile on the two walls across the room than on the long ones.
+const PROFILE = [{ PITCH: 24, FOOT: 7, CROWN: 4 }, { PITCH: 32, FOOT: 10, CROWN: 6 }];
 const POST = 6.2, FRONT = 7.4;                                         // the frame's web and front flange
 const SPLICE = 'models/mcp/rig_mid_splice/rig_mid_splice.vmdl';
 // Flat places the models of middle.mjs need, as boxes: the lift's sign, the wall gear, the door leaf.
@@ -35,7 +38,10 @@ export function write(outDir, { cellsPath, carved, factsPath }) {
   // What hangs on the walls, as boxes.
   const facts = new Map();
   for (const l of fs.readFileSync(factsPath, 'utf8').trim().split('\n')) { const p = JSON.parse(l); facts.set(p.model, p); }
-  const hung = [...CLEAR];
+  const hung = [...CLEAR, ...FITTINGS.map(([, ax, plane, sign, u, z, w, h]) => {
+    const a = pt(ax, plane, u - w, z - h), b = pt(ax, plane + sign * 7, u + w, z + h);
+    return [a.map((v, k) => Math.min(v, b[k])), a.map((v, k) => Math.max(v, b[k]))];
+  })];
   for (const f of fs.readdirSync(outDir).filter((n) => /^args_.*\.json$/.test(n) && !/^args_(original0|bulkhead)\.json$/.test(n)))
     for (const o of JSON.parse(fs.readFileSync(path.join(outDir, f), 'utf8')).operations || []) {
       const m = o.op === 'add_model' && o.origin && facts.get(o.model);
@@ -117,7 +123,7 @@ export function write(outDir, { cellsPath, carved, factsPath }) {
   let ribs = 0;
   for (const p of panels) {
     if (p.ub - p.ua < 60 || p.z1 - p.z0 < 60) continue;
-    const { ax, sign, plane } = p, vertices = [], faces = [];
+    const { ax, sign, plane } = p, { PITCH, FOOT, CROWN } = PROFILE[ax], vertices = [], faces = [];
     const at = (d, u, z) => pt(ax, plane + sign * d, u, z);
     const near = hung.filter(([lo, hi]) => Math.min(Math.abs(lo[ax] - plane), Math.abs(hi[ax] - plane)) < 9);
     const top = p.z1 - ([...seams.values()].some((g) => g.ax === ax && g.plane === plane && Math.abs(g.z - p.z1) < 1) ? 9 : 7);

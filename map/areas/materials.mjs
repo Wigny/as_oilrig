@@ -61,6 +61,8 @@ export const MAT = {
   decalTyres: 'materials/decals/tiretracks_01.vmat',
   decalDrain1: 'materials/decals/drainage_stain_01.vmat',
   decalDrain3: 'materials/decals/drainage_stain_03.vmat',
+  decalFoot: 'materials/decals/drainage_stain_04.vmat',         // grime growing up from a wall's foot
+  decalRuns: 'materials/decals/decal_water_stain01.vmat',       // faint runs down a tall wall
   // the compiler's and the game's
   nodraw: 'materials/tools/toolsnodraw.vmat',
   playerClip: 'materials/tools/toolsplayerclip.vmat',
