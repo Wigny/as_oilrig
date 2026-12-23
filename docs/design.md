@@ -155,8 +155,9 @@ Real-rig practice adds: grey or white modules, yellow cranes, rails and stairs, 
 sunset: dark purple-blue clouds all round, the sun on the horizon in the `ft` face with a red-orange band into `rt`, a
 purple glow in `lf`, sea painted below. Too low-res to reuse.
 
-Ours (`map/sky/grade_sky.py`, graded from a CC0 photo) has silver-lit cloud with a thin red band and the sun on one
-side, closed indigo storm with one violet gap on the other. The sun follows it (`sky.mjs`): yaw 154, 12° up, warm
+Ours (`map/sky/grade_sky.py`, graded from a CC0 photo) has silver-lit cloud over a red band and the sun on one
+side, closed violet storm with one brighter gap on the other. Its contrast and cloud detail stay within what Valve's own skies
+have, so players and the rig read in front of it. The sun follows it (`sky.mjs`): yaw 154, 12° up, warm
 (255 176 120), stationary, so long shadows run east; the shade takes its colour from the sky's picture. Fog takes the
 sky's colour in each direction, so the sea ends in the sky (`lighting.mjs`). Below deck: work lights at 4300 K; in finished
 rooms by purpose (`lamps.mjs`): exits brightest and neutral (5000 K), work places the same (5200 K), elevators cool (6500 K),

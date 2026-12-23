@@ -110,7 +110,8 @@ first-person hands with pistol and knife, the defuse kit, body shots, a one-bull
 - **Our own helicopter, a Wessex type** (2026-12-22). CS2's only one is an intro-film model; CS:GO's lack CS2's texture
   maps and are other types. Proportions come from published drawings; nothing was copied.
 - **Our own storm sky** (owner, 2026-12-22): sunset on one side, storm on the other, graded from a CC0 photo toward 1.6's
-  `blue`. No stock sky is a storm at sunset.
+  `blue`. No stock sky is a storm at sunset. Retuned the same day against nine of Valve's skies: 3.5 stops from dark to bright
+  instead of 4.8 (theirs: 1.7-3.6), a third less fine detail, the storm lifted and less purple, the red band stronger.
 - **The storm is flash and thunder only** (2026-12-21), as in Valve's de_train, far out at sea: no stock effect draws
   distant bolts or rain, and none on the rig would be fair to footsteps or low-end PCs.
 - **Ship and buoys stand in the world, not in a 3D skybox** (2026-12-21): the sea and haze reach 14000, so a skybox ship

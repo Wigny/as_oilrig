@@ -9,7 +9,7 @@ import numpy as np
 
 W, H = 4096, 2048
 SUN_U = 0.4785      # where the stock sunset had its sun, so env_sky and light_environment keep their angles
-LEVEL = 0.068       # median brightness of the cloud deck
+LEVEL = 0.085       # median brightness of the cloud deck
 
 args = sys.argv[sys.argv.index('--') + 1:]
 
@@ -76,7 +76,7 @@ def blur2(a, n):
 # opening is far brighter than the rest), the cloud's own relief is pushed.
 lg = np.log2(np.maximum(L, 1e-3))
 wide, fine = blur2(lg, 110), blur2(lg, 14)
-relief = 2.3 * (fine - wide) + 1.7 * (lg - fine)
+relief = 1.75 * (fine - wide) + .95 * (lg - fine)
 hold = smooth(E, 1.5, 8)
 L = 2 ** (np.clip(wide, -1.2, 3.5) * (1 - .55 * hold) + relief * (.35 + .65 * hold))
 
@@ -86,36 +86,36 @@ v = np.where(v > 1.6, 1.6 + 4.6 * (1 - np.exp(-(v - 1.6) / 9)), v)
 # The clear strip under the storm is thin in 1.6: above it the cloud closes, and the zenith is the darkest part.
 strip = np.exp(-(np.maximum(E, 0) / 9) ** 2)
 v = np.where(v > 1.3, 1.3 + (v - 1.3) * (.62 + .38 * strip), v)
-v = v * (1 - .45 * smooth(E, 25, 75))
+v = v * (1 - .32 * smooth(E, 25, 75))
 
 # Two halves, as in 1.6: open silver-lit cloud round the sunset; opposite it the storm, closed down to the sea and almost
 # black-blue, with one small violet gap.
 from_gap = np.broadcast_to((((np.arange(W) / W - SUN_U - 140 / 360 + .5) % 1 - .5) * 360)[None, :], L.shape)     # degrees
 storm = smooth(A, 52, 118)
 gap = np.exp(-(from_gap / 21) ** 2) * np.exp(-(np.maximum(E, 0) / 13) ** 2)      # the photo's own opening there
-v = v * (1.55 * (1 - storm) + .62 * storm)
-v = v * (1 - .80 * storm * np.exp(-(np.maximum(E, 0) / 17) ** 2) * (1 - gap)) * (1 + 1.1 * gap)
+v = v * (1.35 * (1 - storm) + .84 * storm)
+v = v * (1 - .60 * storm * np.exp(-(np.maximum(E, 0) / 17) ** 2) * (1 - gap)) * (1 + 1.1 * gap)
 
-lo, mid, hi = (np.array(c, 'f') for c in ((.25, .36, .92), (.50, .63, 1.24), (.92, 1.03, 1.48)))
+lo, mid, hi = (np.array(c, 'f') for c in ((.36, .42, .92), (.60, .66, 1.16), (.96, 1.01, 1.34)))
 t = smooth(np.log2(np.maximum(v, 1e-3)), -1.6, .2)[..., None]
 u = smooth(np.log2(np.maximum(v, 1e-3)), .2, 1.6)[..., None]
 col = lo * (1 - t) + mid * t
 col = col * (1 - u) + hi * u
 
-indigo = v[..., None] * 0 + np.array((.30, .34, 1.45), 'f')
+indigo = v[..., None] * 0 + np.array((.46, .44, 1.22), 'f')
 col = col * (1 - .72 * storm[..., None]) + indigo * .72 * storm[..., None]
 
 # Warm light: strong and red-orange low by the sun, fading up into the cloud's underside.
 near = np.exp(-(A / 50) ** 4)
-low = np.exp(-(np.maximum(E, 0) / 5.5) ** 2)
+low = np.exp(-(np.maximum(E, 0) / 7.5) ** 2)
 glow = (near * (.06 + .94 * low) * smooth(v, .7, 2.2))[..., None]
 red, orange = np.array((2.0, .23, .07), 'f'), np.array((7.0, 3.6, 1.1), 'f')
 R2 = A ** 2 + ((E - 2.6) * 1.15) ** 2                      # the sun: small, with a short glow
 k = 0
 warm = red * (1 - k) + orange * k
 col = col * (1 - glow) + warm * glow
-under = (np.exp(-(A / 60) ** 2) * np.exp(-(np.maximum(E, 0) / 13) ** 2) * .24)[..., None]
-col = col * (1 - under) + np.array((1.55, .42, .50), 'f') * under
+under = (np.exp(-(A / 60) ** 2) * np.exp(-(np.maximum(E, 0) / 13) ** 2) * .42)[..., None]
+col = col * (1 - under) + np.array((1.75, .46, .40), 'f') * under
 # The opposite gap: violet-pink.
 back = (gap * smooth(v, .5, 1.5))[..., None]
 col = col * (1 - back) + np.array((.86, .58, 1.34), 'f') * back
