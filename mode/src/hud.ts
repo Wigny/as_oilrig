@@ -52,12 +52,18 @@ export function hint(slot: number, text: string, seconds = 5): void {
   });
 }
 
-/** Shows who the VIP is to everyone (highlighted for the VIP), or hides it with `undefined`. */
+/** The VIP tab's colours for one player: light for a T, dark for anyone else. */
+export function setVipSide(slot: number, team: number): void {
+  hud()?.SetHasClassForPlayer(slot, 'vip_info', 'Enemy', team === TEAM_T);
+}
+
+/** Shows who the VIP is to everyone (highlighted for the VIP, light for the Ts), or hides it with `undefined`. */
 export function setVip(vip: { slot: number; name: string } | undefined): void {
   const h = hud(); if (!h) return;
   if (!vip) { h.SetHasClass('vip_info', 'Hidden', true); return; }
   h.SetDialogVariableString('vip_name', 'name', vip.name);
   h.SetHasClassForPlayer(vip.slot, 'vip_info', 'Self', true);
+  for (const c of Instance.GetAllPlayerControllers()) setVipSide(c.GetPlayerSlot(), c.GetTeamNumber());
   h.SetHasClass('vip_info', 'Hidden', false);
 }
 

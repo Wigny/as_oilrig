@@ -298,6 +298,8 @@ Instance.OnPlayerDisconnect(({ playerSlot }) => {
 });
 
 Instance.OnPlayerTeamChanged(({ player, oldTeam }) => {
+  const changed = slotOfPawn(player);
+  if (changed !== undefined) hud.setVipSide(changed, player.GetTeamNumber());
   if (isLive() && oldTeam === TEAM_CT && slotOfPawn(player) === vipSlot) endRound('vip_left');
 });
 

@@ -65,8 +65,8 @@ round end
   `#token` works in a layout and as a dialog-variable value.
 - **Panels, in the look of Valve's Rush** (`panorama/styles/hud/hudrush.vcss`): the round-end banner (VIP outcome and winner,
   centred, 5 s, the winner's colour fading in from below, as in its room list; none for eliminations, the stock panel names
-  those right); who the VIP is, for everyone, a rounded tab on the left edge where Rush says who owns the tower (dark, orange
-  for the VIP); 1.6's escape-zone hints when a CT or T first enters the zone, below the crosshair like its countdown box.
+  those right); who the VIP is, for everyone, a rounded tab on the left edge where Rush says who owns the tower (dark
+  for the CTs, light for the Ts, orange for the VIP); 1.6's escape-zone hints when a CT or T first enters the zone, below the crosshair like its countdown box.
 - **Styles:** CS2's `csgostyles.vcss` (team colours, blur), font Stratum2 with an Arial Unicode MS fallback; anchored to free screen edges
   and centre (no offsets against stock panels); hidden with the engine's `HUD_*_VISIBLE` classes (scoreboard, buy,
   team, end of match, team intro).

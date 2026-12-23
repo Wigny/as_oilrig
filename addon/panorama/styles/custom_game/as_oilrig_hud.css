@@ -38,10 +38,10 @@
 .BannerFade {
     ignore-parent-flow: true;
     width: 50%;
-    height: 64px;
+    height: 48px;
     vertical-align: bottom;
     opacity-mask: url("s2r://panorama/images/masks/rush_gradient_psd.vtex");
-    opacity: .3;
+    opacity: .2;
     &.Right { horizontal-align: right; transform: scaleX(-1); }
 }
 .CT .BannerFade { background-color: ct-color; }
@@ -94,18 +94,20 @@
     text-align: center;
 }
 
-/* Who the VIP is, for everyone: a tab on the left edge, like Rush's "who owns the tower". Orange for the VIP. */
+/* Who the VIP is, for everyone: a tab on the left edge, like Rush's "who owns the tower", with
+   its colours: dark for the VIP's own team, light for the Ts. Orange for the VIP. */
 #vip_info {
     horizontal-align: left;
     vertical-align: center;
     transform: translateY(220px);
     flow-children: right;
-    padding: 4px 16px 4px 16px;
+    padding: 4px 16px 4px 24px;
     border-top-right-radius: 40px;
     border-bottom-right-radius: 40px;
-    background-color: gradient( linear, 100% 0%, 0% 0%, from( #363636 ), color-stop( 0.7, #3535359f ), to( #2b2b2b40 ) );
+    background-color: gradient( linear, 100% 0%, 0% 0%, from( #363636 ), color-stop( 0.7, #3535359f ), to( #2b2b2b00 ) );
     &.Hidden { opacity: 0; }
-    &.Self { background-color: gradient( linear, 100% 0%, 0% 0%, from( #d9560d ), color-stop( 0.7, #d9560dc0 ), to( #d9560d60 ) ); }
+    &.Enemy { background-color: gradient( linear, 100% 0%, 0% 0%, from( #c7c7c7 ), color-stop( 0.7, #c7c7c7a0 ), to( #cacaca00 ) ); }
+    &.Self { background-color: gradient( linear, 100% 0%, 0% 0%, from( #d9560d ), color-stop( 0.7, #d9560dc0 ), to( #d9560d00 ) ); }
 }
 .VipTitle, .VipName {
     vertical-align: center;
@@ -118,6 +120,8 @@
 }
 .VipTitle { color: ct-color; }
 .Self .VipTitle { color: #ffffff; }
+.Enemy .VipTitle, .Enemy .VipName { color: #000000; text-shadow: none; }
+.Enemy .VipIcon { wash-color: #000000; }
 .VipName {
     max-width: 260px;
     text-overflow: ellipsis;
