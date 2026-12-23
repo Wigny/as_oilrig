@@ -13,14 +13,57 @@ first-person hands with pistol and knife, the defuse kit, body shots, a one-bull
 - Balance: route times are computed and near the targets (design.md §2). To watch in real matches: the fastest Ts reach the
   Basement at about 10 s. The 45-55 % CT wins, round time (start at 2:30) and cover on the pad need people: bots can't play the VIP.
 - Frame time on a low-end PC.
-- Rolling Middle's finish out to the other rooms (owner approved Middle as the model, 2026-12-22). Done: the Basement, BackHall, LongHall. Then
-  Ramp and Stairwell, SideHall, CT spawn, Side.
+- The open points below.
+
+### Open points of the visual overhaul
+
+The aim (owner, 2026-12-23): the level of detail of Valve's own maps. Whoever works on the map reads this list first, adds what
+they notice and leave, and removes a point only when it was seen fixed in game. IDs are the overhaul audit's findings.
+
+**Rooms still in the old style** (S2, S3, P1, L1), one at a time in this order, Middle being the model:
+- [ ] **Ramp**: square caution-striped rails and posts → one tube rail up all three flights; blank walls → ribs and a band that
+  follows the slope; lamps hang in the walkway of the upper flight; bare steel under the decks.
+- [ ] **Stairwell**: the wall band climbs in broken steps; rust-brown floor; blank inner parapets. The room at the foot of the
+  ladder (-20, -350, -272) is almost black: a player can hide in it.
+- [ ] **SideHall**: whole room, and the striped sloped rail at (32..66, 126, -8..32).
+- [ ] **CT spawn**: whole room; it is seen from the LongHall's upper level, whose finish stops at the opening.
+- [ ] **Side**: whole room.
+
+**Finished rooms, second pass** (they pass from a distance, and are plainer than Valve's close up):
+- [ ] Large wall panels: flat paint between the ribs. Add seams, bolts, weld lines, stencils and edge wear at eye level.
+- [ ] LongHall: the reveals of the windows to the Basement are bare diamond plate; the plate behind the shaft's ladder is blank
+  and beige; the shaft's upper walls are plain; the flat square posts at the corners.
+- [ ] Basement: the east rooms have almost no equipment.
+- [ ] Ladders: all nine are models now, but only the LongHall's was climbed and looked at since. Climb and look at the other eight;
+  the Tower's stands on a plate of caution stripes.
+- [ ] Each room next to a Valve map (Nuke, Vertigo) at the same distance and angle: list what theirs has and ours lacks, then fix it.
+
+**Light** (L1)
+- [ ] Fill leaves 40 spots under the target, 11 of them under half (`map/build.mjs` prints them). The worst besides the Stairwell:
+  Side (225 -1706 -212, 513 -1262 -308, 388 -1362 -196), the Basement (850 -925 -468, 163 -712 -728).
+- [ ] The reflection probe of the Ramp stands in the ladder room; check every room's for patches on metal ceilings.
+- [ ] Judge the whole map once at release quality (lightmap 2048): `full` paints blotches on ribbed walls.
+
+**Exterior** (X1: no clear focus)
+- [ ] From the sea the rig's underside is a plain rusty block: no legs, braces or risers.
+- [ ] One landmark that leads the eye, instead of many of the same weight; the process shed is bare inside.
+
+**Performance**
+- [ ] The map is built without visibility (`vis=false`), so everything is drawn from everywhere. Try it with visibility, and measure
+  on a low-end PC. This PC, LongHall: 155 to 170 fps.
+
+**Files** (audit findings, no effect in game)
+- [ ] O1: shipping assets are split across tool-named folders (`models/mcp`, `mcp_decals`).
+- [ ] O3: the boundary between generated and hand-made art is only partly drawn.
+- [ ] O4: small mismatches in docs, names and files; `sky_storm.vmat` still names Valve's `sky_cbble_sunset`.
 
 **3. Not tested, needs other people or settings**
 - The CT-spawn ceiling boost (two players). It should be impossible with CS2's collision.
 - The HUD running in other languages: only the length of its texts was checked, in all 29 (the longest fits).
 
 **4. Release candidate** (built and tested 2026-12-22: mode, HUD, VIP model, escape and takeoff, sounds, a bot match)
+- **Do not publish that build**: it has the VIP model's crash, the kill zone in BackHall's corner and the solid panels beside the
+  Ramp's and Stairwell's flights, all fixed since.
 - Rebuild it after the marks are fixed: `map_build("as_oilrig", "release", vis=false, bots=true)`; then start Workshop Tools
   on it and run `lighting_build("as_oilrig/as_oilrig", cubemaps_only=true)`, or it has no reflections.
 - Workshop preview picture. Optional: a hand-painted radar, a loading screen picture.
