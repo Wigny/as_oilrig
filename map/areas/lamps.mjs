@@ -10,11 +10,11 @@ const WALL = 'models/generic/fluorescent_lights_01/fluorescent_light_wall_48_a.v
 const N2 = 'models/props/de_nuke/hr_nuke/';
 const EXIT = { lit: N2 + 'nuke_office_props/nuke_office_exit_001b.vmdl', right: N2 + 'signs/sign_fire_exit_right_001.vmdl' };
 const PURPOSE = {
-  exit: { temperature: 5000, brightness: 1300, range: 440 },
-  elevator: { temperature: 6500, brightness: 380, range: 400 },
+  exit: { temperature: 5000, brightness: 1400, range: 440 },
+  elevator: { temperature: 6500, brightness: 300, range: 360 },
   shaft: { temperature: 6000, brightness: 24000, range: 900, kind: 'spot' },   // straight down: a pool on the lift, walls left darker
-  stairs: { temperature: 4200, brightness: 950, range: 380 },
-  work: { temperature: 5200, brightness: 800, range: 380 },
+  stairs: { temperature: 4000, brightness: 640, range: 340 },
+  work: { temperature: 5200, brightness: 600, range: 340 },
 };
 
 // tube: [purpose, x, y, ceiling z, yaw]; bell: [purpose, x, y, ceiling z, lamp z]; wall: [purpose, x, y, z, yaw];

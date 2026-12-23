@@ -10,6 +10,7 @@ const OWN = (n) => `models/mcp/rig_mid_${n}/rig_mid_${n}.vmdl`;
 const FLOOR = -656;
 const ROOM = { mins: [-600, -1210, -660], maxs: [70, -570, 40] };
 const MASTS = [[-442, -1186], [-94, -1186], [-442, -854], [-94, -854]];
+const PLATE = { mins: [44, -1084, -412], maxs: [48, -956, -332] };
 const COLUMN = { x: -315, y: -703, lo: FLOOR + 4, top: 28 };
 // The stairs' sloped slabs, by their corners: [x0, x1, y0, y1, z0, z1].
 const SLABS = [[-480, -288, -832, -736, -288, -184], [-480, -288, -680, -584, -372, -272], [-480, -257, -832, -736, -472, -368],
@@ -30,9 +31,16 @@ export function write(outDir) {
     fs.writeFileSync(file, JSON.stringify(pkg));
   };
   // 1. The original's cells: caution bars (4 thick, thin in height or standing 36 at most), the masts' poles, the slabs.
-  let bars = 0, poles = 0, slabs = 0;
+  let bars = 0, poles = 0, slabs = 0, plates = 0;
   edit('original0', (ops) => {
     for (const o of ops) {
+      const p = /^ref func_wall/.test(o.name || '') && bounds(o);
+      // A blank plate, 4 thick, high on the east wall: the ribs stand in for it.
+      if (p && within(...p, PLATE.mins, PLATE.maxs)) {
+        plates++;
+        for (const f of o.shape.faces) { f.material = MAT.invisible; delete f.uv; }
+        if (o.material) o.material = MAT.invisible;
+      }
       const b = /^ref worldspawn/.test(o.name || '') && bounds(o);
       if (!b || !within(...b, ROOM.mins, ROOM.maxs)) continue;
       const [lo, hi] = b, d = hi.map((v, k) => v - lo[k]);
@@ -51,7 +59,7 @@ export function write(outDir) {
     }
     return ops;
   });
-  if (poles !== 8 || slabs !== 5) throw new Error(`middle: ${poles} mast poles and ${slabs} stair slabs found, not 8 and 5`);
+  if (poles !== 8 || slabs !== 5 || plates !== 1) throw new Error(`middle: ${poles} mast poles, ${slabs} stair slabs and ${plates} wall plates found, not 8, 5 and 1`);
   // 2. The kit's cleats and stringers on those slabs, and its angles, battens and base on that column.
   let gone = 0;
   edit('kit', (ops) => ops.filter((o) => {
@@ -61,6 +69,9 @@ export function write(outDir) {
     if (stair || col) gone++;
     return !stair && !col;
   }));
+  // The stairwell's own rails at the top (outside.mjs) take the paint of the ones they meet.
+  edit('outside', (ops) => ops.map((o) => /metal_railing_001/.test(o.model || '') && within(o.origin, o.origin, [-500, -840, -150], [-250, -670, -140])
+    ? { ...o, keyvalues: { ...o.keyvalues, rendercolor: '222 164 36' } } : o));
   // The lining's floor dirt is pale and was meant for bare plate: none on the painted deck.
   edit('halls', (ops) => ops.filter((o) => !(o.op === 'add_decal' && o.material === MAT.decalFloorDirt && within(o.origin, o.origin, ROOM.mins, ROOM.maxs))));
   // 3. The models. Every one is drawn only, and lit by the light probes: their many small faces get only a few lightmap
@@ -85,7 +96,14 @@ export function write(outDir) {
   for (const [x, y, w, d] of [[-516, -1140, 96, 120], [-20, -782, 120, 90], [-236, -784, 90, 104], [-60, -900, 70, 110], [-512, -960, 80, 130]])
     ops.push({ op: 'add_decal', material: MAT.decalOil, origin: [x, y, FLOOR], normal: [0, 0, 1], size: [w, d] });
   add('hoist', [-268, -1020, 0]);
-  add('lift_sign', [-288, -1189.4, -440]);      // between two of the wall's posts
+  add('lift_sign', [-288, -1184.4, -440]);      // on its own plate, between two of the wall's posts
+  // The pipework, the safety gear and the BackHall's watertight door, in map coordinates (origins as in middle_steel.py).
+  add('process', [32, -880, -506]);
+  add('westpipes', [-556, -1016, -504]);
+  add('cabletray', [-20, -705, -492]);
+  add('safety', [44, -780, -590]);
+  add('gas_detector', [-333, -729.5, -590], 270);
+  add('door_leaf', [-574, -1163, -610]);
   // The lift's own deck rides with it (the mover is ref_ops.mjs' elevator, its top at -637 when down).
   ops.push({ op: 'add_model', dynamic: true, model: OWN('lift_deck'), origin: [-268, -1020, -637], angles: [0, 0, 0], keyvalues: { solid: 0, parentname: 'elevator' } });
   add('column_base', [COLUMN.x, COLUMN.y, FLOOR]);

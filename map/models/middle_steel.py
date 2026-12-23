@@ -13,10 +13,13 @@ STEEL = "materials/oilrig/steel/"
 MATS = {  # name: (vmat, inches per texture tile)
     "red": (STEEL + "paint_red.vmat", 128), "yellow": (STEEL + "paint_yellow.vmat", 128),
     "grey": (STEEL + "paint_grey.vmat", 128), "white": (STEEL + "paint_white.vmat", 128), "dark": (STEEL + "paint_dark.vmat", 128),
+    "orange": (STEEL + "paint_orange.vmat", 128), "green": (STEEL + "paint_green.vmat", 128), "rust": (STEEL + "rusted.vmat", 96),
+    "bulkhead": (STEEL + "paint_bulkhead.vmat", 128),
     "galv": (STEEL + "galvanised.vmat", 96),
     "tread": ("materials/models/props/de_train/hr_train_s2/train_steel/train_steel_treadplate_01.vmat", 64),
 }
-ORIGIN = {"rails": (-384, -758, -400), "hoist": (-268, -1020, 0)}
+ORIGIN = {"rails": (-384, -758, -400), "hoist": (-268, -1020, 0), "process": (32, -880, -506), "westpipes": (-556, -1016, -504),
+          "cabletray": (-20, -705, -492), "safety": (44, -780, -590), "door_leaf": (-574, -1163, -610)}
 
 
 class Builder:
@@ -121,8 +124,8 @@ class Builder:
         at = Vector(at)
         self.tube([at, at + Vector(out) * h], r, mat, 6)
 
-    def text(self, words, centre, sgn, size, mat, flat=False):
-        """Letters size high, painted on: facing sgn along Y, or flat on a deck and read from the south."""
+    def text(self, words, centre, sgn, size, mat, flat=False, along_x=False):
+        """Letters size high, painted on: facing sgn along Y (or along X), or flat on a deck and read from the south."""
         cu = bpy.data.curves.new("t", "FONT")
         cu.body, cu.align_x, cu.align_y = words, "CENTER", "CENTER"
         cu.font = bpy.data.fonts.load("C:/Windows/Fonts/impact.ttf", check_existing=True)       # as on the map's signs
@@ -131,7 +134,9 @@ class Builder:
         me = ob.to_mesh()
         x, y, z = centre
         pts = [(x + v.co.x, y + v.co.y, z) if flat else (x - sgn * v.co.x, y, z + v.co.y) for v in me.vertices]
-        self.add(pts, [(0, 0, 1) if flat else (0, sgn, 0)] * len(pts), [list(p.vertices) for p in me.polygons], mat)
+        if along_x:
+            pts = [(x, y + sgn * v.co.x, z + v.co.y) for v in me.vertices]
+        self.add(pts, [(0, 0, 1) if flat else (sgn, 0, 0) if along_x else (0, sgn, 0)] * len(pts), [list(p.vertices) for p in me.polygons], mat)
         ob.to_mesh_clear()
         bpy.data.objects.remove(ob)
 
@@ -362,6 +367,10 @@ def lift_deck():
 def lift_sign():
     """The lift's name, painted large on the shaft's south wall (origin: the letters' middle, on the wall)."""
     b = Builder()
+    b.box((0, -2.6, 0), (184, 5, 112), "bulkhead", c=0.6)
+    for x in (-88, 88):
+        for z in (-52, 0, 52):
+            b.bolt((x, -0.1, z), (0, 1, 0), 1.1, 0.7)
     b.text(PARAMS.get("words", "LIFT 1"), (0, 0, 0), 1, PARAMS.get("size", 96), "red")
     b.done("lift_sign")
 
@@ -403,9 +412,250 @@ def column_base():
     b.done("column_base")
 
 
+def flange(b, at, d, r, mat="dark", gap=True):
+    """A bolted joint: two discs face to face with a ring of bolts through them, across d."""
+    at, d = Vector(at), Vector(d).normalized()
+    for s in ((-1, 1) if gap else (1,)):
+        b.cyl(at + d * s * 0.25, at + d * s * 1.75, r, mat, 24)
+    u = d.orthogonal().normalized()
+    w, n = d.cross(u), 8 if r > 7 else 6
+    for i in range(n):
+        t = 2 * math.pi * (i + 0.5) / n
+        p = at + (u * math.cos(t) + w * math.sin(t)) * (r - 1.3)
+        b.tube([p - d * 2.5, p + d * 2.5], 0.7, "galv", 6)
+
+
+def handwheel(b, at, d, r, mat="red"):
+    at, d = Vector(at), Vector(d).normalized()
+    u = d.orthogonal().normalized()
+    w = d.cross(u)
+    ring = [at + (u * math.cos(t * math.pi / 12) + w * math.sin(t * math.pi / 12)) * r for t in range(25)]
+    b.tube(ring, 0.6, mat, 8, False)
+    for i in range(5):
+        t = 2 * math.pi * i / 5
+        b.tube([at - d * 0.8, at + (u * math.cos(t) + w * math.sin(t)) * r], 0.45, mat, 6)
+    b.cyl(at - d * 1.4, at + d * 0.8, 1.2, mat, 10)
+
+
+def gate_valve(b, at, along, stem, r, reach):
+    """On a pipe of radius r running along: a swollen body between flanges, a bolted bonnet and a handwheel at reach along stem."""
+    at, a, s = Vector(at), Vector(along).normalized(), Vector(stem).normalized()
+    L = r * 1.5
+    b.cyl(at - a * L, at + a * L, r * 1.05, "dark", 24)
+    b.cyl(at - a * r * 0.75, at + a * r * 0.75, r * 1.3, "dark", 24)
+    for e in (-1, 1):
+        flange(b, at + a * e * (L + 1), a, r * 1.5)
+    b.cyl(at, at + s * r * 1.75, r * 0.8, "dark", 20)
+    flange(b, at + s * r * 1.85, s, r * 1.1)
+    top = at + s * reach
+    for e in (-1, 1):                                    # the yoke
+        b.beam(at + s * r * 1.9 + a * e * r * 0.55, top - s * 1.5 + a * e * r * 0.28, 1.1, 0.9, "dark", a.cross(s), 0.2)
+    b.cyl(at + s * r * 1.9, top + s * 2, 0.6, "galv", 8)
+    handwheel(b, top, s, r * 1.15)
+
+
+def lagged(b, path, r, bend, mat="galv", every=44):
+    """An insulated line: sheet cladding with a band at every joint, and at both ends of each straight."""
+    b.tube(rounded(path, bend, 8), r, mat, 20)
+    pts = [Vector(p) for p in path]
+    for i, (p, q) in enumerate(zip(pts, pts[1:])):
+        d, n = (q - p).normalized(), (q - p).length
+        lo, hi = bend if i else 3, n - (bend if i < len(pts) - 2 else 3)
+        k = max(1, round((hi - lo) / every))
+        for j in range(k + 1):
+            c = p + d * (lo + (hi - lo) * j / k)
+            b.cyl(c - d * 0.7, c + d * 0.7, r + 0.3, mat, 20)
+
+
+def hanger(b, at, r, wall, d=(0, 1, 0)):
+    """A bracket from the wall point under the pipe, and the strap that holds it (d: the pipe's direction)."""
+    at, wall, d = Vector(at), Vector(wall), Vector(d)
+    out = Vector((wall.x - at.x, wall.y - at.y, 0)).normalized()
+    foot = at - Vector((0, 0, r + 1.2))
+    b.beam(foot - out * (r + 1), Vector((wall.x, wall.y, foot.z)), 3, 2.2, "dark")
+    b.beam(Vector((wall.x, wall.y, foot.z - 14)) - out * 0.6, foot - out * r * 0.4, 2, 1.6, "dark", d)
+    b.box(Vector((wall.x, wall.y, foot.z - 6)) - out * 0.5, (1, 6, 20) if abs(out.x) > 0.5 else (6, 1, 20), "dark")
+    for z in (2, -13.5):
+        b.bolt(Vector((wall.x, wall.y, foot.z + z)) - out * 1, -out, 0.8, 0.7)
+    up = Vector((0, 0, 1))
+    ring = [at + (out * math.cos(t * math.pi / 10) + up * math.sin(t * math.pi / 10)) * (r + 0.4) for t in range(21)]
+    for e in (-0.7, 0, 0.7):
+        b.tube([p + d * e for p in ring], 0.35, "dark", 6, False)
+
+
+def tag(b, words, at, size=5):
+    """A name plate facing -X, read from the room."""
+    x, y, z = at
+    w = len(words) * size * 0.56 + 4
+    b.box((x, y, z), (0.6, w, size + 3), "white", c=0.15)
+    b.text(words, (x - 0.35, y, z), -1, size, "dark", along_x=True)
+
+
+def gauge(b, at, out, r=3.2):
+    at, out = Vector(at), Vector(out)
+    b.cyl(at, at + out * 1.6, r, "dark", 20)
+    b.cyl(at + out * 1.6, at + out * 1.75, r - 0.5, "white", 20)
+    b.beam(at + out * 1.9, at + out * 1.9 + Vector((0, 0.35 * r, 0.6 * r)), 0.35, 0.3, "red", out, 0.05)
+
+
+def process():
+    """The lift's cooling-water main: out of the hydraulic unit, up the corner, along the east wall and round the north
+    one into the slab over it; its shut-off drop and the fire-water line under it."""
+    b, Z, X, W = Builder(ORIGIN["process"]), -506, 32, 43.4
+    lagged(b, [(X, -1166, -580), (X, -1166, Z), (X, -600, Z), (-190, -600, Z), (-190, -600, -470)], 8, 20)
+    flange(b, (X, -1166, -574), (0, 0, 1), 11.5)
+    b.cyl((X, -1166, -582), (X, -1166, -576), 9.5, "dark", 24)
+    # The riser out of its elbow's back, to the deck over it.
+    lagged(b, [(X, -1166, Z + 6), (X, -1166, -161)], 8, 0)
+    flange(b, (X, -1166, Z + 16), (0, 0, 1), 11.5)
+    flange(b, (X, -1166, -330), (0, 0, 1), 11.5)
+    b.cyl((X, -1166, -163), (X, -1166, -160), 12, "dark", 24)
+    b.cyl((-190, -600, -475), (-190, -600, -472), 12, "dark", 24)
+    for y in (-1120, -1010, -850, -740, -640):
+        hanger(b, (X, y, Z), 8, (W, y, Z))
+    for x in (0, -110):
+        hanger(b, (x, -600, Z), 8, (x, -578, Z), (1, 0, 0))
+    gate_valve(b, (X, -930, Z), (0, 1, 0), (-1, 0, 0), 8, 24)
+    # The drop to the shut-off valve on the wall, over the stock one's own room.
+    b.tube(rounded([(X, -1062, Z), (X, -1062, -530), (37, -1062, -536), (37, -1062, -608)], 5), 4.2, "galv", 16)
+    flange(b, (X, -1062, Z - 11), (0, 0, 1), 7)
+    gate_valve(b, (37, -1062, -566), (0, 0, 1), (-1, 0, 0), 4.2, 13)
+    gauge(b, (X - 8, -1040, Z), (-1, 0, 0))
+    # Fire water, red, under the main, with its drop to the hose cabinet.
+    F, FX = -531, 38
+    b.tube(rounded([(FX, -1146, -161), (FX, -1146, F), (FX, -592, F), (-214, -592, F), (-214, -592, -470)], 8), 3.4, "red", 14)
+    for y in (-1090, -970, -880, -790, -690):
+        b.box(((FX + W) / 2, y, F), (W - FX, 2.4, 2.4), "dark")
+        b.cyl((FX, y - 1.2, F), (FX, y + 1.2, F), 4.1, "dark", 16)
+    for y in (-1030, -720):
+        flange(b, (FX, y, F), (0, 1, 0), 6, "red")
+    b.tube([(FX + 1, -842, F), (FX + 1, -842, -588)], 2.4, "red", 12)
+    flange(b, (FX + 1, -842, F - 8), (0, 0, 1), 5, "red")
+    # The hose cabinet it feeds.
+    b.box((40.6, -842, -606), (7, 30, 36), "red", c=1.2)
+    b.box((36.9, -842, -606), (0.8, 26, 32), "red", c=0.3)
+    b.box((36.3, -831, -606), (1, 1.6, 6), "galv", c=0.3)
+    b.text("FIRE HOSE", (36.4, -842, -597), -1, 4.6, "white", along_x=True)
+    tag(b, "CW-101", (X - 8.3, -985, Z), 6)
+    tag(b, "CW-101", (X - 8.3, -690, Z), 6)
+    tag(b, "FW-02", (FX - 3.6, -1000, F), 3.6)
+    b.done("process")
+
+
+def westpipes():
+    """The three lines along the west wall, off the ground floor's cable run, turning up before the landing to the roof."""
+    b, X = Builder(ORIGIN["westpipes"]), -576
+    for off, z, r, mat, y in ((10, -516, 3.5, "red", -846), (20, -504, 5, "bulkhead", -858), (30, -492, 4, "dark", -872)):
+        b.tube(rounded([(X + off, -1190, z), (X + off, y, z), (X + off, y, 28)], 12, 7), r, mat, 16)
+        for at, d in (((X + off, -1100, z), (0, 1, 0)), ((X + off, -920, z), (0, 1, 0)), ((X + off, y, -380), (0, 0, 1)), ((X + off, y, -180), (0, 0, 1))):
+            flange(b, at, d, r + 2.6, "dark" if mat != "red" else "red")
+    for y in (-1160, -1064, -968, -888):
+        b.box((X + 18, y, -523.5), (36, 3, 2.4), "dark")
+        b.beam((X + 2, y, -545), (X + 30, y, -524), 2.4, 1.6, "dark", (0, 1, 0))
+        b.box((X + 2.5, y, -532), (1.2, 7, 30), "dark")
+        for off, z, r in ((20, -509, 5), (30, -496, 4)):
+            b.box((X + off, y, (z - 522) / 2), (2, 2, z + 522), "dark")
+    for z in (-430, -260, -90):
+        b.box((X + 19, -859, z), (38, 40, 2.4), "dark")
+    gate_valve(b, (X + 20, -1016, -504), (0, 1, 0), (0, 0, 1), 5, 17)
+    b.done("westpipes")
+
+
+def cabletray():
+    """A ladder tray under the low deck's slab, its cables laid in it, on threaded rods."""
+    b, x, z = Builder(ORIGIN["cabletray"]), -20, -492
+    y0, y1 = -824, -622
+    for s in (-1, 1):
+        b.box((x + s * 9, (y0 + y1) / 2, z), (0.8, y1 - y0, 5), "galv")
+        b.box((x + s * 8.2, (y0 + y1) / 2, z + 2.3), (2, y1 - y0, 0.6), "galv")
+    n = 18
+    for i in range(n + 1):
+        b.box((x, y0 + 4 + (y1 - y0 - 8) * i / n, z - 1.6), (17.6, 2, 0.8), "galv")
+    rng = [0.7, -0.5, 0.3, -0.8, 0.5, -0.2]
+    for i, (r, mat) in enumerate(((1.3, "dark"), (1.0, "dark"), (1.5, "dark"), (0.8, "red"), (1.1, "dark"), (0.9, "dark"))):
+        cx = x - 6.6 + i * 2.7
+        path = [(cx + rng[(i + k) % 6] * 0.5, y0 - 2 + (y1 - y0 + 4) * k / 10, z - 1.2 + r) for k in range(11)]
+        b.tube(path, r, mat, 8)
+    for y in (y0 + 12, (y0 + y1) / 2, y1 - 12):
+        b.box((x, y, z - 3.4), (24, 2.4, 2), "galv")
+        for s in (-1, 1):
+            b.tube([(x + s * 10.8, y, z - 4.4), (x + s * 10.8, y, -472)], 0.4, "galv", 6)
+    b.done("cabletray")
+
+
+def safety():
+    """The east wall's muster point: the board, lifejackets and breathing sets in their cabinets."""
+    b, W = Builder(ORIGIN["safety"]), 46
+
+    def cabinet(y, z, w, h, mat, words, size):
+        b.box((W - 4, y, z), (8, w, h), mat, c=1.2)
+        for s in (-1, 1):                                   # two doors with a seam, hinges and a catch
+            b.box((W - 8.3, y + s * w / 4, z), (0.9, w / 2 - 0.8, h - 3), mat, c=0.35)
+            for dz in (-0.32, 0.32):
+                b.cyl((W - 8.6, y + s * (w / 2 - 0.6), z + dz * h - 2), (W - 8.6, y + s * (w / 2 - 0.6), z + dz * h + 2), 0.6, "galv", 8)
+        b.box((W - 9, y, z - 2), (1, 3, 4), "galv", c=0.3)
+        for i, line in enumerate(words):
+            b.text(line, (W - 8.85, y, z + h * 0.3 - i * (size + 1.6)), -1, size, "white", along_x=True)
+    cabinet(-712, -583, 40, 34, "orange", ["LIFEJACKETS"], 5.2)
+    cabinet(-794, -583, 34, 34, "green", ["BREATHING", "APPARATUS"], 4.4)
+    for y in (-794, -712):
+        for dz in (-20,):
+            b.box((W - 3, y, -583 + dz), (6, 26, 1.6), "dark")
+    b.box((W - 1.2, -753, -587), (1.2, 32, 26), "green", c=0.3)
+    b.box((W - 1.9, -753, -587), (0.3, 30, 24), "white", c=0.05)
+    b.box((W - 2.1, -753, -587), (0.3, 28.6, 22.6), "green", c=0.05)
+    for i, (words, size) in enumerate((("MUSTER", 6.4), ("STATION", 6.4), ("B", 6.4))):
+        b.text(words, (W - 2.35, -753, -580 - i * 7.4), -1, size * 0.9, "white", along_x=True)
+    b.done("safety")
+
+
+def gas_detector():
+    """A gas detector head on its bracket (front +X), with the junction box over it."""
+    b = Builder()
+    b.box((0.4, 0, 2), (0.8, 7, 20), "galv")
+    b.box((3, 0, 6), (4.6, 7, 7), "yellow", c=0.8)
+    b.tube([(3.5, 0, 2.5), (3.5, 0, -1)], 0.9, "galv", 10)
+    b.cyl((3.5, 0, -6), (3.5, 0, -1), 2.2, "dark", 16)
+    b.cyl((3.5, 0, -8), (3.5, 0, -6), 1.7, "galv", 16)
+    b.tube([(3, 0, 9.5), (3, 0, 40)], 0.7, "galv", 8)
+    b.done("gas_detector")
+
+
+def door_leaf():
+    """The BackHall's watertight door, folded back flat on the west wall and hooked there: ribs, dogs, wheel, hinges."""
+    b = Builder(ORIGIN["door_leaf"])
+    X, y0, y1, z0, z1 = -573, -1189, -1137, -653, -567
+    ym, zm = (y0 + y1) / 2, (z0 + z1) / 2
+    b.box((X + 1.5, ym, zm), (2.4, y1 - y0, z1 - z0), "red", c=0.7)
+    for y in (y0 + 2.5, y1 - 2.5):
+        b.box((X + 3.2, y, zm), (2.2, 3, z1 - z0 - 2), "red", c=0.5)
+    for z in (z0 + 2.5, z0 + 29, z1 - 29, z1 - 2.5):
+        b.box((X + 3.2, ym, z), (2.2, y1 - y0 - 4, 3), "red", c=0.5)
+    for z in (z0 + 12, zm, z1 - 12):
+        for y in (y0 + 6, y1 - 6):
+            b.cyl((X + 2.6, y, z), (X + 5, y, z), 1.5, "galv", 10)
+            b.beam((X + 4.6, y, z), (X + 4.6, y + (6 if y > ym else -6) * 0.8, z + 1), 1.8, 1.1, "galv", (1, 0, 0))
+    handwheel(b, (X + 6.2, ym, zm), (1, 0, 0), 7.5, "yellow")
+    b.cyl((X + 2, ym, zm), (X + 6, ym, zm), 1.6, "galv", 12)
+    b.text("KEEP SHUT", (X + 2.8, ym, z1 - 15), 1, 6, "white", along_x=True)
+    b.done("door_leaf")
+
+
+def splice():
+    """The bolted plate where a wall post meets a girder (front +X), rusting at its bolts."""
+    b = Builder()
+    b.box((0.45, 0, 0), (0.9, 15, 15), "dark", c=0.25)
+    for y in (-5.2, 0, 5.2):
+        for z in (-5.2, 5.2):
+            b.cyl((0.85, y, z), (0.98, y, z), 1.7, "rust", 12)
+            b.bolt((0.9, y, z), (1, 0, 0), 0.95, 0.9)
+    b.done("splice")
+
+
 part = PARAMS["part"]
 if part.startswith("stairs"):
     stairs(part[6:])
 else:
     {"rails": rails, "mast": mast, "mast_base": mast_base, "hoist": hoist, "column": column, "column_base": column_base,
-     "lift_deck": lift_deck, "lift_sign": lift_sign}[part]()
+     "lift_deck": lift_deck, "lift_sign": lift_sign, "process": process, "westpipes": westpipes, "cabletray": cabletray, "safety": safety,
+     "gas_detector": gas_detector, "door_leaf": door_leaf, "splice": splice}[part]()

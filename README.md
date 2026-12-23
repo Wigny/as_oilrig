@@ -75,16 +75,16 @@ Steam's main library. `npm run deploy` repeats only the last step.
 **4. Models.** Helicopter: copy `map/models/helicopter.py` under `<cs2-map-mcp>/my/` and run the MCP's `actor_build`
 with it, name `oilrig_helicopter`. Middle's steelwork: run the MCP's `model_build` on `map/models/middle_steel.py` once per part, name
 `rig_mid_<part>`, params `{"part": "<part>"}`, collision none; parts: rails, stairs1 to stairs5, mast, mast_base, hoist, column,
-column_base, lift_deck, lift_sign. The VIP is in `addon/models/oilrig/vip/`
+column_base, lift_deck, lift_sign, process, westpipes, cabletray, safety, gas_detector, door_leaf, splice. The VIP is in `addon/models/oilrig/vip/`
 (`vip.vmdl`); deploy copies and compiles it with the rest.
 
 **5. The map.** `map_create` a map `as_oilrig` from the `basic` template, type competitive (not `empty`: `sky` and
-`lighting` update the template's own entities by id). Apply the 29 packages with `map_edit`, in this order (copy
+`lighting` update the template's own entities by id). Apply the 31 packages with `map_edit`, in this order (copy
 `addon/maps/prefabs/` into the addon first: `art` places those files):
 
 `original0`, `entities`, `helipad`, `fixes`, `outside`, `interiors`, `side`, `ctspawn`, `basement`, `halls`,
-`trim`, `kit`, `lamps`, `exterior`, `roofs`, `massing`, `silhouette`, `seaview`, `sounds`, `sky`, `lighting`, `storm`,
-`scenes`, `dressing`, `fill`, `art`, `signs`, `wear`, `probes`
+`trim`, `kit`, `middle`, `lamps`, `exterior`, `roofs`, `massing`, `silhouette`, `seaview`, `sounds`, `sky`, `lighting`, `storm`,
+`scenes`, `dressing`, `fill`, `art`, `signs`, `bulkhead`, `wear`, `probes`
 
 Then `map_build` with `full` (baked light). In-game checks need the screen unlocked: CS2 draws nothing while it is
 locked.

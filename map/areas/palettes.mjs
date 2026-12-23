@@ -25,13 +25,13 @@ export const CEILING = HR + 'hr_metal_corrugated_002.vmat';
 export const AREAS = [
   // The elevator core and machine hall, up to its east wall (x 48): painted non-skid, so the lift's plate stands out.
   { name: 'Middle', mins: [-585, -1235, -660], maxs: [47, -440, -150],
-    floor: MAT.deckGrey, accent: ACCENT.Middle, lining: { panel: HR + 'hr_metal_wall_003.vmat', panelTint: OFF_WHITE } },
+    floor: MAT.deckGrey, accent: ACCENT.Middle, lining: { panel: MAT.bulkhead } },
   // The same room's head: the elevator shaft above the main deck, up to its roof. Inside walls, not deckhouse cladding.
   { name: 'Middle', mins: [-580, -1196, -150], maxs: [-88, -726, 76],
-    floor: MAT.deckGrey, accent: ACCENT.Middle, lining: { panel: HR + 'hr_metal_wall_003.vmat', panelTint: OFF_WHITE } },
+    floor: MAT.deckGrey, accent: ACCENT.Middle, lining: { panel: MAT.bulkhead } },
   // And its lobby on the main deck, where the elevator arrives.
   { name: 'Middle', mins: [-78, -1191, -146], maxs: [32, -832, -19],
-    floor: MAT.deckGrey, accent: ACCENT.Middle, lining: { panel: HR + 'hr_metal_wall_003.vmat', panelTint: OFF_WHITE } },
+    floor: MAT.deckGrey, accent: ACCENT.Middle, lining: { panel: MAT.bulkhead } },
   // The south corridor: steel floor with drains.
   { name: 'BackHall', mins: [-585, -1335, -780], maxs: [885, -865, -500],
     floor: HR + 'hr_metal_floor_002.vmat', accent: ACCENT.BackHall, lining: { panel: HR + 'hr_metal_wall_002.vmat', panelTint: OFF_WHITE } },

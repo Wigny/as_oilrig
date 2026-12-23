@@ -45,7 +45,7 @@ Learnt the hard way:
 | Roofs and outside | Train `acunit1`, generic antenna kit, Dust satellite dish, Nuke crane cab and life ring, `coop_inflatable_boat` |
 
 **Ours:** the helicopter (`map/models/helicopter.py`) and Middle's steelwork (`map/models/middle_steel.py`: lift masts and hoist,
-open stairs, guardrails, column, lift deck, wall lettering). Built as meshes in the generators, since stock has none: derrick
+open stairs, guardrails, column, lift deck, wall lettering, pipework with its valves, cable tray, safety cabinets, watertight door). Built as meshes in the generators, since stock has none: derrick
 lattice, crane pedestal and boom, flare boom, lifeboats and davits, helideck and its markings, moon pool riser,
 windsock, supply ship, buoys.
 

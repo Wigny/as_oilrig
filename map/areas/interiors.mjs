@@ -7,7 +7,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { MAT } from './materials.mjs';
-import { ACCENT } from './palettes.mjs';
 
 const M = { beam: MAT.structural };
 export const REGIONS = [];
@@ -60,20 +59,6 @@ for (const [name, cx, cy, z, yaw] of CRATES) {
   const [x, y] = [448, -442];
   ops.push({ op: 'add_mesh', name: 'moon pool riser', shape: { shape: 'cylinder', center: [x, y], radius: 12, z0: -1108, z1: -772, sides: 16 }, material: MAT.safetyYellow });
   for (const z of [-1040, -880]) ops.push({ op: 'add_mesh', name: 'moon pool riser flange', shape: { shape: 'cylinder', center: [x, y], radius: 17, z0: z, z1: z + 6, sides: 16 }, material: MAT.rusted });
-}
-
-// Middle is the rig's machine hall (docs/design.md §5): a pipe bundle runs along its west wall (face x -576),
-// three lines on brackets 140 to 164 over the main floor (-656), 10 to 30 off the wall, with a valve on the middle
-// line. The other walls are the elevator's: its platform fills x -448..-88 from the south wall on. Visual only.
-{
-  const X = -576, FLOOR = -656, VIS = { physicsType: 'none' };
-  const tube = (r) => Array.from({ length: 8 }, (_, i) => [r * Math.cos((Math.PI * i) / 4), r * Math.sin((Math.PI * i) / 4)]);
-  const lines = [[10, 140, 3.5, ACCENT.Middle], [20, 152, 5, MAT.paintWhite], [30, 164, 4, MAT.darkSteel]];
-  for (const [off, h, r, material] of lines)
-    ops.push({ op: 'add_mesh', name: 'middle pipe', shape: { shape: 'extrude', profile: tube(r), start: [X + off, -1190, FLOOR + h], end: [X + off, -836, FLOOR + h], caps: true }, material, options: VIS });
-  for (let y = -1160; y <= -850; y += 96)
-    ops.push({ op: 'add_mesh', name: 'middle pipe bracket', shape: { shape: 'box', mins: [X, y - 1.5, FLOOR + 132], maxs: [X + 36, y + 1.5, FLOOR + 135] }, material: MAT.galvanised, options: VIS });
-  ops.push({ op: 'add_model', model: 'models/props/de_nuke/hr_nuke/metal_pipe_001/metal_pipe_001b_valve.vmdl', origin: [X + 20, -1016, FLOOR + 152], angles: [0, 90, 0], keyvalues: { solid: 0 } });
 }
 
 export function write(outDir) {

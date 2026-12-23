@@ -150,16 +150,24 @@ first-person hands with pistol and knife, the defuse kit, body shots, a one-bull
 - **Middle's floor is quiet, its lift is not** (2026-12-22). Grey non-skid with worn lanes from the two doors; the lift alone keeps
   treadplate, with a painted border and load, and "LIFT 1" on the wall behind it. Compared with Nuke, whose centrepieces and walls carry such marks.
 
+- **Middle's walls are ribbed steel, not panels** (2026-12-22). Smooth cream panels read as an office; ribs, H-posts and girders read
+  as a rig and give the light edges to catch. At most 7.4 proud and drawn only; ribs stop short of what hangs on the wall. The neutral
+  went from off-white to a darker stone (`paint_bulkhead`), which off-white lamps had burnt out.
+- **Rust has a cause** (2026-12-22): it runs from the bolted plates, valves and pipe brackets, nowhere else on those walls.
+
 ## Decisions: light and sound
 
 - **Our detailed steel models take their light from the probes** (2026-12-22), `bakelighting 0`: in the lightmap their small faces
   got a few texels each and showed pink and green noise.
 
+- **Judge light only at release quality** (2026-12-22): cs2map's `full` preset caps the lightmap at 512, which paints pink and green
+  blotches on ribbed walls; at 2048 (`final`, `release`) they are gone. One room takes 11 minutes to bake at 2048.
 - **Baked light with fill lamps** (2026-12-22). `fill.mjs` estimates the light on every indoor walkable spot and adds stock
   fittings where it is too dark.
 - **Shade comes from the sky's picture** (2026-12-22): `skytexturescale` is the knob; `skycolor` and `skyintensity` do
   nothing with a sky texture. The sun is stationary, so players and the helicopter cast its shadow.
 - **Water needs its own probe volume** (2026-12-22), whose origin lies in open space; props turn black otherwise.
+- **A room's light volume stops at its walls** (2026-12-22): Side's reached 21 units into Middle, and models there came out black.
 - **Fog takes the sky's colour in each direction** (2026-12-22), so the sea ends in the sky.
 - **Moving lights are server entities** (2026-12-21): CS2 lights are client-side by default and ignore inputs.
 - **Parent sound events are named `mcp.amb.*`** (2026-12-22): the release step copies only parents that start with `mcp.`;

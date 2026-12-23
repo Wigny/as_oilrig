@@ -128,6 +128,8 @@ square. For the rig:
 - Circulation: steel stairs with stringers and tube handrails; ladders only where iconic. In Middle these are modelled
   (`middle.mjs`): open treads between channels, round rails with bent corners, a built-up bolted column, and the cargo lift as the
   room's centrepiece (four red lattice masts, a yellow hoist under the shaft's roof).
+- Machinery rooms' walls are ribbed steel in a visible frame of posts, girders and braces (`bulkhead.mjs`), with the process pipes
+  on them: lagged mains with flanges, valves, handwheels and line numbers, red fire water, cable trays.
 
 **Models.** Everything must look like CS2's shipped assets: stock first; anything new (made by us, or free) must match
 that look (CS2's PBR materials and wear). Plastic-looking or off-style models are not used.
@@ -156,7 +158,7 @@ side, closed indigo storm with one violet gap on the other. The sun follows it (
 (255 176 120), stationary, so long shadows run east; the shade takes its colour from the sky's picture. Fog takes the
 sky's colour in each direction, so the sea ends in the sky (`lighting.mjs`). Below deck: work lights at 4300 K; in finished
 rooms by purpose (`lamps.mjs`): exits brightest and neutral (5000 K), work places the same (5200 K), elevators cool (6500 K),
-stairs warm (4200 K). In Middle, spots under the shaft's roof make a pool on the lift.
+stairs warm (4000 K) and dimmer, so the exits and the lift stand out. In Middle, spots under the shaft's roof make a pool on the lift.
 One light probe volume per room and deckhouse, one over the rig, one each for the sea and the moon pool.
 
 **Readability rules** (override decoration)
@@ -205,7 +207,7 @@ wall, above head height or out of reach. No new cover in a fight lane without a 
 |---|---|
 | All interiors, deckhouse walls (`dressing.mjs`) | By the place's theme: panels, fuse boxes, meters, signs, clocks, plans and extinguishers on the walls; lockers, cabinets, shelves and barrels against them; machinery only in big rooms' corners |
 | Main deck (`outside.mjs`) | Crates where 1.6 had them and two as cover, pipe runs, caged bulkhead lamps |
-| Middle (`scenes.mjs`) | Three groups: the elevator's hydraulic unit with its line, switchgear and valve; cargo waiting by the lift; the workshop under the stairs. Small touches: the operator's station, the crew's lockers. The rest stays empty |
+| Middle (`scenes.mjs`) | Three groups: the elevator's hydraulic unit with its cooling-water main (CW-101, round the east and north walls), switchgear and valve; cargo waiting by the lift; the workshop under the stairs. Small touches: the operator's station, the crew's lockers beside the muster point (lifejackets, breathing sets, fire hose), the BackHall's watertight door folded back. The rest stays empty |
 | Basement | The generator (cover), girders and purlins, pipe racks on hangers, fluorescent fittings, gas bottles |
 | Moon pool | Riser, moored rescue boat, floor hatch, drums, pontoon |
 | CTSpawn (`ctspawn.mjs`) | Crew lockers, mess table, shelving, a changing corner |
@@ -244,7 +246,7 @@ hears where they stand.
 
 ## 7. How the map is built
 
-`map/build.mjs` writes 29 packages of map operations; README.md gives the steps and the order.
+`map/build.mjs` writes 31 packages of map operations; README.md gives the steps and the order.
 
 **Who owns what.** Generators own structure, linings, kit, lamps and prop groups: change the generator and rebuild, never
 edit those in the map. Hand-made art (cables, hoses, floor markings, things people left) lives in one prefab per finished
@@ -253,7 +255,7 @@ places it; no script writes it.
 
 **Finished rooms** (`FINISHED` in `palettes.mjs`; Middle first, the rest after its review) also get `trim.mjs` (skirting, band
 cap, ceiling joint, bay strips, corner posts, door frames) and `kit.mjs` (stair cleats and stringers, deck-edge channels,
-purlins, column casings). Both are worked out from the cells and drawn only, so collision and routes stay the original's.
+purlins, column casings), and `bulkhead.mjs` (ribs, posts, girders, braces and the rust under them) in place of the bay strips. All are worked out from the cells and drawn only, so collision and routes stay the original's.
 
 - **The original's structure.** `map/original/bsp_cells.mjs` turns each solid BSP leaf into a convex cell (1046), and
   `ref_ops.mjs` places those that no rebuilt area replaces, in stock materials by area (`palettes.mjs`: walls, floor, ceiling), with the

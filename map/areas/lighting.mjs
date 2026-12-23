@@ -24,7 +24,7 @@ const ROOMS = [
   ['Stairwell', [-275, -675, -272], [75, -275, 72]],
   ['CTSpawn', [-100, -250, -656], [600, 375, -384]],
   ['SideHall', [-100, -125, -144], [625, 375, 28]],
-  ['Side', [75, -1800, -368], [875, -875, -224]],
+  ['Side', [112, -1800, -368], [875, -875, -224]],      // from Middle's east wall (x 64): further west its probes are black in Middle
   ['Tower', [25, -1800, -256], [200, -1601, 232]],
 ];
 const PAD = [48, 48, 24], TOP = 160;   // walls and floor a little beyond the walkable area; the ceiling well above it

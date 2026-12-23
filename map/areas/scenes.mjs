@@ -6,7 +6,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadCells, solidAt } from './lining.mjs';
-import { ACCENT } from './palettes.mjs';
 import { MAT } from './materials.mjs';
 
 const V = 'models/props/de_vertigo/';
@@ -44,7 +43,6 @@ const M = {
   heavy: N + 'signs/sign_caution_heavy_machinery_001.vmdl',
   crate: 'models/generic/crate_wooden_01/crate_wooden_01_a.vmdl',
   crateLow: 'models/generic/crate_wooden_01/crate_wooden_01_b.vmdl',
-  toolbox: 'models/props/hr_vertigo/vertigo_tools/toolbox_small.vmdl',
   lockers: N + 'nuke_locker/nuke_lockers_row.vmdl',
   clock: N + 'nuke_clock/nuke_clock.vmdl',
   firstAid: N + 'signs/sign_first_aid_001.vmdl',
@@ -68,7 +66,7 @@ export const SCENES = {
     [M.clipHolder, -574, -724, FLOOR + 62, 0, true],
   ],
   // Middle: the elevator's hydraulic power unit in the dead corner behind the shaft, its switchgear and shut-off valve
-  // on the wall beside it, a drum of oil. PIPES below carries its line along the wall.
+  // on the wall beside it, a drum of oil. bulkhead.mjs carries its lines round the room.
   'Middle hydraulic power unit': [
     [M.machine, 13, -1157, FLOOR, 90],
     [M.heavy, 45, -1157, FLOOR + 100, 180, true],
@@ -83,8 +81,7 @@ export const SCENES = {
   // Middle: cargo set down beside the lift, waiting to go up, low enough to see over, with an extinguisher to hand.
   'Middle cargo': [
     [M.crate, 23, -960, FLOOR, 0],
-    [M.crateLow, 23, -913, FLOOR, 0],
-    [M.toolbox, 24, -915, FLOOR + 22, 80],
+    [M.crateLow, 20, -908, FLOOR, 9],
     [M.extinguisher, 41, -872, FLOOR + 40, 180, true],
   ],
   // Middle: the maintenance bay under the stairs: parts shelf, paint, the open tool chest, a cabinet, drawings.
@@ -133,19 +130,6 @@ export const SCENES = {
     [M.drum, 938, -1104, FLOOR, 20],
   ],
 };
-
-// Pipes that join a scene's parts: [path, radius, material], drawn only.
-const PIPES = [
-  // The hydraulic line: up from the power unit and along the east wall, over head height, into the wall by the shaft's end.
-  [[[24, -1168, FLOOR + 76], [24, -1168, FLOOR + 134]], 3.5, ACCENT.Middle],
-  [[[24, -1168, FLOOR + 134], [38, -1168, FLOOR + 134]], 3.5, ACCENT.Middle],
-  [[[38, -1168, FLOOR + 134], [38, -850, FLOOR + 134]], 3.5, ACCENT.Middle],
-  [[[38, -850, FLOOR + 134], [50, -850, FLOOR + 134]], 3.5, ACCENT.Middle],
-  [[[40, -1062, FLOOR + 48], [40, -1062, FLOOR + 134]], 2, ACCENT.Middle],     // the drop to the shut-off valve
-];
-const tube = (r) => Array.from({ length: 10 }, (_, i) => [r * Math.cos((Math.PI * i) / 5), r * Math.sin((Math.PI * i) / 5)]);
-// Each length runs on by its radius, so elbows close.
-const grown = (a, b, r) => { const d = Math.hypot(...b.map((v, k) => v - a[k])); return b.map((v, k) => v + ((v - a[k]) / d) * r * 0.8); };
 
 const SMALL = 6;   // props under this size in every direction are left non-solid: nothing to get caught on
 
@@ -196,9 +180,6 @@ export function scenes({ cellsPath, carved = [], pkgDir, factsPath }) {
   }
   // The call panel's modules have gaps between them: a plate behind, drawn only.
   ops.push({ op: 'add_mesh', name: 'call panel plate', shape: { shape: 'box', mins: [-286.5, -1190, -618], maxs: [-250, -1186.5, -581] }, material: MAT.darkSteel, options: { physicsType: 'none' } });
-  for (const [[start, end], r, material] of PIPES) {
-    ops.push({ op: 'add_mesh', name: 'scene pipe', shape: { shape: 'extrude', profile: tube(r), start: grown(end, start, r), end: grown(start, end, r), caps: true }, material, options: { physicsType: 'none' } });
-  }
   if (problems.length) throw new Error('scenes:\n' + problems.join('\n'));
   return ops;
 }

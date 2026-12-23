@@ -39,6 +39,7 @@ export const MAT = {
   // walls
   wallPanel: 'materials/metal/hr_metal/hr_metal_wall_003.vmat',
   wallBand: OURS + 'paint_dark.vmat',
+  bulkhead: OURS + 'paint_bulkhead.vmat',   // ribbed walls of the machinery rooms (bulkhead.mjs)
   wallBare: OURS + 'paint_white.vmat',
   // paint, stripes, light
   safetyYellow: OURS + 'paint_yellow.vmat',
@@ -102,6 +103,7 @@ const TILES = {
   [TRAIN + 'concrete/hrts2_concrete_floor_01']: [2048, 2048, 256, 256],
   'materials/oilrig/lamp_face': [512, 512, 64, 64],
   [OURS + 'paint_white']: [2048, 2048, 256, 256],
+  [OURS + 'paint_bulkhead']: [2048, 2048, 256, 256],
   [OURS + 'paint_grey']: [2048, 2048, 256, 256],
   [OURS + 'paint_dark']: [2048, 2048, 256, 256],
   [OURS + 'paint_red']: [2048, 2048, 256, 256],

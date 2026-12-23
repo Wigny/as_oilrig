@@ -8,7 +8,7 @@ import path from 'node:path';
 
 // origin: where the prefab's own zero lies in the map (cs2map prefab_save returns it; it does not change on editing).
 export const ART = {
-  Middle: { prefab: 'maps/prefabs/e_art_middle.vmap', origin: [-262.993, -889.23, -564] },
+  Middle: { prefab: 'maps/prefabs/e_art_middle.vmap', origin: [-262.993, -889.5, -564] },
 };
 
 export function write(outDir, { addonDir, rooms }) {

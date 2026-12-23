@@ -92,6 +92,9 @@ const art = await import('./areas/art.mjs');
 console.log(`hand-made art: ${art.write(outDir, { addonDir: path.join(here, '..', 'addon'), rooms: FINISHED })} prefabs`);
 const signs = await import('./areas/signs.mjs');
 console.log(`signs: ${signs.write(outDir, { cellsPath, carved })}`);
+// The finished rooms' ribbed walls, cut round whatever hangs on them.
+const bulkhead = await import('./areas/bulkhead.mjs');
+console.log(`bulkhead: ${bulkhead.write(outDir, { cellsPath, carved, factsPath })}`);
 // Wear with a cause, from everything placed above.
 const wear = await import('./areas/wear.mjs');
 wear.write(outDir, { factsPath });
