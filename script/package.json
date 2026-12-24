@@ -1,0 +1,17 @@
+{
+  "name": "cs2-assassination",
+  "private": true,
+  "description": "VIP (Assassination) mode for CS2, written in TypeScript and bundled into one cs_script file",
+  "type": "module",
+  "scripts": {
+    "typings": "node tools/copy-typings.mjs",
+    "check": "tsc --noEmit",
+    "build": "esbuild src/vip_mode.ts src/probe.ts --bundle --format=esm --platform=neutral --target=es2022 --external:cs_script/point_script --outdir=dist",
+    "all": "npm run typings && npm run check && npm run build && npm run deploy",
+    "deploy": "node tools/deploy.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "typescript": "^5.9.0"
+  }
+}

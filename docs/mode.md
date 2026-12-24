@@ -1,9 +1,9 @@
 # VIP mode (cs_script)
 
-CS2 has no Assassination mode. The map runs it from its own `point_script` (`mode/src/vip_mode.ts`, bundled to
-`maps/scripts/as_oilrig/vip_mode.vjs`), on the stock casual/competitive rules. The rules are fixed Classic 1.6 rules
-in `mode/src/rules.ts`: no runtime settings (scripts can't create convars and script commands need `sv_cheats`).
-Stock rules (round time, freeze time, friendly fire, ...) stay the server's own convars.
+CS2 has no Assassination mode. This one runs from a `point_script` entity (`script/src/vip_mode.ts`, bundled to
+`maps/scripts/assassination/vip_mode.vjs`), on the stock casual/competitive rules. The rules are fixed Classic 1.6 rules
+in `script/src/rules.ts`: no runtime settings (scripts can't create convars and script commands need `sv_cheats`).
+Stock rules (round time, freeze time, friendly fire, ...) stay the server's or the map's own convars.
 
 ## Rules
 
@@ -12,8 +12,8 @@ Stock rules (round time, freeze time, friendly fire, ...) stay the server's own 
 | VIP | 1 random living CT per round, a human first (a bot only when no human is on CT), not last round's VIP when another CT can take it. No VIP in warmup |
 | VIP kit | 100 HP, 200 armor + helmet, knife + USP-S with 2 spare magazines (the API counts magazines and can't exceed the default) |
 | VIP limits | Can't buy (money held), can't pick up weapons |
-| VIP look | `models/oilrig/vip/vip.vmdl`, a CS2 agent reworked for the 1.6 VIP's outfit (in `addon/`); last round's VIP goes back to the default CT model |
-| Escape | Fixed zone beside the helicopter on the helipad: the VIP touching `vip_escape` → CT win |
+| VIP look | `models/assassination/vip/vip.vmdl`, a CS2 agent reworked for the 1.6 VIP's outfit (in `addon/`); last round's VIP goes back to the default CT model |
+| Escape | Fixed zone beside the helicopter, open all round: the VIP touching `vip_escape` → CT win |
 | VIP killed | T win (any cause: enemy, fall, world, team-kill, disconnect, team change) |
 | Elimination | Wiping the other team wins (an empty team never counts as eliminated) |
 | Time runs out | T win |
@@ -47,16 +47,16 @@ round end
   takeover); no "VIP vanished" guess.
 - **Round clock.** The mode remembers when the round is due and uses its own time when the engine's clock wrongly reads 0
   (decisions.md, 2026-12-22).
-- **Helicopter and elevator** run from the same script (`helicopter.ts`: `landing` at round start, `takeoff` on escape;
-  `elevator.ts`: the 1.6 cycle, reversing from a player under the car).
+- **Helicopter** (`helicopter.ts`): plays `landing` at round start and `takeoff` on the escape. The landing takes 11.4 s, so
+  a freeze time of 15 s has it down before anyone arrives. Its clips are marked as looping in the model, so the script plays them once.
 - **Bots.** No custom VIP behaviour: CS2's only hook (`mp_bot_ai_bt`) replaces the behaviour tree of every bot, in an
   undocumented, changing format. Revisit only if Valve documents per-bot trees or exposes bot goals to cs_script.
 - **Console.** None for players or servers. `vip_status` (cheat command, test servers) prints the mode's state.
 
 ## HUD
 
-`addon/panorama/layout/custom_game/as_oilrig_hud.xml` and `.css`, shown by the `custom_hud_layout` entity
-`as_oilrig_hud`, driven per player with `SetHasClass[ForPlayer]` and `SetDialogVariableString[ForPlayer]`.
+`addon/panorama/layout/custom_game/assassination_hud.xml` and `.css`, shown by the `custom_hud_layout` entity
+`assassination_hud`, driven per player with `SetHasClass[ForPlayer]` and `SetDialogVariableString[ForPlayer]`.
 
 - **Text is CS2's own translated strings only.** Addons can't ship translations: none of the addon file names load,
   and a file named like CS2's own (`resource/csgo_<lang>.txt`) replaces all of CS2's text. But CS2 still ships the VIP
@@ -70,6 +70,8 @@ round end
 - **Styles:** CS2's `csgostyles.vcss` (team colours, blur), font Stratum2 with an Arial Unicode MS fallback; anchored to free screen edges
   and centre (no offsets against stock panels); hidden with the engine's `HUD_*_VISIBLE` classes (scoreboard, buy,
   team, end of match, team intro).
+- **Colour classes** are set to `true` or left unset, never `false`: in a freshly started game a class whose first value is
+  `false` ignores its first `true`.
 - The escape zone shows on the radar (`radar_element` `vip_escape_radar`).
 
 ## Radio call
@@ -78,15 +80,55 @@ As the freeze time ends the script fires `StartSoundOnSingleClient` (value: the 
 CT, 1.5 s late: CS2 has a random CT say "Let's go" at that moment (longest line 1.5 s), and the two overlapped. CS2 itself
 plays the Ts' "Let's go" and, after `TerminateRound`, the "Counter-terrorists win" / "Terrorists win" announcer. No VIP, no call.
 
-## Map contract
+The recording is CS 1.6's `cstrike/sound/radio/vip.wav`, Valve's: CS2 ships no VIP call. Deploy copies it from the local install.
 
-Entities the script needs: `vip_escape` (`trigger_multiple`, clients), `vip_escape_radar` (`radar_element`),
-`as_oilrig_hud` (`custom_hud_layout`), and the `point_script` running `maps/scripts/as_oilrig/vip_mode.vjs`
-(names in `mode/src/constants.ts`). The elevator (`mode/src/elevator.ts`) needs `elevator` (`func_movelinear`),
-`elevator_motor` (`point_soundevent`), `elevator_beacon` (`light_omni2`, server-side) and the button `elvbtnl` sending `RunScriptInput elevator_call` to the script. The helicopter needs `helicopter` (`prop_dynamic` with
-the clips `landing`, `idle` and `takeoff`). The radio call needs `radio_vip` (`point_soundevent`); without it the call is silent.
+## Attaching the mode to a map
 
-## API findings (probed 2026-12-18, `mode/src/probe.ts`, cheat commands `probe_*`)
+The mode's entities live in their own small map file, loaded on top of the untouched map. Tried on 2026-12-23 on private copies of
+two Workshop maps, one bomb map and one hostage map.
+
+**1. The entity file**, compiled in the addon as `maps/<name>.vpk`. Names are in `script/src/constants.ts`.
+
+| Entity | Class | Needed | Notes |
+|---|---|---|---|
+| `vip_mode_script` | `point_script` | yes | `cs_script` = `maps/scripts/assassination/vip_mode.vjs` |
+| `assassination_hud` | `custom_hud_layout` | yes | `layout` = `panorama/layout/custom_game/assassination_hud.vxml`, `observable` 1 |
+| `vip_escape` | `trigger_multiple` | yes | `spawnflags` 1 (players), `wait` 0.1. The escape zone |
+| `vip_escape_radar` | `radar_element` | no | In the middle of the zone, `element_type` 0, `element_color` 6 |
+| `helicopter` | `prop_dynamic` | no | `models/mcp_n/assassination_helicopter/assassination_helicopter.vmdl`, idle clip `idle` looping, `AnimateOnServer` 1. It needs flat ground of about 600 x 650 units and open sky |
+| `helicopter_rotor` | `point_soundevent` | no | `assassination.rotor`, parented to the helicopter's `root` attachment |
+| `radio_vip` | `point_soundevent` | no | `assassination.radio_vip`, not started on spawn. Without it the radio call is silent |
+
+The helicopter model has no collision. Where players can reach it, add invisible boxes round its body.
+
+**2. The map's settings**, `cfg/maps/<map>.cfg`, named as `custom_cfg` in `addoninfo.txt`:
+
+```
+spawn_group_load <entity file>;
+mp_give_player_c4 0;        // bomb maps
+mp_hostages_max 0;          // hostage maps
+mp_roundtime 2.5;           // also mp_roundtime_defuse or mp_roundtime_hostage
+mp_freezetime 15;
+mp_round_restart_delay 7;
+mp_default_team_winner_no_objective 2;
+```
+
+CS2 runs the file when the map loads. Running it again by hand loads the entities twice.
+
+**3. Where the Ts start.** They should stand between the VIP and the escape, not on it. Add `info_player_terrorist` entities to the
+entity file with `priority` -5: lower numbers are used first, so the map's own starts are left alone and unused. Each new place
+also needs a `func_buyzone` with `teamnum` 2.
+
+**Still open**
+- **Sound events.** An addon has one `soundevents_addon.vsndevts`, and many maps ship their own. In the tests the two were
+  merged by hand in a private copy. A published mode needs a way to add its sounds without the map's file.
+- **Publishing.** How a Workshop item holding only the mode can run on another author's Workshop map is not tested.
+  OrelStealth's items do it for stock maps.
+
+**What a player needs in CS2** (units): standing 72, crouched 54, step 18, jump reach about 128, running 250 a second.
+A moving light that the script switches must be server-side: CS2 lights are client-side by default and ignore inputs.
+
+## API findings (probed 2026-12-18, `script/src/probe.ts`, cheat commands `probe_*`)
 
 Re-run after a CS2 update that touches cs_script.
 
@@ -121,7 +163,7 @@ match-restart detection; a `custom_hud_layout` driven per player with `#tokens`;
 **OrelStealth's VIP Revamped** (Workshop 3711702590, collection 3708594216; configs, layouts and the obfuscated
 script's strings read, not run):
 - An addon that runs on stock maps; `addoninfo.txt` names a `custom_cfg` that loads a prefab of entities and sets the
-  convars. So a Workshop item can ship its own server cfg (not needed here).
+  convars. So a Workshop item can ship its own server cfg; ours uses the same way in.
 - VIP can't buy: per-player CT buy zones moved with the players (more moving parts than our money hold). VIP pickup:
   the same `ToggleCanBePickedUp` input as ours. HUD: Valve's stylesheets and classes, edge anchoring, engine state
   classes, stock `#tokens` through dialog variables (adopted). VIP: the diver agent. Bot takeover off (ours on).
@@ -134,7 +176,7 @@ VIP's purchases. cs_script has neither.
 
 ## Verification (in game)
 
-On the test map `vip_lab` (1 human + bots, listen server) and on `as_oilrig`:
+Until 2026-12-23 on the test map `vip_lab` and on the old as_oilrig remake (1 human + bots, listen server):
 
 - Passed: VIP pick (human first, bot when no human CT, none when no CT); the kit; escape → CT win with the money; VIP
   death by enemy, fall, `hurtme`, `kill` → T win; last T dead → CT win; timeout → T win; VIP kicked or switching team
@@ -148,7 +190,10 @@ On the test map `vip_lab` (1 human + bots, listen server) and on `as_oilrig`:
   an escape by the pad's stair with the helicopter flying off; the radio call with 7 bots (heard by a CT after the teammate's
   line, not by a T), and CS2's own announcer for both winners.
   On 2026-12-23: the HUD at CS2's smallest and largest scale and with a narrow safe zone; its colours in a freshly started game.
-- Not yet: the HUD running in more languages (the texts' lengths are checked in all 29).
+- Attached to private copies of two Workshop maps: on 2026-12-23 VIP pick, HUD, escape (the VIP was placed near the zone by a command,
+  not walked there), and short 5v5 bot matches; on 2026-12-24, after the renaming, VIP pick, radio call and escape again on one of them.
+- Not yet: the whole walk to the escape on an attached map, matches with several people, the HUD running in more languages (the
+  texts' lengths are checked in all 29).
 - Not possible: bots playing the objective. A bot VIP wanders like any CT bot (watched for a whole round: it never
-  went toward the helipad). cs_script has no call that moves or steers a bot (only `IsBot`, `OnBotControl`), and
+  went toward the escape). cs_script has no call that moves or steers a bot (only `IsBot`, `OnBotControl`), and
   the console's bot movement commands are cheats. Bots defend and hunt as usual; a human CT is picked as VIP first.

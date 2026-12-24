@@ -1,5 +1,4 @@
 * text=auto eol=lf
-*.exr binary
 *.png binary
 *.jpg binary
 *.dmx binary
