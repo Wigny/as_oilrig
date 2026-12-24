@@ -1,4 +1,4 @@
-// Copies Valve's cs_script typings from the local CS2 install into mode/types/.
+// Copies Valve's cs_script typings from the local CS2 install into script/types/.
 // They are Valve's file and change with CS2 updates, so they are not committed: run `npm run typings`.
 import { copyFileSync, existsSync, mkdirSync } from 'node:fs';
 import { execSync } from 'node:child_process';

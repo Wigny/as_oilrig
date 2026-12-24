@@ -15,7 +15,7 @@ Stock rules (round time, freeze time, friendly fire, ...) stay the server's or t
 | VIP look | `models/assassination/vip/vip.vmdl`, a CS2 agent reworked for the 1.6 VIP's outfit (in `addon/`); last round's VIP goes back to the default CT model |
 | Escape | Fixed zone beside the helicopter, open all round: the VIP touching `vip_escape` → CT win |
 | VIP killed | T win (any cause: enemy, fall, world, team-kill, disconnect, team change) |
-| Elimination | Wiping the other team wins (an empty team never counts as eliminated) |
+| Elimination | Wiping the other team wins, also when its last living player leaves (an empty team never counts as eliminated) |
 | Time runs out | T win |
 | Money | Team win $3500 (neutral reason), the escaped VIP $2500; loss bonus from the engine |
 | Team weapon bans | None (the original's are not ported) |
@@ -120,8 +120,10 @@ entity file with `priority` -5: lower numbers are used first, so the map's own s
 also needs a `func_buyzone` with `teamnum` 2.
 
 **Still open**
-- **Sound events.** An addon has one `soundevents_addon.vsndevts`, and many maps ship their own. In the tests the two were
-  merged by hand in a private copy. A published mode needs a way to add its sounds without the map's file.
+- **Sound events.** CS2 loads one `soundevents_addon.vsndevts` per addon, and many maps ship their own. In a combined addon
+  `npm run deploy` adds the mode's events to the map's file (as text) and keeps the map's own. An item holding only the
+  mode has no such way: the script can't load a second file (see the API findings), and CS2's stock helicopter events
+  are short fly-bys, not a rotor. How the two files behave together is not tested.
 - **Publishing.** How a Workshop item holding only the mode can run on another author's Workshop map is not tested.
   OrelStealth's items do it for stock maps.
 
@@ -143,6 +145,7 @@ Re-run after a CS2 update that touches cs_script.
 | Round end | `TerminateRound` ends it, `AddTeamScore` scores it; works with win conditions off. The stock win panel shows stock text, hence our banner |
 | Team money | `AddTeamMoney(team, NONE, n)` prints a neutral line; stock reasons print stock text |
 | Custom convars | Don't exist (`GetConvarNumber('vip_test')` → unknown) |
+| A second sound event file | `Instance.Precache` takes `.vmdl`, `.vpcf`, `.vsnd`; it refuses `.vsndevts`, `.vrman`, `.vdata`, and a particle or model drops a reference to one (2026-12-24) |
 | Save data | `SetSaveData` keeps a string across rounds in a session |
 | Messages | `game_text`, `env_hudhint` show nothing (and `Entities.Spawn` refuses them) → HUD via `custom_hud_layout` |
 | Damage hook | `OnModifyPlayerDamage` sees damage type flags and can change damage |
@@ -192,6 +195,11 @@ Until 2026-12-23 on the test map `vip_lab` and on the old as_oilrig remake (1 hu
   On 2026-12-23: the HUD at CS2's smallest and largest scale and with a narrow safe zone; its colours in a freshly started game.
 - Attached to private copies of two Workshop maps: on 2026-12-23 VIP pick, HUD, escape (the VIP was placed near the zone by a command,
   not walked there), and short 5v5 bot matches; on 2026-12-24, after the renaming, VIP pick, radio call and escape again on one of them.
+- On 2026-12-24, on the Alpine copy: the last living T kicked with the others dead ends the round (before, it ran on to the
+  timeout); a T or CT leaving with a teammate alive does not; the last T killed still does; escape again, by command.
+- On 2026-12-24, on a private copy of Wild: VIP pick, radio call, escape by command, two finished 5v5 bot rounds (the VIP was
+  killed in both). `npm run deploy` into that addon kept all 219 of the map's sound events and added the mode's 2 (compared as
+  text, not listened to).
 - Not yet: the whole walk to the escape on an attached map, matches with several people, the HUD running in more languages (the
   texts' lengths are checked in all 29).
 - Not possible: bots playing the objective. A bot VIP wanders like any CT bot (watched for a whole round: it never

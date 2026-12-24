@@ -4,7 +4,7 @@ export const TEAM_SPECTATOR = 1;
 export const TEAM_T = 2;
 export const TEAM_CT = 3;
 
-/** Map entity names the script relies on (see docs/mode.md, "Map contract"). */
+/** Map entity names the script relies on (see docs/mode.md, "Attaching the mode to a map"). */
 export const ENT = {
   hud: 'assassination_hud',         // custom_hud_layout -> panorama/layout/custom_game/assassination_hud.vxml
   escape: 'vip_escape',          // trigger_multiple beside the helicopter

@@ -61,11 +61,29 @@ function wav16(b) {
   data.forEach((v, i) => out.writeInt16LE((v - 128) * 256, 44 + i * 2));
   return out;
 }
+/**
+ * CS2 loads one soundevents_addon.vsndevts per addon, and a map can have its own. Only the mode's events are replaced or
+ * added; the map's stay as they are.
+ */
+function mergeSoundEvents(ours, theirs) {
+  const mine = ours.replaceAll('\r\n', '\n').match(/^\tassassination\.\w+ = *\n\t\{\n[\s\S]*?^\t\}\n/gm);
+  const rest = theirs.replaceAll('\r\n', '\n').replace(/^\t"?assassination\.\w+"? = *\n\t\{\n[\s\S]*?^\t\}\n/gm, '');
+  const end = rest.lastIndexOf('}');
+  if (!mine || end < 0) throw new Error('soundevents_addon.vsndevts: not the expected text format');
+  return rest.slice(0, end) + mine.join('') + rest.slice(end);
+}
 const addonSrc = join(root, '..', 'addon');
 for (const f of walk(addonSrc)) {
   const d = join(contentRoot, relative(addonSrc, f));
   mkdirSync(dirname(d), { recursive: true });
-  copyFileSync(f, d);
+  if (basename(f) === 'soundevents_addon.vsndevts') {
+    const compiled = join(cs2, 'game/csgo_addons', ADDON, `${relative(addonSrc, f)}_c`);
+    if (existsSync(d)) writeFileSync(d, mergeSoundEvents(readFileSync(f, 'utf8'), readFileSync(d, 'utf8')));
+    else if (existsSync(compiled)) {
+      console.error(`${compiled} exists without its text file. Decompile it to ${d} first, or the map loses its sounds.`);
+      process.exit(1);
+    } else copyFileSync(f, d);
+  } else copyFileSync(f, d);
   if (/\.(xml|css|vmat|vmdl|vsndevts)$/.test(f)) targets.push(d);   // images and includes are resolved by the compiler
   console.log(`copied: ${relative(addonSrc, f).replaceAll('\\', '/')}`);
 }

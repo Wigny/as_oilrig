@@ -50,7 +50,7 @@ repeats only the last step.
 
 | Variable | When to set it |
 |---|---|
-| `CS2_ADDON` | To deploy into another addon. It must not hold its own `soundevents_addon.vsndevts`: deploy overwrites that file |
+| `CS2_ADDON` | To deploy into another addon. If it has its own `soundevents_addon.vsndevts`, that must be there as text: deploy adds the mode's events to it |
 | `CS2_PATH` | CS2 is not in Steam's main library |
 | `HL_PATH` | Half-Life is not beside CS2. The radio call "Protect the VIP, team" is copied from the installed CS 1.6 (Valve's recording, not in this repository); without it the mode runs silently |
 

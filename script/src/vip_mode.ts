@@ -20,7 +20,7 @@ let roundOver = false;
 let lastRoundsPlayed = 0;
 let roundEndsAt: number | null = null;    // game time this round runs out, once its clock has been read
 let clockFixed = false;                   // the engine's clock was found at 0 too early this round
-let escapeOutput: number | undefined;
+let escapeOutputs: number[] = [];
 let pendingBanner: { title: string; body: string; team: number } | null = null;
 // The VIP can't buy (1.6 rule). CS2 has no per-player buy block, so the VIP's money is held for the round:
 // taken when the VIP is chosen, given back when the round ends (docs/decisions.md).
@@ -37,13 +37,22 @@ let modelPrecache: CSPrecache | undefined;
 let radioCalled = false;                  // this round's "Protect the VIP, team" has gone out
 
 // ---- helpers -------------------------------------------------------------------------------------------------------
-const controllersOf = (team: number) => Instance.GetAllPlayerControllers().filter((c) => c.GetTeamNumber() === team);
+const controllersOf = (team: number) => Instance.GetAllPlayerControllers().filter((c) => c.IsConnected() && c.GetTeamNumber() === team);
 const livingPawn = (c: CSPlayerController) => { const p = c.GetPlayerPawn(); return p && p.IsValid() && p.IsAlive() ? p : undefined; };
 
 /** Rush's rule: a team with no players is never eliminated. */
 function isTeamEliminated(team: number): boolean {
   const players = controllersOf(team);
   return players.length > 0 && players.every((c) => !livingPawn(c));
+}
+
+/** A team can also run out of living players when one leaves, with no kill. Checked once the engine has finished the change. */
+function checkEliminationAfterLeaving(teams: number[]): void {
+  Instance.QueueAfterThinks(() => {
+    if (!isLive()) return;
+    if (teams.includes(TEAM_CT) && isTeamEliminated(TEAM_CT)) endRound('ct_eliminated');
+    else if (teams.includes(TEAM_T) && isTeamEliminated(TEAM_T)) endRound('t_eliminated');
+  });
 }
 
 function vipController(): CSPlayerController | undefined {
@@ -179,12 +188,12 @@ function releaseVipMoney(): void {
 
 // ---- escape zone ---------------------------------------------------------------------------------------------------
 function connectEscape(): void {
-  if (escapeOutput !== undefined) Instance.DisconnectOutput(escapeOutput);
-  escapeOutput = undefined;
+  for (const id of escapeOutputs) Instance.DisconnectOutput(id);
+  escapeOutputs = [];
   const zones = Entities.FindByName(ENT.escape);
   if (zones.length === 0) { log(`no ${ENT.escape} trigger in the map`); return; }
   for (const zone of zones) {
-    escapeOutput = Instance.ConnectOutput(zone, 'OnStartTouch', ({ activator }) => {
+    const id = Instance.ConnectOutput(zone, 'OnStartTouch', ({ activator }) => {
       if (!isLive() || !(activator instanceof CSPlayerPawn)) return;
       const slot = slotOfPawn(activator);
       if (slot === vipSlot && activator.IsAlive()) { endRound('escaped'); return; }
@@ -194,6 +203,7 @@ function connectEscape(): void {
       const team = activator.GetTeamNumber();
       if (team === TEAM_CT || team === TEAM_T) hud.hint(slot, team === TEAM_CT ? hud.TOKEN.zoneHintCt : hud.TOKEN.zoneHintT);
     });
+    if (id !== undefined) escapeOutputs.push(id);
   }
   for (const r of Entities.FindByName(ENT.escapeRadar)) {
     if (r instanceof CSRadarPoint) { r.SetVisibleToTeam(TEAM_CT, true); r.SetVisibleToTeam(TEAM_T, true); }
@@ -291,13 +301,19 @@ Instance.OnPlayerKill(({ player }) => {
 });
 
 Instance.OnPlayerDisconnect(({ playerSlot }) => {
-  if (isLive() && playerSlot === vipSlot) { vipSlot = null; endRound('vip_left'); }
+  if (!isLive()) return;
+  if (playerSlot === vipSlot) { vipSlot = null; endRound('vip_left'); return; }
+  const team = Instance.GetPlayerController(playerSlot)?.GetTeamNumber();
+  checkEliminationAfterLeaving(team === TEAM_CT || team === TEAM_T ? [team] : [TEAM_CT, TEAM_T]);
 });
 
 Instance.OnPlayerTeamChanged(({ player, oldTeam }) => {
   const changed = slotOfPawn(player);
   if (changed !== undefined) hud.setVipSide(changed, player.GetTeamNumber());
-  if (isLive() && oldTeam === TEAM_CT && slotOfPawn(player) === vipSlot) endRound('vip_left');
+  if (!isLive()) return;
+  if (oldTeam === TEAM_CT && changed !== undefined && changed === vipSlot) { endRound('vip_left'); return; }
+  // Only the team that was left: a player joining an empty team mid-round is not an elimination.
+  checkEliminationAfterLeaving([oldTeam]);
 });
 
 Instance.OnWeaponPickup(({ weapon }) => {
