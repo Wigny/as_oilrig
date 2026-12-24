@@ -14,7 +14,7 @@ style.
 | ![The helideck with the helicopter](docs/img/helideck.jpg) | ![The moon pool](docs/img/moonpool.jpg) |
 | The helideck, where the VIP must get to | The moon pool, in the Basement |
 
-**Middle**, the elevator hall, the Basement with its moon pool, the BackHall and the LongHall are in the new style; the other rooms still have the older one.
+**Middle**, the elevator hall, the Basement with its moon pool, the BackHall, the LongHall, the Ramp and the Stairwell are in the new style; the other rooms still have the older one.
 
 ![Middle from the BackHall's door](docs/img/middle.jpg)
 
@@ -45,6 +45,13 @@ The **LongHall**, the cable and pipe corridor on two levels, from CT spawn's sid
 |---|---|
 | ![The lower level](docs/img/longhall.jpg) | ![The upper level](docs/img/longhall_upper.jpg) |
 | The lower level | The upper level, open to CT spawn |
+
+The **Ramp**, the open-air way up from the lower deck, and the **Stairwell** at main-deck level:
+
+| | |
+|---|---|
+| ![The Ramp's second flight](docs/img/ramp.jpg) | ![The stair tower](docs/img/stairwell.jpg) |
+| The Ramp, one rail up all three flights | The stair tower, its bands following the flights |
 
 In-game screenshots, 2026-12-22 and 23.
 
@@ -118,15 +125,15 @@ if it is missing: the mode then runs without the call.
 with it, name `oilrig_helicopter`. The rooms' steelwork: run the MCP's `model_build` on `map/models/middle_steel.py` once per part, name
 `rig_mid_<part>`, params `{"part": "<part>"}`, collision none; parts: rails, stairs1 to stairs5, mast, mast_base, hoist, column,
 column_base, lift_deck, lift_sign, process, westpipes, cabletray, safety, gas_detector, door_leaf, splice, louvre, hatch, patch_a, patch_b, hpu, cargo, laydown, stairwall, top_feet. The
-Basement's parts the same way, name `rig_base_<part>`: pool_rails, pool_deckrail, pool_jib, pool_tensioner, pool_main; and the BackHall's, name `rig_<part>`: hall_main, hall_rail; and the LongHall's, name `rig_hall_<part>`: long_low, long_up. The VIP is in `addon/models/oilrig/vip/`
+Basement's parts the same way, name `rig_base_<part>`: pool_rails, pool_deckrail, pool_jib, pool_tensioner, pool_main; and the BackHall's, name `rig_<part>`: hall_main, hall_rail; and the LongHall's, name `rig_hall_<part>`: long_low, long_up; and the Ramp's, name `rig_<part>`: ramp_rails, ramp_pipes. The VIP is in `addon/models/oilrig/vip/`
 (`vip.vmdl`); deploy copies and compiles it with the rest.
 
 **5. The map.** `map_create` a map `as_oilrig` from the `basic` template, type competitive (not `empty`: `sky` and
-`lighting` update the template's own entities by id). Apply the 35 packages with `map_edit`, in this order (copy
+`lighting` update the template's own entities by id). Apply the 36 packages with `map_edit`, in this order (copy
 `addon/maps/prefabs/` into the addon first: `art` places those files):
 
 `original0`, `entities`, `helipad`, `fixes`, `outside`, `interiors`, `side`, `ctspawn`, `basement`, `halls`,
-`trim`, `kit`, `middle`, `moonpool`, `backhall`, `longhall`, `lamps`, `exterior`, `roofs`, `massing`, `silhouette`, `seaview`, `sounds`, `sky`, `lighting`, `storm`,
+`trim`, `kit`, `middle`, `moonpool`, `backhall`, `longhall`, `ramp`, `lamps`, `exterior`, `roofs`, `massing`, `silhouette`, `seaview`, `sounds`, `sky`, `lighting`, `storm`,
 `scenes`, `dressing`, `fill`, `art`, `signs`, `bulkhead`, `wear`, `gulls`, `probes`
 
 Then `map_build` with `full` (baked light). In-game checks need the screen unlocked: CS2 draws nothing while it is

@@ -19,7 +19,7 @@ export const SIGNS = [
   ['lowerdeck', [1300, -600, -556], [1, 0], 208],      // the Basement's east room
   ['pumproom', [362, -1300, -300], [0, 1], 128],       // Side: the pump room, west of the duct
   ['helideck', [1300, -450, -84], [1, 0], 192],        // the helipad base, seen from the main deck
-  ['maindeck', [-100, -420, -84], [-1, 0], 176],       // the stair tower at main-deck level
+  ['maindeck', [-166, -420, -66], [0, -1], 144],       // the stair tower at main-deck level: its south wall, clear of posts
   // The 1.6 map's signatures (design.md §1): the rig's number, big on the derrick shaft over the main deck,
   // and the moon pool's swimming notice, a red-on-cream plate.
   ['56', [112, -1450, 40], [0, -1], 320],

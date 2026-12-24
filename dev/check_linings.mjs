@@ -1,4 +1,5 @@
-// Every lining piece must lie on a wall: a panel over the edge of a sloped slab once stood in the open as a solid sheet.
+// Every lining piece must lie on a wall: a panel over the edge of a sloped slab once stood in the open as a solid sheet, and a
+// band that follows a flight (slopes.mjs) was once drawn across two doorways.
 // Samples the space right behind each piece in the original's cells and lists those with much of it open.
 // Usage: node dev/check_linings.mjs <oilrig_cells.json> <package dir>
 import fs from 'node:fs';
@@ -19,5 +20,15 @@ for (const pkg of ['halls', 'basement']) for (const o of JSON.parse(fs.readFileS
   }
   const held = Math.max(...share);
   if (held < 0.75) { bad++; console.log(`${Math.round((1 - held) * 100)}% open`.padEnd(10), pkg, o.name, a.map(Math.round).join(), '..', b.map(Math.round).join()); }
+}
+// The bands beside the flights are sloped meshes: the space behind the middle of their back edge, all along.
+for (const o of JSON.parse(fs.readFileSync(path.join(dir, 'args_ramp.json'), 'utf8')).operations) {
+  if (!/^slope (band|post|rib)/.test(o.name || '')) continue;
+  const v = o.shape.vertices, [lo, hi] = [0, 1].map((e) => [0, 1, 2].map((k) => (v[e ? 1 : 0][k] + v[e ? 2 : 3][k]) / 2));   // back face: 0-1 below, 3-2 above
+  const front = v[4].map((x, k) => x - v[0][k]), ax = lo[0] === hi[0] ? 0 : 1, m = Math.max(1, Math.ceil(Math.abs(hi[1 - ax] - lo[1 - ax]) / 8));
+  n++;
+  let open = 0;
+  for (let i = 0; i < m; i++) { const p = lo.map((x, k) => x + ((hi[k] - x) * (i + 0.5)) / m); p[ax] -= Math.sign(front[ax]) * 2; if (!solidAt(cells, p)) open++; }
+  if (open) { bad++; console.log(`${Math.round((open / m) * 100)}% open`.padEnd(10), 'ramp', o.name, lo.map(Math.round).join(), '..', hi.map(Math.round).join()); }
 }
 console.log(`${n} lining pieces, ${bad} standing in the open`);

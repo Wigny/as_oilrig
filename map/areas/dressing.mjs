@@ -71,8 +71,8 @@ const THEMES = {
   SideHall: { wall: ['plans', 'clock', 'firstAid', 'panelSmall', 'extinguisher', 'plans2', 'clipboard', 'fuseSmall', 'vent'], stand: ['lockers', 'lockerOpen', 'cabinet', 'snacks', 'locker'] },
   CTSpawn: { wall: ['clock', 'firstAid', 'plans', 'authorised', 'extinguisher', 'plans2', 'clipboard', 'fuseSmall'], stand: ['lockers', 'snacks', 'cabinet', 'lockerOpen'] },
   Side: { wall: ['powerbox', 'panel', 'caution', 'fuse', 'extinguisher', 'gasMeter', 'valve', 'fan'], stand: ['shelf', 'barrel', 'bottles'], corner: ['drum', 'generator', 'crate'] },
-  Ramp: { wall: ['caution', 'fuse', 'extinguisher', 'panelSmall', 'fuseSmall', 'meterBox'] },
-  Stairwell: { wall: ['caution', 'extinguisher', 'fuse', 'fuseSmall', 'clipboard'] },
+  Ramp: { share: 0.16, wall: ['caution', 'fuse', 'extinguisher', 'panelSmall', 'fuseSmall', 'meterBox'] },
+  Stairwell: { share: 0.2, wall: ['caution', 'extinguisher', 'fuse', 'fuseSmall', 'clipboard'] },
   Tower: { wall: ['fuse', 'caution', 'extinguisher', 'meterBox'] },
   // Topside, on the deckhouses' outer walls: weather-proof gear, life rings, AC units and fans.
   Outside: { wall: ['acUnit', 'fan', 'powerbox', 'lifering', 'gasMeter', 'meterBox', 'valve', 'fuseDeep', 'caution', 'extinguisher', 'vent'], stand: ['barrel', 'bin'], corner: ['crate', 'drum'] },

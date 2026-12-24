@@ -21,27 +21,26 @@ The aim (owner, 2026-12-23): the level of detail of Valve's own maps. Whoever wo
 they notice and leave, and removes a point only when it was seen fixed in game. IDs are the overhaul audit's findings.
 
 **Rooms still in the old style** (S2, S3, P1, L1), one at a time in this order, Middle being the model:
-- [ ] **Ramp**: square caution-striped rails and posts → one tube rail up all three flights; blank walls → ribs and a band that
-  follows the slope; lamps hang in the walkway of the upper flight; bare steel under the decks.
-- [ ] **Stairwell**: the wall band climbs in broken steps; rust-brown floor; blank inner parapets. The room at the foot of the
-  ladder (-20, -350, -272) is almost black: a player can hide in it.
 - [ ] **SideHall**: whole room, and the striped sloped rail at (32..66, 126, -8..32).
 - [ ] **CT spawn**: whole room; it is seen from the LongHall's upper level, whose finish stops at the opening.
 - [ ] **Side**: whole room.
 
 **Finished rooms, second pass** (they pass from a distance, and are plainer than Valve's close up):
+- [ ] Ramp and Stairwell: to be seen in the next build: the strip taken off the wall beside the last flight, the ladder room without its
+  purlin and with a band on its west wall. Then: the main deck's landing at the top is rust-brown beside the grey walkway; the diamond-plate reveals of the door
+  to SideHall; the tower's flights have no handrail on their open side (the original has a solid stringer there).
 - [ ] Large wall panels: flat paint between the ribs. Add seams, bolts, weld lines, stencils and edge wear at eye level.
 - [ ] LongHall: the reveals of the windows to the Basement are bare diamond plate; the plate behind the shaft's ladder is blank
   and beige; the shaft's upper walls are plain; the flat square posts at the corners.
 - [ ] Basement: the east rooms have almost no equipment.
-- [ ] Ladders: all nine are models now, but only the LongHall's was climbed and looked at since. Climb and look at the other eight;
+- [ ] Ladders: all nine are models now, but only the LongHall's and the Stairwell's were climbed and looked at since. Climb and look at the other seven;
   the Tower's stands on a plate of caution stripes.
 - [ ] Each room next to a Valve map (Nuke, Vertigo) at the same distance and angle: list what theirs has and ours lacks, then fix it.
 
 **Light** (L1)
-- [ ] Fill leaves 40 spots under the target, 11 of them under half (`map/build.mjs` prints them). The worst besides the Stairwell:
+- [ ] Fill leaves 37 spots under the target, 12 of them under half (`map/build.mjs` prints them). The worst:
   Side (225 -1706 -212, 513 -1262 -308, 388 -1362 -196), the Basement (850 -925 -468, 163 -712 -728).
-- [ ] The reflection probe of the Ramp stands in the ladder room; check every room's for patches on metal ceilings.
+- [ ] Check every room's reflection probe for patches on metal ceilings (SideHall has some); the Ramp's now stands on its walkway.
 - [ ] Judge the whole map once at release quality (lightmap 2048): `full` paints blotches on ribbed walls.
 
 **Exterior** (X1: no clear focus)
@@ -235,6 +234,8 @@ they notice and leave, and removes a point only when it was seen fixed in game. 
 - **No scattered floor dirt in finished rooms** (2026-12-23): on the grey deck the stock decal read as brown plates.
 - **No lining on the side of a sloped slab** (2026-12-23): the Ramp and the Stairwell had 15 solid panels standing in the open
   beside their flights, where the original has only a rail. `dev/check_linings.mjs` finds such pieces.
+- **Ramp and Stairwell** (2026-12-23) are in Middle's style. The band beside a flight is drawn whole along its slope (`slopes.mjs`), as steps read
+  as broken geometry. It ends at doorways: `dev/check_linings.mjs` tests that too, as a first version crossed two of them.
 - **Ladders are Nuke's models** (2026-12-23, `ladderModels` in `ref_ops.mjs`): the original painted them on flat plates, which
   the new materials left blank. The plates stay as invisible collision and the climb volumes are unchanged.
 - **A reflection probe stands in the open space it lights** (2026-12-23, `lighting.mjs`): the LongHall's stood in the Basement

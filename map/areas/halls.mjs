@@ -9,6 +9,7 @@ import { lineInteriors, flushWalls, footWalls, hangLights, loadCells } from './l
 import { columns } from './ownership.mjs';
 import { area, AREAS, FINISHED, zoneStripes } from './palettes.mjs';
 import { clearRamp } from './longhall.mjs';
+import { clearSteps } from './ramp.mjs';
 
 export const REGIONS = [];
 export const BOXES = [
@@ -46,6 +47,7 @@ export function write(outDir, { cellsPath, carved, skip, hand, owner }) {
   // The LongHall's lower corridor under CT spawn's upper deck stands on a kerb of its own.
   footWalls(ops, cells, { mins: [-112.1, -256.1, -373], maxs: [624.1, -127.9, -283], from: -372, floor: -384, name: 'LongHall', palette: area('LongHall').palette });
   clearRamp(ops);
+  clearSteps(ops);
   zoneStripes(ops);
   for (const [model, origin, yaw] of EQUIPMENT) ops.push({ op: 'add_model', model, origin, angles: [0, yaw, 0] });
   fs.writeFileSync(path.join(outDir, 'args_halls.json'), JSON.stringify({ package: 'halls', needs: [], operations: ops }));

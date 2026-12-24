@@ -63,6 +63,17 @@ export const LAMPS = {
       ['exit', -328, -190, -160, 90], ['work', -328, -390, -160, 90], ['work', -150, -192, -160, 0], ['work', 30, -192, -160, 0], ['work', 200, -192, -160, 0], ['work', 390, -192, -160, 0], ['exit', 540, -192, -160, 0]],
     bell: [['exit', 706, -192, -160, -214], ['exit', 830, -192, -160, -214]],
   },
+  // In the open air, off the wall: over the lower walkway, each flight and its landings.
+  Ramp: {
+    wall: [['stairs', -132, -500, -392, 180], ['stairs', -132, -340, -392, 180], ['stairs', -132, -190, -392, 180], ['exit', -132, -60, -392, 180], ['stairs', -132, 80, -350, 180], ['stairs', -132, 270, -300, 180]],
+  },
+  // The room at the ladder's foot: it was the darkest place on the map.
+  'Stairwell (lower)': { wall: [['exit', -16, -276, -204, 270], ['work', -30, -428, -204, 90]] },
+  'Stairwell (upper)': {
+    // Under the flights, over the main deck's floor; then the landings above.
+    wall: [['exit', -120, -564, -24, 90], ['work', -252, -440, -60, 0], ['stairs', 28, -330, 30, 180], ['stairs', -210, -292, 74, 270]],
+    bell: [['stairs', -110, -430, 192, 96]],
+  },
   Basement: {
     // High bays under the hall's roof, in two rows along the pool; the walkways round it are lit from the walls and slabs.
     bell: [['bay', 200, -400, -160, -226], ['bay', 480, -400, -160, -226], ['bay', 770, -400, -160, -226],

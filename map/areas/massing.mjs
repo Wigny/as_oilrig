@@ -23,6 +23,7 @@ export function massing({ cellsPath, carved = [], skip = [] }) {
   for (const c of cells) {
     const top = c.hi[2];
     if (top < MIN_TOP || !c.world) continue;
+    if (!c.planes.some(({ n }) => n[2] > 0.99)) continue;   // no level top: a sloped handrail is no roof
     // The four edges of the cell's top face: [axis along, fixed axis, fixed value, outward sign]
     for (const [ax, fx, fv, s] of [[0, 1, c.lo[1], -1], [0, 1, c.hi[1], 1], [1, 0, c.lo[0], -1], [1, 0, c.hi[0], 1]]) {
       const key = `${fx}:${fv}:${top}`;

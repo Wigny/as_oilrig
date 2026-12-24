@@ -23,7 +23,8 @@ MATS = {  # name: (vmat, inches per texture tile)
 ORIGIN = {"rails": (-384, -758, -400), "hoist": (-268, -1020, 0), "process": (32, -880, -506), "westpipes": (-556, -1016, -504),
           "cabletray": (-20, -705, -492), "safety": (44, -780, -590), "door_leaf": (-574, -1163, -610), "hpu": (13, -1157, -656), "cargo": (23, -960, -656),
           "stairwall": (-384, -588, -380), "pool_rails": (480, -600, -728), "pool_deckrail": (174, -672, -470), "pool_jib": (477, -650, -330),
-          "pool_tensioner": (448, -474, -660), "pool_main": (480, -290, -416), "hall_main": (20, -1330, -540), "hall_rail": (670, -1150, -560), "long_low": (1070, -192, -290), "long_up": (240, -192, -180), "top_feet": (-384, -750, -144)}
+          "pool_tensioner": (448, -474, -660), "pool_main": (480, -290, -416), "hall_main": (20, -1330, -540), "hall_rail": (670, -1150, -560), "long_low": (1070, -192, -290), "long_up": (240, -192, -180), "top_feet": (-384, -750, -144),
+          "ramp_rails": (-260, 0, -380), "ramp_pipes": (-137, -300, -350)}
 
 
 class Builder:
@@ -1100,6 +1101,60 @@ def long_up():
     b.done("long_up")
 
 
+def climbing(b, points, every=60, kick=True):
+    """A tube guardrail up flights and round landings: points are (x, y, rail z, floor z). As guard(), but its floor climbs too."""
+    b.tube(rounded([p[:3] for p in points], 6), 1.7, "yellow", 12)
+    b.tube(rounded([(x, y, z - 18) for x, y, z, _ in points], 5), 1.0, "yellow", 8)
+    done = []
+    for p, q in zip(points, points[1:]):
+        n = max(1, math.ceil(math.dist(p[:2], q[:2]) / every))
+        if kick:
+            b.beam((p[0], p[1], p[3] + 3), (q[0], q[1], q[3] + 3), 0.6, 5, "yellow", c=0.1)
+        for i in range(n + 1):
+            x, y, z, f = (u + (v - u) * i / n for u, v in zip(p, q))
+            if any(math.dist((x, y, f), t) < 14 for t in done):          # a flight may pass over another
+                continue
+            done.append((x, y, f))
+            b.tube([(x, y, f - 2), (x, y, z)], 1.25, "yellow", 10)
+            b.box((x, y, f + 0.5), (6, 6, 1), "yellow")
+            for e in (-1, 1):
+                b.bolt((x + e * 2, y + e * 2, f + 1), (0, 0, 1), 0.55, 0.5)
+
+
+def ramp_rails():
+    """The Ramp: one rail from the lower walkway up all three flights to the main deck, the outer one, and the decks' columns."""
+    b = Builder(ORIGIN["ramp_rails"])
+    climbing(b, [(-238, -572, -478, -512), (-238, -16, -478, -512), (-238, 226, -374, -408), (-290, 226, -374, -408), (-290, 217, -374, -405),
+                 (-290, -18, -238, -272), (-238, -18, -238, -272), (-238, 222, -109, -144), (-238, 302, -106, -144), (-130, 302, -106, -144)])
+    climbing(b, [(-382, -110, -238, -272), (-382, -18, -238, -272), (-382, 218, -374, -406), (-382, 318, -374, -408), (-130, 318, -374, -408)])
+    for y, top in ((-18, -288), (-162, -304), (-306, -304), (-450, -304)):
+        b.cyl((-238, y, -512), (-238, y, top), 2.6, "grey", 16)
+        for z, e in ((-512, 1), (top, -1)):
+            b.box((-238, y, z + e * 0.7), (10, 10, 1.4), "grey")
+    b.done("ramp_rails")
+
+
+def ramp_pipes():
+    """The fuel gas line with its drain, on the Ramp's wall over the lower walkway: both turn into the wall before the first flight."""
+    b, wall, y0, y1 = Builder(ORIGIN["ramp_pipes"]), -130, -560, -40
+    for x, z, r, mat in ((-139, -338, 4, "yellow"), (-137, -350, 2.2, "galv")):
+        b.tube(rounded([(wall, y0, z), (x, y0, z), (x, y1, z), (wall, y1, z)], 8, 7), r, mat, 18)
+        for y in (y0, y1):
+            b.cyl((wall - 1, y, z), (wall - 4, y, z), r + 2.6, "dark", 20)
+        for y in (-420, -250, -110):
+            flange(b, (x, y, z), (0, 1, 0), r + 2.2, mat if mat == "yellow" else "dark")
+    for y in (-520, -390, -280, -140, -70):
+        for h in (-343, -353.2):
+            b.box((-138, y, h), (18, 2.6, 1.6), "dark")
+        b.box((wall - 1, y, -347), (2, 7, 22), "dark")
+        for dz in (-9, 9):
+            b.bolt((wall - 2, y, -347 + dz), (-1, 0, 0), 0.7, 0.6)
+    gate_valve(b, (-139, -210, -338), (0, 1, 0), (-1, 0, 0), 4, 15)
+    for y in (-460, -330):
+        tag(b, "FG-510", (-143.6, y, -338), 4.6)
+    b.done("ramp_pipes")
+
+
 part = PARAMS["part"]
 if part.startswith("stairs"):
     stairs(part[6:])
@@ -1108,5 +1163,5 @@ else:
      "lift_deck": lift_deck, "lift_sign": lift_sign, "process": process, "westpipes": westpipes, "cabletray": cabletray, "safety": safety,
      "gas_detector": gas_detector, "door_leaf": door_leaf, "splice": splice, "louvre": louvre, "hatch": hatch,
      "patch_a": lambda: patch(66, 54, "grey"), "patch_b": lambda: patch(44, 62, "bulkhead"), "hpu": hpu, "cargo": cargo,
-     "pool_rails": pool_rails, "pool_deckrail": pool_deckrail, "pool_jib": pool_jib, "pool_tensioner": pool_tensioner, "pool_main": pool_main, "hall_main": hall_main, "hall_rail": hall_rail, "long_low": long_low, "long_up": long_up,
+     "pool_rails": pool_rails, "pool_deckrail": pool_deckrail, "pool_jib": pool_jib, "pool_tensioner": pool_tensioner, "pool_main": pool_main, "hall_main": hall_main, "hall_rail": hall_rail, "long_low": long_low, "long_up": long_up, "ramp_rails": ramp_rails, "ramp_pipes": ramp_pipes,
      "laydown": laydown, "stairwall": stairwall, "top_feet": top_feet}[part]()

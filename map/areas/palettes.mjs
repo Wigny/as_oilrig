@@ -41,6 +41,9 @@ export const AREAS = [
   { ...BACKHALL, mins: [66, -1352, -780], maxs: [900, -1012, -370] },
   // Over -368 only as far as the wall of Side's lower walkway, which side.mjs builds.
   { ...BACKHALL, mins: [66, -1352, -370], maxs: [900, -1151, -150] },
+  // The south end of the Ramp's lower walkway, outside Middle's north wall but within its box.
+  { name: 'Ramp', mins: [-385, -578, -520], maxs: [-126, -438, -290],
+    floor: MAT.deckGrey, accent: ACCENT.Stairs, lining: { panel: MAT.bulkhead } },
   // The elevator core and machine hall, up to its east wall (x 48): painted non-skid, so the lift's plate stands out.
   { name: 'Middle', mins: [-585, -1235, -660], maxs: [47, -440, -150],
     floor: MAT.deckGrey, accent: ACCENT.Middle, lining: { panel: MAT.bulkhead } },
@@ -55,12 +58,15 @@ export const AREAS = [
   // The Basement's upper walkways, beside the ramp's room.
   { ...BASEMENT, mins: [-110, -660, -500], maxs: [1385, -272, -262] },
   // The ramp and both stairwells are one way up.
+  // First the room at the ladder's foot, inside its walls: the Ramp's box reaches over it.
+  { name: 'Stairwell (lower)', mins: [-86, -434, -274], maxs: [54, -270, -150],
+    floor: MAT.deckGrey, accent: ACCENT.Stairs, lining: { panel: MAT.bulkhead } },
   { name: 'Ramp', mins: [-385, -910, -520], maxs: [185, 310, -150],
-    floor: DIAMOND_DUST, accent: ACCENT.Stairs, lining: { panel: HR + 'hr_metal_wall_003.vmat', panelTint: OFF_WHITE } },
+    floor: MAT.deckGrey, accent: ACCENT.Stairs, lining: { panel: MAT.bulkhead } },
   { name: 'Stairwell (lower)', mins: [-285, -685, -280], maxs: [85, -265, -150],
-    floor: DIAMOND_DUST, accent: ACCENT.Stairs, lining: { panel: HR + 'hr_metal_wall_003.vmat', panelTint: OFF_WHITE } },
+    floor: MAT.deckGrey, accent: ACCENT.Stairs, lining: { panel: MAT.bulkhead } },
   { name: 'Stairwell (upper)', mins: [-266, -578, -150], maxs: [42, -272, 100],
-    floor: DIAMOND_DUST, accent: ACCENT.Stairs, lining: { panel: HR + 'hr_metal_wall_003.vmat', panelTint: OFF_WHITE } },
+    floor: MAT.deckGrey, accent: ACCENT.Stairs, lining: { panel: MAT.bulkhead } },
   // Inside its own walls only (its south wall at y -110 faces the outdoor deck).
   { name: 'SideHall', mins: [-120, -100, -150], maxs: [635, 395, 40],
     floor: HR + 'hr_metal_floor_003.vmat', accent: ACCENT.SideHall, lining: { panel: HR + 'hr_metal_panel_002.vmat', panelTint: OFF_WHITE } },
@@ -71,7 +77,7 @@ export const AREAS = [
 const inBox = (p, b) => p[0] > b.mins[0] && p[0] < b.maxs[0] && p[1] > b.mins[1] && p[1] < b.maxs[1] && p[2] > b.mins[2] && p[2] < b.maxs[2];
 export const areaAt = (p) => AREAS.find((a) => inBox(p, a));
 // Rooms brought to final quality (trim.mjs, whole columns, their own lights and prop groups). The rest follow Middle's review.
-export const FINISHED = ['Middle', 'Basement', 'BackHall', 'LongHall'];
+export const FINISHED = ['Middle', 'Basement', 'BackHall', 'LongHall', 'Ramp', 'Stairwell (lower)', 'Stairwell (upper)'];
 export const area = (name) => AREAS.find((a) => a.name === name);
 
 // Topside buildings: each deckhouse module clad in its own muted colour, weathered as on a real platform, so a player
