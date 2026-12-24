@@ -16,7 +16,7 @@ The mode should run on many maps. **The first map is not decided.** In order:
 2. **Settle how it is published**: the author's permission for a combined map, or an item holding only the mode. Test that the
    second works with a Workshop map, and solve the clash of sound event files (mode.md, "Still open").
 3. **Attach the mode to that map**: entity file and settings in `maps/<map name>/`.
-4. **Play it with people.** Bots don't play the VIP. Watch the share of CT wins (aim: 45-55 %), the round time (start at 2:30),
+4. **Play it with people.** Bots play the objective, but say nothing about balance. Watch the share of CT wins (aim: 45-55 %), the round time (start at 2:30),
    the Ts' starts and the place of the escape.
 5. **Publish**, once the owner approves. The upload is theirs.
 6. **More maps**, by the same steps.
@@ -71,7 +71,8 @@ call. The last state with the map, unfinished rooms included, is commit `e14caed
   buys per team cleanly. Balance comes from the map and from where the Ts start.
 - **The VIP's money is held for the round** (owner, 2026-12-18): CS2 can't block buying per player.
 - **The VIP can't pick up weapons** (owner, 2026-12-19), done with the weapon's own pickup toggle.
-- **No custom bot VIP** (owner, 2026-12-19): it means replacing every bot's behaviour tree. A human CT is VIP first.
+- **Bots play the objective** (owner, 2026-12-24, after Rush's example). This replaces "no custom bot VIP" of 2026-12-19, which rested
+  on the belief that one tree for all bots can't give them different goals; it can. A human CT is still VIP first.
 - **HUD text is CS2's own translated strings** (owner, 2026-12-19): addons can't ship translations.
 - **The HUD looks like Valve's Rush** (owner, 2026-12-22): its left tab, message box and centre panel. Its room pictures are left
   out: this mode has no rooms to show. The tab's icon is CS2's running figure (`rescue`).

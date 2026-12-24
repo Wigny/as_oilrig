@@ -49,8 +49,12 @@ round end
   (decisions.md, 2026-12-22).
 - **Helicopter** (`helicopter.ts`): plays `landing` at round start and `takeoff` on the escape. The landing takes 11.4 s, so
   a freeze time of 15 s has it down before anyone arrives. Its clips are marked as looping in the model, so the script plays them once.
-- **Bots.** No custom VIP behaviour: CS2's only hook (`mp_bot_ai_bt`) replaces the behaviour tree of every bot, in an
-  undocumented, changing format. Revisit only if Valve documents per-bot trees or exposes bot goals to cs_script.
+- **Bots** play the objective (`bots.ts` and `addon/scripts/ai/assassination/bt_default.kv3`). A bot VIP runs to `vip_escape`, the
+  other CT bots stay with the VIP, bot or human. The Ts wait around their starts, go to where one of them last saw the VIP, and to the
+  helicopter when they lose it for 6 s or have not seen it 40 s into the round. As in Valve's Rush, the script sets
+  `mp_bot_ai_bt`, and the tree walks to named entities; the script moves two markers, `assassination_bot_escort` and
+  `assassination_bot_hunt`. One tree serves all bots: it reads `TeamName`, and knows the VIP as the CT with no money, so a bot
+  VIP's kill rewards are held too. Senses, fighting and skill are CS2's own files, loaded by path, so a CS2 update can change them.
 - **Console.** None for players or servers. `vip_status` (cheat command, test servers) prints the mode's state.
 
 ## HUD
@@ -119,7 +123,10 @@ CS2 runs the file when the map loads. Running it again by hand loads the entitie
 entity file with `priority` -5: lower numbers are used first, so the map's own starts are left alone and unused. Each new place
 also needs a `func_buyzone` with `teamnum` 2.
 
+The Ts' bots patrol the starts named `vip_t_spawn`, or all of the map's T starts when none has that name.
+
 **Still open**
+- **Bots.** Whether a published Workshop item carries the behaviour file (`.kv3`, not compiled) is not tested.
 - **Sound events.** CS2 loads one `soundevents_addon.vsndevts` per addon, and many maps ship their own. In a combined addon
   `npm run deploy` adds the mode's events to the map's file (as text) and keeps the map's own. An item holding only the
   mode has no such way: the script can't load a second file (see the API findings), and CS2's stock helicopter events
@@ -146,6 +153,7 @@ Re-run after a CS2 update that touches cs_script.
 | Team money | `AddTeamMoney(team, NONE, n)` prints a neutral line; stock reasons print stock text |
 | Custom convars | Don't exist (`GetConvarNumber('vip_test')` → unknown) |
 | A second sound event file | `Instance.Precache` takes `.vmdl`, `.vpcf`, `.vsnd`; it refuses `.vsndevts`, `.vrman`, `.vdata`, and a particle or model drops a reference to one (2026-12-24) |
+| Bot goals | No script call steers a bot. A behaviour tree can: `action_move_to` takes a named entity, `condition_is_equal` reads `TeamName` and `AccountBalance`. A bot looks for enemies again only when its action ends, so walks are cut into half-second pieces. `action_buy` fails when nothing is bought. `condition_distance_less` takes no entity name (2026-12-24) |
 | Save data | `SetSaveData` keeps a string across rounds in a session |
 | Messages | `game_text`, `env_hudhint` show nothing (and `Entities.Spawn` refuses them) → HUD via `custom_hud_layout` |
 | Damage hook | `OnModifyPlayerDamage` sees damage type flags and can change damage |
@@ -202,6 +210,6 @@ Until 2026-12-23 on the test map `vip_lab` and on the old as_oilrig remake (1 hu
   text, not listened to).
 - Not yet: the whole walk to the escape on an attached map, matches with several people, the HUD running in more languages (the
   texts' lengths are checked in all 29).
-- Not possible: bots playing the objective. A bot VIP wanders like any CT bot (watched for a whole round: it never
-  went toward the escape). cs_script has no call that moves or steers a bot (only `IsBot`, `OnBotControl`), and
-  the console's bot movement commands are cheats. Bots defend and hunt as usual; a human CT is picked as VIP first.
+- Bots with the objective, on 2026-12-24 on the Wild copy, at 4 times normal speed: 13 rounds of 5v5, 11 escapes on foot and 2
+  assassinations, the VIP never stuck. In 12 more round starts the VIP set off each time, with $800, $8000 and $16000. CT bots
+  came to a human VIP. On the next map (Dust II) `mp_bot_ai_bt` was empty again. Not a measure of balance.

@@ -2,6 +2,7 @@
 //   - bundled scripts dist/*.js -> maps/scripts/assassination/*.js (-> .vjs_c)
 //   - every file under ../addon -> same path in the addon content folder; layouts, styles, materials, models
 //     and sound events are compiled
+//   - bot behaviour (*.kv3), which CS2 reads as text: also copied into the game folder
 //   - 1.6's radio call "Protect the VIP, team", copied from the local CS 1.6 (Valve's recording: never committed)
 //   node tools/deploy.mjs [name ...]      (default: every dist/*.js; addon files always)
 // Each dist/<name>.js becomes content/csgo_addons/<addon>/maps/scripts/assassination/<name>.js, which a point_script
@@ -84,6 +85,11 @@ for (const f of walk(addonSrc)) {
       process.exit(1);
     } else copyFileSync(f, d);
   } else copyFileSync(f, d);
+  if (f.endsWith('.kv3')) {
+    const g = join(cs2, 'game/csgo_addons', ADDON, relative(addonSrc, f));
+    mkdirSync(dirname(g), { recursive: true });
+    copyFileSync(f, g);
+  }
   if (/\.(xml|css|vmat|vmdl|vsndevts)$/.test(f)) targets.push(d);   // images and includes are resolved by the compiler
   console.log(`copied: ${relative(addonSrc, f).replaceAll('\\', '/')}`);
 }

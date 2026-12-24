@@ -10,6 +10,7 @@ import { RULES } from './rules';
 import { vipMayHold } from './weapons';
 import * as hud from './hud';
 import * as helicopter from './helicopter';
+import * as bots from './bots';
 
 const log = (msg: string): void => Instance.Msg(`${TAG} ${msg}`);
 
@@ -141,8 +142,8 @@ async function dressVip(p: CSPlayerPawn): Promise<void> {
 }
 
 /**
- * Random CT, avoiding last round's VIP when someone else can take the role. Humans come first: bots can't be taught
- * to escort-and-wait without replacing the whole bot AI (docs/decisions.md), so a bot is VIP only when no human CT is.
+ * Random CT, avoiding last round's VIP when someone else can take the role. Humans come first:
+ * a bot is VIP only when no human CT is.
  */
 function pickVip(): CSPlayerController | undefined {
   const alive = controllersOf(TEAM_CT).filter((c) => livingPawn(c));
@@ -178,6 +179,16 @@ function holdVipMoney(c: CSPlayerController): void {
   log(`holding ${amount} of the VIP's money; now ${c.GetMoneySpendableNow()}`);
 }
 
+/** Bots know the VIP as the CT without money (bots.ts), so what a bot VIP earns by a kill is held as well. */
+function holdBotVipEarnings(): void {
+  const c = vipController();
+  if (!heldMoney || !c?.IsBot()) return;
+  const earned = c.GetMoneySpendableNow();
+  if (earned <= 0) return;
+  c.AddMoneySpendableNow(-earned);
+  heldMoney.amount += earned;
+}
+
 function releaseVipMoney(): void {
   if (!heldMoney) return;
   const c = Instance.GetPlayerController(heldMoney.slot);
@@ -211,7 +222,7 @@ function connectEscape(): void {
 }
 
 // ---- events --------------------------------------------------------------------------------------------------------
-Instance.OnActivate(() => { precacheModel(); log('vip_mode: activated'); });
+Instance.OnActivate(() => { precacheModel(); bots.useTree(); log('vip_mode: activated'); });
 
 // Fires before every round's cleanup and respawns (also on mp_restartgame, which has no round end).
 // The VIP role ends here, so last round's VIP respawns as a normal CT (not re-equipped, spawn pistol kept),
@@ -255,6 +266,7 @@ Instance.OnRoundStart(() => {
     log('no CT alive: no VIP this round');
   }
   announceRoles();
+  bots.roundStart(vipPawn());
   Instance.SetNextThink(Instance.GetGameTime() + THINK_SECONDS);
 });
 
@@ -273,6 +285,8 @@ function reopenWeapons(): void {
   }
 }
 
+const distancesFrom = (vip: CSPlayerPawn, team: number) => controllersOf(team).flatMap((c) => livingPawn(c) ?? [])
+  .filter((p) => p !== vip).map((p) => Math.round(distance(p.GetAbsOrigin(), vip.GetAbsOrigin()))).join(',');
 function distance(a: Vector, b: Vector): number { return Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z); }
 
 Instance.OnRoundEnd(({ winningTeam, reason }) => {
@@ -356,6 +370,8 @@ function roundTimeIsUp(): boolean {
 Instance.SetThink(() => {
   if (isLive() && !GameRules.IsFreezePeriod()) {
     callProtectVip();
+    holdBotVipEarnings();
+    bots.think(vipPawn(), controllersOf(TEAM_T).flatMap((c) => livingPawn(c) ?? []));
     if (roundTimeIsUp()) endRound('timeout');
   }
   reopenWeapons();
@@ -366,7 +382,8 @@ Instance.SetThink(() => {
 Console.RegisterCheatCommand('vip_status', () => {
   log(`live=${isLive()} roundOver=${roundOver} vip=${vipController()?.GetPlayerName() ?? 'none'} slot=${vipSlot} ` +
       `remaining=${GameRules.GetRoundRemainingTime().toFixed(1)} escape_zones=${Entities.FindByName(ENT.escape).length}` +
-      (vipPawn() ? ` vip_pos=${[vipPawn()!.GetAbsOrigin().x, vipPawn()!.GetAbsOrigin().y, vipPawn()!.GetAbsOrigin().z].map(Math.round).join(' ')}` : ''));
+      (vipPawn() ? ` vip_pos=${[vipPawn()!.GetAbsOrigin().x, vipPawn()!.GetAbsOrigin().y, vipPawn()!.GetAbsOrigin().z].map(Math.round).join(' ')}` +
+        ` from_vip: ct=${distancesFrom(vipPawn()!, TEAM_CT)} t=${distancesFrom(vipPawn()!, TEAM_T)}` : ''));
 });
 
 log('vip_mode: loaded');

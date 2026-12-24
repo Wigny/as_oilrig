@@ -10,7 +10,7 @@ failed, so that it is not tried the same way again. The short rules are in [CLAU
   composition, a reason for each object, or restraint. More rules made the map more consistent, not better.
 - **Judge its own visual work.** Claude passed rooms where the owner saw problems at once. It works from still pictures at
   chosen spots and misses what a player meets while walking: flicker, scale, clutter, a room with no purpose.
-- **Feel how a map plays.** Bots do not escort the VIP or go for the helicopter, and computed route times are not
+- **Feel how a map plays.** Bots go for the objective but don't plan or take sides of a route as people do, and computed route times are not
   fights. Balance and fun need people.
 - **See Valve's quality gap clearly.** Claude compared its rooms with Nuke and Vertigo, fixed what it noticed, and still
   did not notice how far off the whole was.
