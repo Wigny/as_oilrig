@@ -27,7 +27,11 @@ The mode should run on many maps. **The first map is not decided.** In order:
 |---|---|
 | Alpine (Workshop 3221491619, by Lukyvald), hostage | The mode works. Helicopter on the hotel's forecourt, Ts moved to the lobby and the spa, about 5700 units to cross. Awaits the owner's verdict |
 | Wrecked (Workshop 3433040330), bomb | The mode works. Picked for its look; its escape was in the Ts' start. Dropped |
-| Agency (Workshop 3339983232), hostage | Only its layout was looked at. The next candidate if Alpine is refused |
+| Agency (Workshop 3339983232), hostage | Seen in game, mode not attached. The Ts' side is all indoors; the only open sky is the CTs' terrace, so the sides would have to swap |
+| Insertion2 (Workshop 3236615060), hostage | Seen in game, mode not attached. Its rescue zone is a lot with two parked helicopters; its CTs pick their insertion point, which the mode would replace |
+| Wild (Workshop 3300443462), hostage | The mode works (2026-12-24: escape by command, two and a half bot rounds). Helicopter in the Ts' cliff-top clearing, Ts moved to ten of the map's own deathmatch starts in the middle, CTs in their caves about 4900 units away. Awaits the owner's verdict |
+| Matinee (Workshop 3643838992), hostage | Seen in game, mode not attached. The Ts' side is indoors, no place for the helicopter |
+| Raid (Workshop 3494981432), hostage | Seen in game, mode not attached. The Ts start in a garage beside a yard; the author calls parts of its art uneven |
 
 **Not tested, needs other people or settings:** the HUD running in other languages (the length of its texts was checked in all 29).
 
