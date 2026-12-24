@@ -9,10 +9,6 @@ by a small file of entities, so the map itself is not edited.
 **Status:** in development, not published. The mode works in game. The first map is not chosen yet: see
 [the plan](docs/decisions.md#plan).
 
-This repository was `as_oilrig` until 2026-12-24: a remake of the CS 1.6 map with this mode in it. The map was dropped and
-the mode kept. [Why](docs/decisions.md#why-the-map-was-dropped), and [what went wrong](docs/lessons.md). The map's last
-state is commit `e14caed`.
-
 ## Documents
 
 | File | What it holds |
