@@ -45,6 +45,7 @@ const M = {
   crate: 'models/generic/crate_wooden_01/crate_wooden_01_a.vmdl',
   crateLow: 'models/generic/crate_wooden_01/crate_wooden_01_b.vmdl',
   lockers: N + 'nuke_locker/nuke_lockers_row.vmdl',
+  snacks: N + 'nuke_vending_machine/nuke_snack_machine.vmdl',
   clock: N + 'nuke_clock/nuke_clock.vmdl',
   firstAid: N + 'signs/sign_first_aid_001.vmdl',
   buttons: N + 'control_room_displays/control_room_buttons_6x6.vmdl',
@@ -58,6 +59,7 @@ const M = {
 // nothing under it is checked (collision with everything else still is).
 const FLOOR = -656;
 const DECK = -144;   // the main deck
+const HALL = -8;     // SideHall's upper floor
 export const SCENES = {
   // Middle: where the elevator is run from: a seat at the control board and its display, the log on the wall.
   'Middle operator station': [
@@ -98,6 +100,14 @@ export const SCENES = {
     [M.lockers, 34, -636, FLOOR, 180],
     [M.clock, 45, -748, FLOOR + 102, 180, true],
     [M.firstAid, 45, -782, FLOOR + 74, 180, true],
+  ],
+  // SideHall: the crew's corner at the hall's west end: the snack machine and their lockers, the clock and first aid.
+  'SideHall crew corner': [
+    [M.snacks, -109, -42, HALL, 0],
+    [M.lockers, -98, 28, HALL, 0],
+    [M.lockers, -98, 93, HALL, 0],
+    [M.clock, -30, -93, HALL + 88, 90, true],
+    [M.firstAid, 8, -93, HALL + 72, 90, true],
   ],
   // Crew quarters: the changing corner by the lockers: a shirt hung on a locker, a cool box, mugs and a radio on the
   // bench.

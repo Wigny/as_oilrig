@@ -12,16 +12,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { MAT } from './materials.mjs';
 import { ACCENT } from './palettes.mjs';
+import { within } from './slopes.mjs';
 
 const M = {
   hull: MAT.hullPanel,
-  panel: MAT.wallPanel,
+  panel: MAT.bulkhead,
   band: MAT.wallBand,
   beam: MAT.structural,
   steelDark: MAT.galvanised,
 };
-const PIPE = 'models/props/de_nuke/hr_nuke/metal_pipe_001/';
-const LIGHT = 'models/props/de_nuke/hr_nuke/nuke_light_fixture/';
 const VISUAL = { physicsType: 'none' };
 const NOSOLID = { solid: 0 };
 const ops = [];
@@ -55,10 +54,10 @@ for (const [x, y, spans] of COLUMNS) {
 }
 // The north-east column ran into the north wall (y 384..400): fill that back.
 box('ct north wall at the NE column', [592, 384, -372], [624, 400, -144], M.hull);
-// The thin rails: on the deck edge over the ramp, by the ladder hole, along the north ramp's wall (replaced below).
-REGIONS.push({ name: 'ct deck edge rail', mins: [379, -40, -390], maxs: [385, 390, -335] });
-REGIONS.push({ name: 'ct ladder hole rail', mins: [-113, 318, -346], maxs: [-38, 326, -338] });
-REGIONS.push({ name: 'ct ramp wall rail', mins: [90, 351, -660], maxs: [594, 357, -466] });
+// The original's thin rails stay as collision, not drawn, under our tube rails (middle_steel.py, part ct_rails): on the deck's edge
+// over the ramp, by the ladder hole, along the ramp's open side.
+const RAILS = [[[379, -40, -390], [385, 390, -335]], [[-113, 318, -346], [-38, 326, -338]], [[90, 351, -660], [594, 357, -466]]];
+const ROOM = [[-130, -258, -673], [645, 402, -157]];
 
 // ---- 2. Linings: lower band (3 thick, 48 high) and panels above (2 thick), solid and flush; openings kept ----
 // [name, normal axis (0 = x, 1 = y), plane, inward sign, from, to, z0, z1, openings [[u0, u1, z0, z1]]]
@@ -76,14 +75,19 @@ const FACES = [
   ['deck strip wall', 1, -112, +1, -80, 592, DECK, UP_TOP, [[-80, -16, DECK, -296], [128, 384, -272, UP_TOP], [528, 592, DECK, -296]]],
   ['deck north', 1, 384, -1, 232, 336, DECK, UP_TOP, []],
   ['landing north', 1, 384, -1, 368, 592, -512, UP_TOP, []],
+  // The outer wall over the high block and the landing: drawn only, as the original's wall is there.
+  ['deck east', 0, 624, -1, -80, 208, DECK, UP_TOP, [], VISUAL],
+  ['landing east', 0, 624, -1, 208, 352, -512, UP_TOP, [], VISUAL],
 ];
-const faceBox = (name, ax, plane, dir, a, b, depth, z0, z1, mat) => {
+const faceBox = (name, ax, plane, dir, a, b, depth, z0, z1, mat, options) => {
   if (b - a < 1 || z1 - z0 < 1) return;
   const p0 = dir > 0 ? plane : plane - depth, p1 = dir > 0 ? plane + depth : plane;
-  if (ax === 0) box(name, [p0, a, z0], [p1, b, z1], mat);
-  else box(name, [a, p0, z0], [b, p1, z1], mat);
+  if (ax === 0) box(name, [p0, a, z0], [p1, b, z1], mat, options);
+  else box(name, [a, p0, z0], [b, p1, z1], mat, options);
 };
-for (const [name, ax, plane, dir, from, to, z0, z1, holes] of FACES) {
+// Named as the other rooms' linings: trim.mjs and bulkhead.mjs finish them alike.
+const name = 'lining CTSpawn';
+for (const [, ax, plane, dir, from, to, z0, z1, holes, options] of FACES) {
   // Cut the face into strips at every opening's edge; in each strip, line the heights no opening covers.
   const cuts = [...new Set([from, to, ...holes.flatMap(([u0, u1]) => [u0, u1])])].filter((u) => u >= from && u <= to).sort((p, q) => p - q);
   for (let i = 0; i + 1 < cuts.length; i++) {
@@ -95,41 +99,15 @@ for (const [name, ax, plane, dir, from, to, z0, z1, holes] of FACES) {
     if (z < z1) free.push([z, z1]);
     for (const [f0, f1] of free) {
       const top = z0 + BAND_H;
-      if (f0 < top) faceBox(`${name} band`, ax, plane, dir, a, b, BAND, f0, Math.min(f1, top - STRIPE), M.band);
-      if (f0 < top && f1 > top - STRIPE) faceBox(`${name} stripe`, ax, plane, dir, a, b, BAND, Math.max(f0, top - STRIPE), Math.min(f1, top), ACCENT.CtSpawn);
-      if (f1 > top) faceBox(`${name} panels`, ax, plane, dir, a, b, LINE, Math.max(f0, top), f1, M.panel);
+      if (f0 < top) faceBox(name, ax, plane, dir, a, b, BAND, f0, Math.min(f1, top - STRIPE), M.band, options);
+      if (f0 < top && f1 > top - STRIPE) faceBox(name, ax, plane, dir, a, b, BAND, Math.max(f0, top - STRIPE), Math.min(f1, top), ACCENT.CtSpawn, options);
+      if (f1 > top) faceBox(name, ax, plane, dir, a, b, LINE, Math.max(f0, top), f1, M.panel, options);
     }
   }
 }
 
-// ---- 3. Railings: Vertigo's steel railing along the deck edge over the ramp (solid, a guard as the original's
-// rail was), and a plain steel rail on the ladder hole's north side (the ladder's exits stay open: east and south) ----
-for (const y of [34, 162, 290]) model('models/props/de_vertigo/railingstraight_128.vmdl', [382, y, DECK], [0, 90, 0]);
-for (const x of [-108, -74, -42]) box('ct hole rail post', [x, 318, DECK], [x + 2, 320, DECK + 42], M.steelDark);
-box('ct hole rail', [-110, 318, DECK + 38], [-40, 320, DECK + 42], M.steelDark);
-box('ct hole rail mid', [-110, 318, DECK + 20], [-40, 320, DECK + 22], M.steelDark);
-// The ramp's wall handrail: a steel pipe on brackets, following the north ramp and the landing (visual).
-{
-  const y = 384 - LINE - 4, h = 36;
-  const segs = [[[96, LF], [338, -528]], [[338, -528], [368, -512]], [[368, -512], [592, -512]]];
-  for (const [[xa, za], [xb, zb]] of segs) {
-    // A thin bar in the x-z plane (prism along y: polygon points are [z, x]).
-    ops.push({ op: 'add_mesh', name: 'ct ramp handrail', shape: { shape: 'prism', axis: 'y', z0: y - 1.5, z1: y + 1.5,
-      polygon: [[za + h - 1.5, xa], [zb + h - 1.5, xb], [zb + h + 1.5, xb], [za + h + 1.5, xa]] }, material: M.steelDark, options: VISUAL });
-  }
-  for (const [x, z] of [[120, LF + 13], [260, -581], [460, -512], [560, -512]]) box('ct handrail bracket', [x - 1, y, z + h - 1], [x + 1, 384 - LINE, z + h + 1], M.steelDark, VISUAL);
-}
-
-// ---- 4. Lights: fluorescent fittings under the deck's ceiling, caged bell lights under the deck in the hold ----
-for (const [x, y] of [[40, 0], [40, 220], [250, 0], [250, 220], [500, -90]]) {
-  model(`${LIGHT}nuke_fluorescent_light_64.vmdl`, [x, y, -168], [0, 0, 0], false);
-  ops.push({ op: 'add_light', kind: 'ceiling', origin: [x, y, -180], temperature: 4800, brightness: 1800, range: 380, model: false });
-}
-for (const [x, y, top] of [[40, -100, -400], [40, 200, -400], [250, -100, -400], [250, 100, -400], [500, -170, -528], [480, 280, -528]]) {
-  model(`${LIGHT}nuke_bell_light_cable16.vmdl`, [x, y, top - 16], [0, 0, 0], false);
-  model(`${LIGHT}nuke_bell_light.vmdl`, [x, y, top - 16], [0, 0, 0], false);
-  ops.push({ op: 'add_light', kind: 'ceiling', origin: [x, y, top - 50], temperature: 4300, brightness: 2400, range: 340, model: false });
-}
+// ---- 3. Rails and the drinking water line (drawn only; lights: lamps.mjs) ----
+for (const [part, origin] of [['rails', [240, 160, -384]], ['pipes', [130, -243, -462]]]) model(`models/mcp/rig_ct_${part}/rig_ct_${part}.vmdl`, origin, [0, 0, 0], false);
 
 // ---- 5. Furniture (clear of the 15 CT spawns at -372 and -640, and of every doorway) ----
 // Deck: two locker cabinets on the west wall, one between the north columns; a mess table with four chairs in the
@@ -158,22 +136,11 @@ for (const [nm, ax, plane, dir, a, b] of [['vent housing south', 1, 312, -1, -32
 for (const x of [20, 90, 150]) box('vent housing rib', [x - 3, 306, DECK + BAND_H], [x + 3, 310, -236], M.steelDark, VISUAL);
 model('models/props/de_nuke/hr_nuke/signs/sign_fire_extinguisher_001.vmdl', [175, 308.8, DECK + 70], [0, -90, 0], false);
 
-// ---- 6. Pipes under the deck along the hold's south wall, over the Basement door (visual) ----
-{
-  const y = -256 + BAND + 10, z = -462;
-  let x = -76;
-  for (const len of [256, 128, 32]) { model(`${PIPE}metal_pipe_001b_straight_${len}.vmdl`, [x, y, z], [0, 0, 0], false); x += len; }
-  model(`${PIPE}metal_pipe_001b_valve.vmdl`, [250, y, z], [0, 0, 0], false);
-  for (const xx of [-40, 100, 220, 320]) model(`${PIPE}metal_pipe_001b_wall_support.vmdl`, [xx, -256 + BAND, z + 8], [0, 0, 0], false);
-}
-
 // ---- 7. Wear (stock decals, one per plane) ----
 const decal = (material, origin, normal, size) => ops.push({ op: 'add_decal', material, origin, normal, size });
 const D = {
   leak: MAT.decalLeak,
   stain: MAT.decalWallStain,
-  floor: MAT.decalFloorDirt,
-  dark: MAT.decalOil,
 };
 decal(D.stain, [-112 + LINE, 200, DECK + 100], [1, 0, 0], [80, 70]);
 decal(D.stain, [60, -112 + LINE, DECK + 110], [0, 1, 0], [70, 60]);
@@ -181,11 +148,22 @@ decal(D.stain, [500, 384 - LINE, -512 + 150], [0, -1, 0], [80, 80]);
 decal(D.leak, [-112 + LINE, 300, LF + 110], [1, 0, 0], [28, 60]);
 decal(D.leak, [100, -256 + LINE, LF + 130], [0, 1, 0], [28, 60]);
 decal(D.leak, [624 - LINE, 100, LF + 70], [-1, 0, 0], [28, 50]);
-for (const [x, y, s] of [[-60, -180, 96], [450, -150, 110], [500, 260, 90], [40, 300, 80]]) decal(D.floor, [x, y, LF], [0, 0, 1], [s, s]);
-for (const [x, y, s] of [[300, 250, 90], [-60, 0, 80], [460, -100, 70]]) decal(D.floor, [x, y, DECK], [0, 0, 1], [s, s]);
-decal(D.dark, [80, 20, LF], [0, 0, 1], [64, 48]);
-
 export function write(outDir) {
   fs.writeFileSync(path.join(outDir, 'args_ctspawn.json'), JSON.stringify({ package: 'ctspawn', needs: [], operations: ops }));
   return ops.length;
+}
+
+// After the original's cells are written: its rails hidden, its caution-striped and plated edges painted.
+export function finish(outDir) {
+  const file = path.join(outDir, 'args_original0.json'), pkg = JSON.parse(fs.readFileSync(file, 'utf8'));
+  let bars = 0, edges = 0;
+  for (const o of pkg.operations) {
+    const v = /^ref worldspawn/.test(o.name || '') && o.shape?.vertices;
+    if (!v || !within(v, ROOM)) continue;
+    if (RAILS.some((r) => within(v, r))) { bars++; for (const f of o.shape.faces) { f.material = MAT.invisible; delete f.uv; } if (o.material) o.material = MAT.invisible; continue; }
+    for (const f of o.shape.faces) if ([MAT.hazardStripe, MAT.deckPlate].includes(f.material)) { edges++; f.material = MAT.structural; delete f.uv; }
+  }
+  if (bars < 8) throw new Error(`ctspawn: ${bars} rail cells, not 8 or more`);
+  fs.writeFileSync(file, JSON.stringify(pkg));
+  return `${bars} rail cells hidden, ${edges} edges painted`;
 }

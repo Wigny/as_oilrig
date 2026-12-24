@@ -11,7 +11,7 @@ for (const f of fs.readdirSync(dir).filter((x) => /^args_(basement|halls)\.json$
     if (o.op !== 'add_mesh' || !/lining/.test(o.name || '')) continue;
     const { mins, maxs } = o.shape, ax = maxs[0] - mins[0] <= 3 ? 0 : 1;
     // The wall's plane is the side the 2 deep panels and 3 deep bands share; either side may be it.
-    pieces.push({ look: o.name.startsWith('lining ') ? o.name : f, ax, sides: [mins[ax], maxs[ax]], u: [mins[1 - ax], maxs[1 - ax]], z: [mins[2], maxs[2]] });
+    pieces.push({ look: o.name.startsWith('lining ') ? o.name.replace(' (flight)', '') : f, ax, sides: [mins[ax], maxs[ax]], u: [mins[1 - ax], maxs[1 - ax]], z: [mins[2], maxs[2]] });
   }
 const common = (a, b) => Math.min(a[1], b[1]) - Math.max(a[0], b[0]);
 const touch = (a, b) => Math.abs(a[1] - b[0]) < 0.6 || Math.abs(b[1] - a[0]) < 0.6;

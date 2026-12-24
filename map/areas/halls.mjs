@@ -10,6 +10,7 @@ import { columns } from './ownership.mjs';
 import { area, AREAS, FINISHED, zoneStripes } from './palettes.mjs';
 import { clearRamp } from './longhall.mjs';
 import { clearSteps } from './ramp.mjs';
+import { clearStair } from './sidehall.mjs';
 
 export const REGIONS = [];
 export const BOXES = [
@@ -21,7 +22,7 @@ export const BOXES = [
   // The upper Stairwell: the tower room above the main deck, inside its walls.
   { name: 'Stairwell (upper)', mins: [-266, -578, -150], maxs: [42, -272, 100] },
   // SideHall: inside its own walls only (the south wall at y -110 faces the outdoor deck, so the box starts at -100).
-  { name: 'SideHall', mins: [-120, -100, -150], maxs: [635, 395, 40] },
+  { name: 'SideHall', mins: [-120, -100, -150], maxs: [635, 395, 114] },
 ].map((b) => ({ ...b, palette: area(b.name).palette }));
 
 // Equipment against walls and in corners, clearances measured on the cells (dev: probe floor and walls first).
@@ -48,6 +49,7 @@ export function write(outDir, { cellsPath, carved, skip, hand, owner }) {
   footWalls(ops, cells, { mins: [-112.1, -256.1, -373], maxs: [624.1, -127.9, -283], from: -372, floor: -384, name: 'LongHall', palette: area('LongHall').palette });
   clearRamp(ops);
   clearSteps(ops);
+  clearStair(ops);
   zoneStripes(ops);
   for (const [model, origin, yaw] of EQUIPMENT) ops.push({ op: 'add_model', model, origin, angles: [0, yaw, 0] });
   fs.writeFileSync(path.join(outDir, 'args_halls.json'), JSON.stringify({ package: 'halls', needs: [], operations: ops }));

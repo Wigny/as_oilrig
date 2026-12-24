@@ -36,6 +36,11 @@ export const AREAS = [
   { ...LONGHALL, mins: [624, -262, -262], maxs: [880, -112, -153] },
   { ...LONGHALL, mins: [-260, -258, -288], maxs: [624, -112, -150] },
   { ...LONGHALL, mins: [-404, -440, -288], maxs: [-241, -112, -150] },
+  // CT spawn (ctspawn.mjs): the hold, then the deck over it as far as the LongHall's opening.
+  { name: 'CTSpawn', mins: [-116, -258, -660], maxs: [628, 388, -402],
+    floor: MAT.deckGrey, accent: ACCENT.CtSpawn, lining: { panel: MAT.bulkhead } },
+  { name: 'CTSpawn', mins: [-116, -114, -402], maxs: [628, 388, -153],
+    floor: MAT.deckGrey, accent: ACCENT.CtSpawn, lining: { panel: MAT.bulkhead } },
   // The south corridor between its own two walls (y -1344 and -1208), before Middle's box, which reaches into it; and its tall east end.
   { ...BACKHALL, mins: [-600, -1352, -780], maxs: [66, -1200, -500] },
   { ...BACKHALL, mins: [66, -1352, -780], maxs: [900, -1012, -370] },
@@ -68,8 +73,8 @@ export const AREAS = [
   { name: 'Stairwell (upper)', mins: [-266, -578, -150], maxs: [42, -272, 100],
     floor: MAT.deckGrey, accent: ACCENT.Stairs, lining: { panel: MAT.bulkhead } },
   // Inside its own walls only (its south wall at y -110 faces the outdoor deck).
-  { name: 'SideHall', mins: [-120, -100, -150], maxs: [635, 395, 40],
-    floor: HR + 'hr_metal_floor_003.vmat', accent: ACCENT.SideHall, lining: { panel: HR + 'hr_metal_panel_002.vmat', panelTint: OFF_WHITE } },
+  { name: 'SideHall', mins: [-120, -100, -150], maxs: [635, 395, 114],
+    floor: MAT.deckGrey, accent: ACCENT.SideHall, lining: { panel: MAT.bulkhead } },
   // The lower deck's other rooms, east and west of the hall.
   { ...BASEMENT, mins: [-110, -1140, -700], maxs: [1390, -140, -380] },
 ].map((a) => ({ ceiling: CEILING, walls: MAT.wallBare, ...a, blend: true, palette: { ...a.lining, band: MAT.wallBand, stripe: a.accent, blend: true } }));
@@ -77,7 +82,7 @@ export const AREAS = [
 const inBox = (p, b) => p[0] > b.mins[0] && p[0] < b.maxs[0] && p[1] > b.mins[1] && p[1] < b.maxs[1] && p[2] > b.mins[2] && p[2] < b.maxs[2];
 export const areaAt = (p) => AREAS.find((a) => inBox(p, a));
 // Rooms brought to final quality (trim.mjs, whole columns, their own lights and prop groups). The rest follow Middle's review.
-export const FINISHED = ['Middle', 'Basement', 'BackHall', 'LongHall', 'Ramp', 'Stairwell (lower)', 'Stairwell (upper)'];
+export const FINISHED = ['Middle', 'Basement', 'BackHall', 'LongHall', 'Ramp', 'Stairwell (lower)', 'Stairwell (upper)', 'SideHall', 'CTSpawn'];
 export const area = (name) => AREAS.find((a) => a.name === name);
 
 // Topside buildings: each deckhouse module clad in its own muted colour, weathered as on a real platform, so a player

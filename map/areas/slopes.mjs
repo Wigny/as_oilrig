@@ -4,12 +4,36 @@
 import { MAT } from './materials.mjs';
 
 const BAND = 48, STRIPE = 6, VISUAL = { physicsType: 'none' };
+export const within = (v, [lo, hi]) => v.every((p) => p.every((x, k) => x >= lo[k] && x <= hi[k]));
+export const points = (o) => o.shape.vertices || [o.shape.mins, o.shape.maxs];
 export const on = (line, u) => {
   if (typeof line === 'number') return line;
   let i = 1; while (i < line.length - 1 && u > line[i][0]) i++;
   const [[a, za], [b, zb]] = [line[i - 1], line[i]];
   return za + ((zb - za) * (u - a)) / (b - a);
 };
+
+// The linings take every step for a floor: their bands climb in squares. Those over a flight turn into plain panel, and dressWall
+// draws the band whole. walls: [axis, sign, plane, line]; returns how many it turned.
+export function flatten(ops, area, walls) {
+  let n = 0;
+  for (const o of ops) {
+    if (o.name !== `lining ${area}`) continue;
+    const { mins: a, maxs: b } = o.shape;
+    for (const [ax, sign, plane, line] of walls) {
+      const u = (a[1 - ax] + b[1 - ax]) / 2;
+      if (b[ax] - a[ax] > 3 || Math.abs((sign > 0 ? a[ax] : b[ax]) - plane) > 0.01 || u < line[0][0] || u > line[line.length - 1][0] || b[2] < on(line, u) + 1) continue;
+      o.name += ' (flight)';   // bulkhead.mjs leaves it: dressWall draws its ribs
+      if (!(o.material === MAT.wallBand || o.stripe)) break;
+      n++;
+      o.material = MAT.bulkhead; delete o.stripe;
+      o.shape = { ...o.shape, mins: [...a], maxs: [...b] };
+      if (sign > 0) o.shape.maxs[ax] = plane + 2; else o.shape.mins[ax] = plane - 2;
+      break;
+    }
+  }
+  return n;
+}
 
 export function dressWall(ops, { ax, sign, plane, line, top, accent, posts = [], ribs = true }) {
   // From u0 to u1, between two heights given at u, d proud of the wall; crown narrows its front.

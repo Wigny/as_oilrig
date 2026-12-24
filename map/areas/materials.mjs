@@ -147,13 +147,14 @@ export function fitScales(outDir) {
     if (!pkg.operations) continue;
     const own = new Set(pkg.operations.filter((o) => o.op === 'set_uv').map((o) => o.id));
     const out = [];
+    let own_n = 0;   // numbered per package: a change in one must not renumber, and so replay, all the others
     for (const o of pkg.operations) {
       out.push(o);
       if (o.op === 'texture_faces' && o.material && !o.uv && uvOf(o.material)) { o.uv = { mode: 'world', ...uvOf(o.material) }; n++; }
       const material = o.op === 'add_mover' ? o.texture : o.op === 'add_mesh' && !o.shape.faces?.some?.((x) => x.uv) ? o.material : null;
       const uv = material && uvOf(material);
       if (!uv || (o.ref && own.has('@' + o.ref))) continue;
-      o.ref ??= `uv_${pkg.package}_${n}`;
+      o.ref ??= `uv_${pkg.package}_${own_n++}`;
       out.push({ op: 'set_uv', id: '@' + o.ref, mode: 'world', ...uv });
       n++;
     }

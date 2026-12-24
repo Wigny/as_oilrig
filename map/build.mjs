@@ -86,6 +86,9 @@ const longhall = await import('./areas/longhall.mjs');
 console.log(`longhall: ${longhall.write(outDir)}`);
 const ramp = await import('./areas/ramp.mjs');
 console.log(`ramp: ${ramp.write(outDir)}`);
+const sidehall = await import('./areas/sidehall.mjs');
+console.log(`sidehall: ${sidehall.write(outDir)}`);
+console.log(`ctspawn: ${ct.finish(outDir)}`);
 
 // Composed scenes, then set dressing: each reads the packages before it to keep clear of what they place.
 const scenes = await import('./areas/scenes.mjs');

@@ -15,7 +15,7 @@ MATS = {  # name: (vmat, inches per texture tile)
     "red": (STEEL + "paint_red.vmat", 128), "yellow": (STEEL + "paint_yellow.vmat", 128),
     "grey": (STEEL + "paint_grey.vmat", 128), "white": (STEEL + "paint_white.vmat", 128), "dark": (STEEL + "paint_dark.vmat", 128),
     "orange": (STEEL + "paint_orange.vmat", 128), "green": (STEEL + "paint_green.vmat", 128), "rust": (STEEL + "rusted.vmat", 96),
-    "teal": (STEEL + "paint_teal.vmat", 128), "olive": (STEEL + "paint_olive.vmat", 128),
+    "blue": (STEEL + "paint_blue.vmat", 128), "sky": (STEEL + "paint_sky.vmat", 128), "teal": (STEEL + "paint_teal.vmat", 128), "olive": (STEEL + "paint_olive.vmat", 128),
     "bulkhead": (STEEL + "paint_bulkhead.vmat", 128),
     "galv": (STEEL + "galvanised.vmat", 96),
     "tread": ("materials/models/props/de_train/hr_train_s2/train_steel/train_steel_treadplate_01.vmat", 64),
@@ -24,7 +24,9 @@ ORIGIN = {"rails": (-384, -758, -400), "hoist": (-268, -1020, 0), "process": (32
           "cabletray": (-20, -705, -492), "safety": (44, -780, -590), "door_leaf": (-574, -1163, -610), "hpu": (13, -1157, -656), "cargo": (23, -960, -656),
           "stairwall": (-384, -588, -380), "pool_rails": (480, -600, -728), "pool_deckrail": (174, -672, -470), "pool_jib": (477, -650, -330),
           "pool_tensioner": (448, -474, -660), "pool_main": (480, -290, -416), "hall_main": (20, -1330, -540), "hall_rail": (670, -1150, -560), "long_low": (1070, -192, -290), "long_up": (240, -192, -180), "top_feet": (-384, -750, -144),
-          "ramp_rails": (-260, 0, -380), "ramp_pipes": (-137, -300, -350)}
+          "ramp_rails": (-260, 0, -380), "ramp_pipes": (-137, -300, -350),
+          "side_rail": (170, 166, -8), "side_duct": (250, 300, -42),
+          "ct_rails": (240, 160, -384), "ct_pipes": (130, -243, -462)}
 
 
 class Builder:
@@ -1155,6 +1157,87 @@ def ramp_pipes():
     b.done("ramp_pipes")
 
 
+def side_rail():
+    """SideHall: the guardrail round the stairwell, its low end at the head of the stair, and the handrail down the north wall."""
+    b = Builder(ORIGIN["side_rail"])
+    guard(b, [(67, 126, 34.3), (306, 126, 34.3), (306, 205, 34.3)], -8)
+    b.tube(rounded([(80, 126, 34.3), (65, 126, 34.3), (34, 126, -7)], 5), 1.7, "yellow", 12)
+    b.box((33.5, 126, -7.4), (7, 6, 1.2), "yellow")
+    y, fall = 200.5, 136 / 280
+    b.tube(rounded([(-52, 206, 27), (-52, y, 27), (-24, y, 27), (256, y, -109), (296, y, -109), (296, 206, -109)], 4, 6), 1.4, "yellow", 12)
+    for x in (-38, 20, 78, 136, 194, 250, 284):
+        z = 27 - max(0, min(280, x + 24)) * fall
+        b.tube(rounded([(x, y, z - 1), (x, y, z - 4.5), (x, 206, z - 4.5)], 2, 4), 0.6, "yellow", 8)
+        b.cyl((x, 206.4, z - 4.5), (x, 205.2, z - 4.5), 2, "yellow", 14)
+    b.done("side_rail")
+
+
+def side_duct():
+    """SideHall: the ventilation duct along the corridor's north wall with its outlets, and the instrument air lines there and in the hall."""
+    b, x0, x1 = Builder(ORIGIN["side_duct"]), -110, 622
+    y, z, r = 371.5, -42, 8
+    b.cyl((x0, y, z), (x1, y, z), r, "galv", 28)
+    for x in (x0 + 1, x1 - 1):
+        b.cyl((x - 1.2, y, z), (x + 1.2, y, z), r + 2.5, "galv", 28)
+    for x in range(-60, 600, 72):                                         # the joints of its lengths, a strap at every other one
+        b.cyl((x - 0.7, y, z), (x + 0.7, y, z), r + 0.8, "galv", 28)
+        if (x + 60) // 72 % 2:
+            b.box((x + 6, (y + 382) / 2 + 2, z + r + 1), (2.4, 382 - y + 6, 1.4), "dark")
+            b.tube([(x + 6, y - r - 0.6, z + r + 1), (x + 6, y - r - 0.6, z), (x + 6, y, z - r - 0.6), (x + 6, 380, z - r - 0.6)], 0.7, "dark", 8)
+    for x in (20, 236, 452):                                              # outlets, turned down to the walkway
+        b.box((x, y - r - 0.5, z - 2), (30, 4, 9), "galv")
+        for i in range(4):
+            b.box((x, y - r - 2.8, z - 5 + i * 2.2), (27, 1.2, 0.5), "dark")
+    for yy, zz, a, e, s in ((230.5, -40, x0, 545, 1), (200.5, 94, -80, x1, -1)):    # the air line and its drain: the corridor's south wall, the hall's north one
+        wall = 224 if s > 0 else 208
+        b.cyl((a, yy, zz), (e, yy, zz), 2.2, "sky", 18)
+        b.cyl((a, yy, zz - 6), (e, yy, zz - 6), 1.1, "galv", 12)
+        for x in (a, e):
+            b.cyl((x - 1, yy, zz), (x + 1, yy, zz), 4.4, "dark", 18)
+        for x in range(int(a) + 50, int(e) - 20, 96):
+            b.box((x, (yy + wall) / 2, zz - 2.8), (2.4, abs(yy - wall) + 4, 1.2), "dark")
+            b.box((x, wall + s * 1.2, zz - 3), (5, 2, 14), "dark")
+        for x in (a + 170, a + 440):
+            flange(b, (x, yy, zz), (1, 0, 0), 4, "sky")
+        for x in (a + 90, a + 370, a + 560):
+            plate(b, "IA-610", x, yy + s * 2.6, zz, s, 20)
+    b.done("side_duct")
+
+
+def ct_rails():
+    """CT spawn: the guardrail on the deck's edge over the ramp, round the ladder hole, and up the ramp's open side between the columns."""
+    b = Builder(ORIGIN["ct_rails"])
+    guard(b, [(382, 4, -341.7), (382, 378, -341.7)], -384)
+    b.tube(rounded([(382, 20, -341.7), (382, 2, -341.7), (382, -26, -383)], 5), 1.7, "yellow", 12)
+    b.box((382, -26.5, -383.4), (6, 7, 1.2), "yellow")
+    guard(b, [(-108, 322, -341.7), (-43, 322, -341.7)], -384)
+    for x0, x1 in ((95, 197), (235, 333), (371, 589)):
+        def at(x):
+            f = -656 + min(1, max(0, (x - 96) / 272)) * 144
+            return (x, 354, f + 42.3, f)
+        climbing(b, [at(x0), at(x1)])
+    b.done("ct_rails")
+
+
+def ct_pipes():
+    """CT spawn: the drinking water main (PW-320) and its return along the hold's south wall, over the door to the Basement."""
+    b, x0, x1 = Builder(ORIGIN["ct_pipes"]), -76, 330
+    for y, z, r, mat in ((-242, -462, 4.5, "blue"), (-245, -475, 2.4, "galv")):
+        b.tube(rounded([(x0, -254, z), (x0, y, z), (x1, y, z), (x1, -254, z)], 9, 7), r, mat, 20)
+        for x in (x0, x1):
+            b.cyl((x, -254, z), (x, -251, z), r + 2.6, "dark", 20)
+        for x in (-30, 150, 300):
+            flange(b, (x, y, z), (1, 0, 0), r + 2.2, mat if mat == "blue" else "dark")
+    for x in (-56, 40, 110, 200, 262):
+        for z in (-467.4, -478.2):
+            b.box((x, -246, z), (2.6, 16, 1.6), "dark")
+        b.box((x, -253, -472), (7, 2, 22), "dark")
+    gate_valve(b, (230, -242, -462), (1, 0, 0), (0, 1, 0), 4.5, 17)
+    for x in (5, 175):
+        plate(b, "PW-320", x, -236.8, -462, 1, 22)
+    b.done("ct_pipes")
+
+
 part = PARAMS["part"]
 if part.startswith("stairs"):
     stairs(part[6:])
@@ -1163,5 +1246,5 @@ else:
      "lift_deck": lift_deck, "lift_sign": lift_sign, "process": process, "westpipes": westpipes, "cabletray": cabletray, "safety": safety,
      "gas_detector": gas_detector, "door_leaf": door_leaf, "splice": splice, "louvre": louvre, "hatch": hatch,
      "patch_a": lambda: patch(66, 54, "grey"), "patch_b": lambda: patch(44, 62, "bulkhead"), "hpu": hpu, "cargo": cargo,
-     "pool_rails": pool_rails, "pool_deckrail": pool_deckrail, "pool_jib": pool_jib, "pool_tensioner": pool_tensioner, "pool_main": pool_main, "hall_main": hall_main, "hall_rail": hall_rail, "long_low": long_low, "long_up": long_up, "ramp_rails": ramp_rails, "ramp_pipes": ramp_pipes,
+     "pool_rails": pool_rails, "pool_deckrail": pool_deckrail, "pool_jib": pool_jib, "pool_tensioner": pool_tensioner, "pool_main": pool_main, "hall_main": hall_main, "hall_rail": hall_rail, "long_low": long_low, "long_up": long_up, "ramp_rails": ramp_rails, "ramp_pipes": ramp_pipes, "side_rail": side_rail, "side_duct": side_duct, "ct_rails": ct_rails, "ct_pipes": ct_pipes,
      "laydown": laydown, "stairwall": stairwall, "top_feet": top_feet}[part]()

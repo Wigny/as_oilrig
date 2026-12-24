@@ -17,7 +17,7 @@ const VISUAL = { physicsType: 'none' };
 // Linings as wall faces: { ax (normal), sign, plane, ua, ub, z0, z1, band } with a band, stripe and panel stacked into one.
 function faces(outDir, areas) {
   const out = [];
-  for (const pkg of ['halls', 'basement']) {
+  for (const pkg of ['halls', 'basement', 'ctspawn']) {
     const ops = JSON.parse(fs.readFileSync(path.join(outDir, `args_${pkg}.json`), 'utf8')).operations;
     for (const o of ops) {
       if (!o.name?.startsWith('lining ')) continue;

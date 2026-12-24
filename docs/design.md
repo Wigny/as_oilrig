@@ -224,6 +224,7 @@ wall, above head height or out of reach. No new cover in a fight lane without a 
 | BackHall (`backhall.mjs`) | The diesel main (DO-301) and two thinner lines along the south wall, down through the floor at the tall end; tube rail on the stair; a walked lane on the floor; small wall gear only, nothing stands in the corridor |
 | LongHall (`longhall.mjs`) | The rig's cable and pipe corridor. Lower level: a cable tray along the south wall, the lube oil line (LO-411) with its valve along the north one, a walked lane. Upper level: the two headers (LO-410) under the ceiling, tube rail in the opening to CT spawn. The band follows the east ramp's slope. Small wall gear only: the cabinets and lockers that narrowed it are gone |
 | Ramp and Stairwell (`ramp.mjs`) | The open-air way up. One yellow tube rail winds up all three flights to the main deck, round columns hold the decks, the fuel gas line (FG-510) runs along the wall over the lower walkway. Beside every flight the wall's band follows the slope (`slopes.mjs`), in the stair tower too. The room at the ladder's foot is lit |
+| SideHall (`sidehall.mjs`) | The crew's hall and the corridor under it. A tube rail round the stairwell, a handrail and a band that follow the stair, the ventilation duct along the corridor, the instrument air line (IA-610) on both floors, the crew's lockers and snack machine in the hall's west end |
 | CTSpawn (`ctspawn.mjs`) | Crew lockers, mess table, shelving, a changing corner |
 | Roofs (`roofs.mjs`) | AC units where 1.6 had vent blocks; dishes and a mast on the tower top, out of reach |
 | Derrick (`silhouette.mjs`) | Lattice crown, aircraft-warning lamps, three floodlights on the deck |
@@ -269,7 +270,7 @@ edit those in the map. Hand-made art (cables, hoses, floor markings, things peop
 room, `addon/maps/prefabs/e_art_<room>.vmap`: edit it in Hammer, or rebuild it with cs2map (`prefab_save`). `art.mjs` only
 places it; no script writes it.
 
-**Finished rooms** (`FINISHED` in `palettes.mjs`: Middle, the Basement, BackHall, LongHall, Ramp and Stairwell so far) also get `trim.mjs` (skirting, band
+**Finished rooms** (`FINISHED` in `palettes.mjs`: Middle, the Basement, BackHall, LongHall, Ramp, Stairwell and SideHall so far) also get `trim.mjs` (skirting, band
 cap, ceiling joint, bay strips, corner posts, door frames) and `kit.mjs` (stair cleats and stringers, deck-edge channels,
 purlins, column casings), and `bulkhead.mjs` (ribs, posts, girders, braces and the rust under them) in place of the bay strips. All are worked out from the cells and drawn only, so collision and routes stay the original's.
 

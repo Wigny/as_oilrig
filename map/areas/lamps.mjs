@@ -74,6 +74,17 @@ export const LAMPS = {
     wall: [['exit', -120, -564, -24, 90], ['work', -252, -440, -60, 0], ['stairs', 28, -330, 30, 180], ['stairs', -210, -292, 74, 270]],
     bell: [['stairs', -110, -430, 192, 96]],
   },
+  SideHall: {
+    // The hall, one more over the stair; then the corridor, between the original's five small lamps, and the way round to the door.
+    tube: [['exit', -40, 20, 112, 0], ['work', 140, 20, 112, 0], ['work', 320, 20, 112, 0], ['exit', 520, 0, 112, 0], ['stairs', 110, 168, 112, 0], ['work', 460, 168, 112, 0],
+      ['exit', -50, 305, -24, 0], ['work', 114, 305, -24, 0], ['work', 242, 305, -24, 0], ['work', 368, 305, -24, 0], ['work', 496, 305, -24, 0], ['exit', 598, 300, -24, 90],
+      ['stairs', 380, 168, -24, 0], ['work', 556, 100, -24, 90], ['exit', 540, -50, -24, 0]],
+  },
+  CTSpawn: {
+    // The deck; then the hold: high bays between its beams, two under the high block, one before the door to the Basement.
+    tube: [['work', 40, 0, -160, 0], ['work', 40, 220, -160, 0], ['work', 260, 0, -160, 0], ['work', 260, 250, -160, 0], ['work', 490, -10, -160, 0], ['exit', 490, 250, -160, 0]],
+    bell: [['exit', 96, -170, -400, -470], ['bay', -20, 60, -400, -450], ['bay', 40, 270, -400, -450], ['bay', 250, 60, -400, -450], ['bay', 500, -170, -528, -548], ['bay', 480, 60, -528, -548]],
+  },
   Basement: {
     // High bays under the hall's roof, in two rows along the pool; the walkways round it are lit from the walls and slabs.
     bell: [['bay', 200, -400, -160, -226], ['bay', 480, -400, -160, -226], ['bay', 770, -400, -160, -226],

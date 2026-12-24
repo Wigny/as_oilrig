@@ -7,12 +7,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { MAT } from './materials.mjs';
 import { ACCENT } from './palettes.mjs';
-import { dressWall, on } from './slopes.mjs';
+import { dressWall, flatten, points, within } from './slopes.mjs';
 
 // The walkway's decks and flights; and the ladder room, whose ceiling edges are striped too.
 const DECKS = [[-385, -577, -529], [-128, 325, -103]], LADDER_ROOM = [[-129, -433, -193], [53, -271, -159]];
-const within = (v, [lo, hi]) => v.every((p) => p.every((x, k) => x >= lo[k] && x <= hi[k]));
-const points = (o) => o.shape.vertices || [o.shape.mins, o.shape.maxs];
 // The stock railings at the head of the last flight (outside.mjs): the tube rail goes on in their place, their clips stay.
 const HEAD = [[-240, 221, -145], [-125, 303, -143]];
 
@@ -24,23 +22,8 @@ const LOWER = [[-492, -512], [-16, -512], [224, -408], [312, -408]], UPPER = [[-
 // The tower: its east flight up the wall x 32, its landing, the flight on along the north wall, the last one up the wall x -256.
 const EAST = [[-566, -144], [-528, -144], [-368, -64], [-290, -64]], NORTH = [[-254, 0], [-166, 0], [-46, -64], [28, -64]], WEST = [[-566, 72], [-376, 0], [-290, 0]];
 
-// The tower's linings took every step for a floor: their bands climb in squares. Those over the flights turn into plain panel, and
-// dressWall draws the band whole.
 let cleared = 0;
-export function clearSteps(ops) {
-  for (const o of ops) {
-    if (!/^lining Stairwell \(upper\)/.test(o.name || '') || ![MAT.wallBand, ACCENT.Stairs].includes(o.material)) continue;
-    const { mins: a, maxs: b } = o.shape;
-    for (const [ax, sign, plane, line] of [[0, -1, 32, EAST], [1, -1, -288, NORTH], [0, 1, -256, WEST]]) {
-      if (b[ax] - a[ax] > 3 || Math.abs((sign > 0 ? a[ax] : b[ax]) - plane) > 0.01 || b[2] < on(line, (a[1 - ax] + b[1 - ax]) / 2) + 1) continue;
-      cleared++;
-      o.material = MAT.bulkhead; delete o.stripe;
-      o.shape = { ...o.shape, mins: [...a], maxs: [...b] };
-      if (sign > 0) o.shape.maxs[ax] = plane + 2; else o.shape.mins[ax] = plane - 2;
-      break;
-    }
-  }
-}
+export function clearSteps(ops) { cleared = flatten(ops, 'Stairwell (upper)', [[0, -1, 32, EAST], [1, -1, -288, NORTH], [0, 1, -256, WEST]]); }
 
 export function write(outDir) {
   if (cleared < 20) throw new Error(`ramp: only ${cleared} stepped bands cleared in the tower`);

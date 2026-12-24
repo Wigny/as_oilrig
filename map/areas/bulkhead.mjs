@@ -15,7 +15,9 @@ const VISUAL = { physicsType: 'none' };
 const ROOMS = { Middle: { mins: [-600, -1200, -660], maxs: [70, -560, 60] }, Basement: { mins: [-110, -1142, -790], maxs: [1394, -130, -150] },
   BackHall: { mins: [-600, -1350, -790], maxs: [900, -860, -150] }, LongHall: { mins: [-410, -590, -500], maxs: [1396, -110, -150] },
   // The Ramp's and the tower's walls have theirs from slopes.mjs.
-  'Stairwell (lower)': { mins: [-90, -440, -280], maxs: [56, -268, -150] } };
+  'Stairwell (lower)': { mins: [-90, -440, -280], maxs: [56, -268, -150] },
+  SideHall: { mins: [-120, -100, -150], maxs: [635, 395, 114] },
+  CTSpawn: { mins: [-114, -258, -660], maxs: [626, 386, -158] } };
 const FACE = 2, PROUD = 4.6;                                           // a rib's depths from the wall
 // Its spacing and half widths: a wider profile on the two walls across the room than on the long ones.
 const PROFILE = [{ PITCH: 24, FOOT: 7, CROWN: 4 }, { PITCH: 32, FOOT: 10, CROWN: 6 }];
@@ -61,7 +63,7 @@ export function write(outDir, { cellsPath, carved, factsPath }) {
 
   // The panels: { ax, sign, plane, ua, ub, z0, z1 }.
   const panels = [];
-  for (const o of [...read('halls').operations, ...read('basement').operations]) {
+  for (const o of [...read('halls').operations, ...read('basement').operations, ...read('ctspawn').operations]) {
     const room = o.op === 'add_mesh' && o.material === MAT.bulkhead && ROOMS[o.name?.replace('lining ', '')];
     if (!room) continue;
     const { mins: a, maxs: b } = o.shape, ax = b[0] - a[0] < 2.5 ? 0 : 1, um = (a[1 - ax] + b[1 - ax]) / 2, zm = (a[2] + b[2]) / 2;
