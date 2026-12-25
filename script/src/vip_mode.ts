@@ -353,7 +353,8 @@ function roundTimeIsUp(): boolean {
 Instance.SetThink(() => {
   if (isLive() && !GameRules.IsFreezePeriod()) {
     callProtectVip();
-    bots.think(vipPawn(), controllersOf(TEAM_T).flatMap((c) => livingPawn(c) ?? []));
+    const living = (team: number) => controllersOf(team).flatMap((c) => livingPawn(c) ?? []);
+    bots.think(vipPawn(), living(TEAM_T), living(TEAM_CT));
     if (roundTimeIsUp()) endRound('timeout');
   }
   reopenWeapons();

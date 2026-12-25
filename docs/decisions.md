@@ -74,7 +74,8 @@ call. The last state with the map, unfinished rooms included, is commit `e14caed
 - **Dust II is the test place of a fresh clone** (2026-12-24), because everyone has it and nothing of it needs copying. It is not the
   first map.
 - **Bots play the objective** (owner, 2026-12-24, after Rush's example). This replaces "no custom bot VIP" of 2026-12-19, which rested
-  on the belief that one tree for all bots can't give them different goals; it can. A human CT is still VIP first.
+  on the belief that one tree for all bots can't give them different goals; it can. A human CT is still VIP first. Around a person the CTs
+  take the point and cover, and stay out of the way (owner, 2026-12-25).
 - **HUD text is CS2's own translated strings** (owner, 2026-12-19): addons can't ship translations.
 - **The HUD looks like Valve's Rush** (owner, 2026-12-22): its left tab, message box and centre panel. Its room pictures are left
   out: this mode has no rooms to show. The tab's icon is CS2's running figure (`rescue`).

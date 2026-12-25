@@ -6,126 +6,173 @@
 	config = "scripts/ai/rush/bt_config.kv3"
 	root =
 	{
-		type = "decorator_bot_service"
-		memory_to_expire =
-		[
-			{ key = "ShortTermAttackMemory" time = 0.7 distance = 0 },
-			{ key = "LongTermMemory" time = 10 distance = 500 },
-			{ key = "ShortTermInvestigateMemory" time = 3 distance = 200 },
-		]
+		// Two CT bots take the point for a person who is the VIP; the other CTs cover (bt_escort.kv3)
+		type = "decorator_token_service"
+		domain = "'AssassinationRoles'"
+		output_token_name = "Role"
+		output_token_domain = "RoleIndex"
+		config =
+		{
+			tokens = [ "point", "cover", "hunter" ]
+			assignments = [ [ 2, 32, 32 ] ]
+			team_restriction = [ "CT", "CT", "T" ]
+		}
 		child =
 		{
-			type = "decorator_buy_service"
-			output = "ShouldBuy"
+			type = "decorator_bot_service"
+			memory_to_expire =
+			[
+				{ key = "ShortTermAttackMemory" time = 0.7 distance = 0 },
+				{ key = "LongTermMemory" time = 10 distance = 500 },
+				{ key = "ShortTermInvestigateMemory" time = 3 distance = 200 },
+			]
 			child =
 			{
-				type = "parallel"
-				children =
-				[
-					{
-						type = "decorator_repeat"
-						child =
+				type = "decorator_buy_service"
+				output = "ShouldBuy"
+				child =
+				{
+					type = "parallel"
+					children =
+					[
 						{
-							type = "parallel"
-							children =
-							[
-								{ type = "subtree" file = "scripts/ai/modules/bt_memorize_enemies_vision.kv3" name = "See" },
-								{ type = "subtree" file = "scripts/ai/modules/bt_memorize_noises.kv3" name = "Hear" },
-								{ type = "subtree" file = "scripts/ai/modules/bt_memorize_nearest_investigation.kv3" name = "PickNoise" },
-							]
-						}
-					},
-					{
-						type = "decorator_repeat"
-						child =
+							type = "decorator_repeat"
+							child =
+							{
+								type = "parallel"
+								children =
+								[
+									{ type = "subtree" file = "scripts/ai/modules/bt_memorize_enemies_vision.kv3" name = "See" },
+									{ type = "subtree" file = "scripts/ai/modules/bt_memorize_noises.kv3" name = "Hear" },
+									{ type = "subtree" file = "scripts/ai/modules/bt_memorize_nearest_investigation.kv3" name = "PickNoise" },
+								]
+							}
+						},
 						{
-							type = "selector"
-							children =
-							[
-								{
-									type = "condition_is_empty"
-									input = "ShouldBuy"
-									negated = 1
-									child =
+							type = "decorator_repeat"
+							child =
+							{
+								type = "selector"
+								children =
+								[
 									{
-										type = "sequencer"
-										children =
-										[
-											{ type = "action_wait" wait_time_min = 1 wait_time_max = 3 },
-											{
-												// buying nothing counts as a failure, and the VIP has no money: without this it tries for ever
-												type = "decorator_succeed"
-												child =
-												{
-													type = "action_buy"
-												}
-											},
-											{ type = "decorator_remove_key" input = "ShouldBuy" },
-										]
-									}
-								},
-								{ type = "subtree" file = "scripts/ai/modules/bt_attack.kv3" name = "Attack" },
-								{ type = "subtree" file = "scripts/ai/modules/bt_face_damage_inflictor.kv3" name = "FaceDamage" },
-								// A walk ends when the bot arrives, notices an enemy, or after a moment, to follow a marker that has moved.
-								// CTs near the VIP go where it is going, the others go to the VIP. The VIP is near itself, so the same rule leads it.
-								// Its escorts must not wait for it: a bot doesn't push through waiting teammates, and nobody would move.
-								{
-									type = "condition_is_equal"
-									source = "TeamName"
-									destination = "'CT'"
-									child =
-									{
-										type = "decorator_sensor"
-										entity_type_filter = "CLASSNAME"
-										class_name = "info_target_server_only"
-										output = "Vip"
-										priority = 0
+										type = "condition_is_empty"
+										input = "ShouldBuy"
+										negated = 1
 										child =
 										{
-											type = "decorator_picker_nearby"
-											input = "Vip"
-											cutoff_distance = 400
+											type = "sequencer"
+											children =
+											[
+												{ type = "action_wait" wait_time_min = 1 wait_time_max = 3 },
+												{
+													// buying nothing counts as a failure, and the VIP has no money: without this it tries for ever
+													type = "decorator_succeed"
+													child =
+													{
+														type = "action_buy"
+													}
+												},
+												{ type = "decorator_remove_key" input = "ShouldBuy" },
+											]
+										}
+									},
+									{ type = "subtree" file = "scripts/ai/modules/bt_attack.kv3" name = "Attack" },
+									{ type = "subtree" file = "scripts/ai/modules/bt_face_damage_inflictor.kv3" name = "FaceDamage" },
+									{
+										type = "condition_is_equal"
+										source = "TeamName"
+										destination = "'CT'"
+										child = { type = "subtree" file = "scripts/ai/assassination/bt_escort.kv3" name = "Escort" }
+									},
+									// A walk ends when the bot arrives, notices an enemy, or after a moment, to follow a marker that has moved.
+									// CTs near the VIP go where it is going, the others go to the VIP. The VIP is near itself, so the same rule leads it.
+									// Its escorts must not wait for it: a bot doesn't push through waiting teammates, and nobody would move.
+									{
+										type = "condition_is_equal"
+										source = "TeamName"
+										destination = "'CT'"
+										child =
+										{
+											type = "decorator_sensor"
+											entity_type_filter = "CLASSNAME"
+											class_name = "info_target_server_only"
+											output = "Vip"
+											priority = 0
 											child =
 											{
-												type = "condition_is_empty"
+												type = "decorator_picker_nearby"
 												input = "Vip"
-												negated = 1
+												cutoff_distance = 400
 												child =
 												{
-													type = "parallel"
-													succeed_after_first = 1
-													children =
-													[
-														{
-															type = "action_move_to"
-															destination = "assassination_bot_goal"
-															movement_type = "BT_ACTION_MOVETO_RUN"
-															route_type = "BT_ACTION_MOVETO_FASTEST_ROUTE"
-															threat = "NearestThreatMemory"
-															arrival_epsilon = 20
-														},
-														{
-															type = "decorator_wait_success"
-															timeout = 60
-															child =
+													type = "condition_is_empty"
+													input = "Vip"
+													negated = 1
+													child =
+													{
+														type = "parallel"
+														succeed_after_first = 1
+														children =
+														[
 															{
-																type = "condition_is_empty"
-																input = "ShortTermAttackMemory"
-																negated = 1
-															}
-														},
-														{ type = "action_wait" wait_time_min = 1 wait_time_max = 1.5 },
-													]
+																type = "action_move_to"
+																destination = "assassination_bot_goal"
+																movement_type = "BT_ACTION_MOVETO_RUN"
+																route_type = "BT_ACTION_MOVETO_FASTEST_ROUTE"
+																threat = "NearestThreatMemory"
+																arrival_epsilon = 20
+															},
+															{
+																type = "decorator_wait_success"
+																timeout = 60
+																child =
+																{
+																	type = "condition_is_empty"
+																	input = "ShortTermAttackMemory"
+																	negated = 1
+																}
+															},
+															{ type = "action_wait" wait_time_min = 1 wait_time_max = 1.5 },
+														]
+													}
 												}
 											}
 										}
-									}
-								},
-								{
-									type = "condition_is_equal"
-									source = "TeamName"
-									destination = "'CT'"
-									child =
+									},
+									{
+										type = "condition_is_equal"
+										source = "TeamName"
+										destination = "'CT'"
+										child =
+										{
+											type = "parallel"
+											succeed_after_first = 1
+											children =
+											[
+												{
+													type = "action_move_to"
+													destination = "assassination_bot_vip"
+													movement_type = "BT_ACTION_MOVETO_RUN"
+													route_type = "BT_ACTION_MOVETO_FASTEST_ROUTE"
+													threat = "NearestThreatMemory"
+													arrival_epsilon = 150
+												},
+												{
+													type = "decorator_wait_success"
+													timeout = 60
+													child =
+													{
+														type = "condition_is_empty"
+														input = "ShortTermAttackMemory"
+														negated = 1
+													}
+												},
+												{ type = "action_wait" wait_time_min = 1 wait_time_max = 1.5 },
+											]
+										}
+									},
+									// The Ts: after the VIP
 									{
 										type = "parallel"
 										succeed_after_first = 1
@@ -133,11 +180,11 @@
 										[
 											{
 												type = "action_move_to"
-												destination = "assassination_bot_vip"
+												destination = "assassination_bot_hunt"
 												movement_type = "BT_ACTION_MOVETO_RUN"
 												route_type = "BT_ACTION_MOVETO_FASTEST_ROUTE"
 												threat = "NearestThreatMemory"
-												arrival_epsilon = 150
+												arrival_epsilon = 100
 											},
 											{
 												type = "decorator_wait_success"
@@ -151,39 +198,12 @@
 											},
 											{ type = "action_wait" wait_time_min = 1 wait_time_max = 1.5 },
 										]
-									}
-								},
-								// The Ts: after the VIP
-								{
-									type = "parallel"
-									succeed_after_first = 1
-									children =
-									[
-										{
-											type = "action_move_to"
-											destination = "assassination_bot_hunt"
-											movement_type = "BT_ACTION_MOVETO_RUN"
-											route_type = "BT_ACTION_MOVETO_FASTEST_ROUTE"
-											threat = "NearestThreatMemory"
-											arrival_epsilon = 100
-										},
-										{
-											type = "decorator_wait_success"
-											timeout = 60
-											child =
-											{
-												type = "condition_is_empty"
-												input = "ShortTermAttackMemory"
-												negated = 1
-											}
-										},
-										{ type = "action_wait" wait_time_min = 1 wait_time_max = 1.5 },
-									]
-								},
-							]
-						}
-					},
-				]
+									},
+								]
+							}
+						},
+					]
+				}
 			}
 		}
 	}

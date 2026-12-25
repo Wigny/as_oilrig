@@ -49,10 +49,13 @@ round end
   (decisions.md, 2026-12-22).
 - **Helicopter** (`helicopter.ts`): plays `landing` at round start and `takeoff` on the escape. The landing takes 11.4 s, so
   a freeze time of 15 s has it down before anyone arrives. Its clips are marked as looping in the model, so the script plays them once.
-- **Bots** play the objective (`bots.ts` and `addon/scripts/ai/assassination/bt_default.kv3`). As in Valve's Rush, the script sets
-  `mp_bot_ai_bt`, and the tree walks to named entities: three markers that the script moves.
-  - CT bots within 400 units of the VIP go to `assassination_bot_goal`: the escape zone when the VIP is a bot, the VIP when a
-    person plays it, also after taking over a bot. The others go to the VIP. A bot VIP is near itself, so it follows the same rule and the tree need not know who it is.
+- **Bots** play the objective (`bots.ts` and the trees in `addon/scripts/ai/assassination/`). As in Valve's Rush, the script sets
+  `mp_bot_ai_bt`, and the trees read markers that the script moves: they walk to them by name and sense them by class.
+  - **A bot is the VIP** (`bt_default.kv3`): CT bots within 400 units of it go to the escape zone, the others go to it. The bot VIP is near
+    itself, so it follows the same rule and the tree need not know who it is.
+  - **A person is the VIP**, also after taking over a bot (`bt_escort.kv3`): 1.6's "You take the point" and "Cover me". Two bots walk ahead
+    towards the helicopter; one that is more than 450 units in front waits, told so by the script, as a tree can't tell ahead from
+    behind. The others stay about 250 units away, and step aside within 130. Who is out of reach goes to the VIP.
   - The Ts go to where one of them last saw the VIP. Otherwise they move to another of their starts every 15 s, so they don't camp;
     once they have seen the VIP, only to starts nearer to the helicopter than it was, or to the helicopter.
   - Senses, fighting and skill are CS2's own files, loaded by path. The tree format is not documented, so a CS2 update can break it.
@@ -156,7 +159,7 @@ Re-run after a CS2 update that touches cs_script.
 | Team money | `AddTeamMoney(team, NONE, n)` prints a neutral line; stock reasons print stock text |
 | Custom convars | Don't exist (`GetConvarNumber('vip_test')` → unknown) |
 | A second sound event file | `Instance.Precache` takes `.vmdl`, `.vpcf`, `.vsnd`; it refuses `.vsndevts`, `.vrman`, `.vdata`, and a particle or model drops a reference to one (2026-12-24) |
-| Bot goals | No script call steers a bot. A behaviour tree can: `action_move_to` takes a named entity, `condition_is_equal` reads `TeamName`, `decorator_sensor` finds entities by class and `decorator_picker_nearby` keeps the near ones. A bot looks for enemies again only when its action ends, so a walk runs beside a `decorator_wait_success` that ends it when an enemy is noticed. `action_buy` fails when nothing is bought. A bot doesn't push through teammates that stand still: escorts that waited for the VIP blocked it for good (2026-12-24) |
+| Bot goals | No script call steers a bot. A behaviour tree can: `action_move_to` takes a named entity, `condition_is_equal` reads `TeamName`, `decorator_sensor` finds entities by class and `decorator_picker_nearby` keeps the near ones. A bot looks for enemies again only when its action ends, so a walk runs beside a `decorator_wait_success` that ends it when an enemy is noticed. `action_buy` fails when nothing is bought. A bot doesn't push through teammates that stand still: escorts that waited for the VIP blocked it for good (2026-12-24). `decorator_token_service` gives bots lasting roles. Radio calls (`coverme`, `followme`) move bots only while no tree is set; `takepoint` and `holdpos` did nothing visible even then (2026-12-25) |
 | Save data | `SetSaveData` keeps a string across rounds in a session |
 | Messages | `game_text`, `env_hudhint` show nothing (and `Entities.Spawn` refuses them) → HUD via `custom_hud_layout` |
 | Damage hook | `OnModifyPlayerDamage` sees damage type flags and can change damage |
@@ -219,5 +222,8 @@ Until 2026-12-23 on the test map `vip_lab` and on the old as_oilrig remake (1 hu
   moving. On the next map `mp_bot_ai_bt` was empty again. Not a measure of balance.
 - On 2026-12-25, after a cleanup: a person who takes over the bot VIP keeps the escorts; 60 bot rounds at 4 times normal speed (4 minutes
   each on Dust II and the Wild copy) without a crash, an error or growing memory, and CS2 closed cleanly with `quit`.
+- The escort of a person, on 2026-12-25 on the Wild copy, a human VIP steered along a bot's route by script with the walking keys, with
+  stops: about one or two bots ahead on average (before: none), none further than about 800 units. Turning back into the escorts, the
+  VIP was stopped in 1 of 42 samples; with the bots that walked to the VIP's own spot, in 54 of 58. Not yet judged by a player.
 - The CS2 crashes of 2026-12-24 and 25 were not the mode's. The test scripts ran under Git Bash's `timeout`, which ends CS2 from outside;
   CS2 then crashes while it shuts down (`client.dll`, clearing its game coordinator data). Repeated on plain Dust II without the mode.
