@@ -7,6 +7,63 @@
 	type = "selector"
 	children =
 	[
+		// In the VIP's way: step aside, to the place the script has chosen
+		{
+			type = "decorator_sensor"
+			entity_type_filter = "CLASSNAME"
+			class_name = "info_target_instructor_hint"
+			output = "Person"
+			priority = 0
+			child =
+			{
+				type = "decorator_picker_nearby"
+				input = "Person"
+				cutoff_distance = 140
+				child =
+				{
+					type = "condition_is_empty"
+					input = "Person"
+					negated = 1
+					child =
+					{
+						type = "decorator_sensor"
+						entity_type_filter = "CLASSNAME"
+						class_name = "info_target"
+						output = "Aside"
+						priority = 0
+						child =
+						{
+							type = "decorator_picker_nearby"
+							input = "Aside"
+							cutoff_distance = 330
+							child =
+							{
+								type = "condition_is_empty"
+								input = "Aside"
+								negated = 1
+								child =
+								{
+									type = "parallel"
+									succeed_after_first = 1
+									children =
+									[
+										{
+											type = "action_move_to"
+											destination = "Aside"
+											movement_type = "BT_ACTION_MOVETO_RUN"
+											route_type = "BT_ACTION_MOVETO_FASTEST_ROUTE"
+											threat = "NearestThreatMemory"
+											arrival_epsilon = 20
+										},
+										{ type = "action_wait" wait_time_min = 0.5 wait_time_max = 0.6 },
+									]
+								}
+							}
+						}
+					}
+				}
+			}
+		},
 		// The point: ahead on the way to the helicopter. The script puts a marker on a bot that is far enough ahead: it waits there
 		{
 			type = "condition_is_equal"
@@ -133,60 +190,6 @@
 						}
 					},
 				]
-			}
-		},
-		// Cover, but in the VIP's way: step aside
-		{
-			type = "decorator_sensor"
-			entity_type_filter = "CLASSNAME"
-			class_name = "info_target_instructor_hint"
-			output = "Person"
-			priority = 0
-			child =
-			{
-				type = "decorator_picker_nearby"
-				input = "Person"
-				cutoff_distance = 130
-				child =
-				{
-					type = "condition_is_empty"
-					input = "Person"
-					negated = 1
-					child =
-					{
-						type = "sequencer"
-						children =
-						[
-							{
-								type = "action_choose_random_waypoint_within_radius"
-								origin = "Person"
-								radius = 300
-								output = "Aside"
-							},
-							{
-								type = "parallel"
-								succeed_after_first = 1
-								children =
-								[
-									{
-										type = "action_move_to"
-										destination = "Aside"
-										movement_type = "BT_ACTION_MOVETO_RUN"
-										route_type = "BT_ACTION_MOVETO_FASTEST_ROUTE"
-										threat = "NearestThreatMemory"
-										arrival_epsilon = 30
-									},
-									{
-										type = "decorator_wait_success"
-										timeout = 60
-										child = { type = "condition_is_empty" input = "ShortTermAttackMemory" negated = 1 }
-									},
-									{ type = "action_wait" wait_time_min = 1.5 wait_time_max = 2 },
-								]
-							},
-						]
-					}
-				}
 			}
 		},
 		// Cover: a few steps away, watching

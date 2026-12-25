@@ -11,11 +11,15 @@ const PERSON = 'assassination_bot_person'; // on the VIP too, while a person pla
 const GOAL = 'assassination_bot_goal';   // the helicopter
 const HUNT = 'assassination_bot_hunt';   // where the Ts go
 const WAIT = 'assassination_bot_wait_';   // on each CT bot that is far enough ahead of a person who is the VIP
-// The trees find these three by class, so nothing else may have it.
+const ASIDE = 'assassination_bot_aside_'; // where a CT bot that is in the way of a person who is the VIP goes
+// The trees find these four by class, so nothing else may have it.
 const VIP_CLASS = 'info_target_server_only';
 const PERSON_CLASS = 'info_target_instructor_hint';
 const WAIT_CLASS = 'info_target_choreo';
+const ASIDE_CLASS = 'info_target';
+const NAMED_CLASS = 'info_teleport_destination';   // for the markers that are only walked to by name
 const AHEAD_MIN = 450, AHEAD_MAX = 900;
+const IN_THE_WAY = 120, STEP = 200, TRY_ANOTHER_SECONDS = 1;
 const SEE_EVERY_SECONDS = 0.5;
 const LOST_AFTER_SECONDS = 6;   // then the Ts search on, on the VIP's way to the helicopter
 const PATROL_SECONDS = 15;      // how long the Ts stay around one place, so they never camp
@@ -24,10 +28,11 @@ let lastSeen: Vector | undefined;
 let patrolled: Entity | undefined;
 let nextLook = 0;
 let nextPatrol = 0;
+const nextAside = new Map<number, number>();   // by slot: when to choose another place, in case it could not get there
 
 export function useTree(): void { Console.SetConvar('mp_bot_ai_bt', TREE); }
 
-function marker(name: string, at: Vector, classname = 'info_target'): void {
+function marker(name: string, at: Vector, classname = NAMED_CLASS): void {
   const found: Entity | undefined = Entities.FindByName(name)[0];
   if (found) found.Teleport({ position: at });
   else Entities.Spawn([{ classname, origin: at, targetname: name }]);
@@ -45,8 +50,8 @@ function follow(vip: CSPlayerPawn): void {
 const remove = (name: string): void => { for (const e of Entities.FindByName(name)) e.Remove(); };
 const noPerson = (): void => remove(PERSON);
 
-/** The tree can't tell ahead from behind, so the bots that are ahead of the VIP and should wait for it get a marker. */
-function holdThePoint(vip: CSPlayerPawn, cts: CSPlayerPawn[]): void {
+/** What a tree can't tell by itself: which bots are ahead of the VIP and should wait for it, and where one in its way can step aside. */
+function guard(vip: CSPlayerPawn, cts: CSPlayerPawn[]): void {
   const goal = Entities.FindByName(ENT.escape)[0]?.GetAbsOrigin();
   if (!goal || vip.GetPlayerController()?.IsBot() !== false) return;
   const at = vip.GetAbsOrigin();
@@ -57,7 +62,33 @@ function holdThePoint(vip: CSPlayerPawn, cts: CSPlayerPawn[]): void {
     const name = WAIT + player.GetPlayerSlot();
     if (apart > AHEAD_MIN && apart < AHEAD_MAX && flat(here, goal) < flat(at, goal)) marker(name, here, WAIT_CLASS);
     else remove(name);
+    const aside = ASIDE + player.GetPlayerSlot();
+    if (apart > IN_THE_WAY) { remove(aside); nextAside.delete(player.GetPlayerSlot()); continue; }
+    const now = Instance.GetGameTime(), due = nextAside.get(player.GetPlayerSlot());
+    if (due !== undefined && now < due) continue;
+    nextAside.set(player.GetPlayerSlot(), now + TRY_ANOTHER_SECONDS);
+    const to = freePlace(vip, c, due !== undefined);
+    if (to) marker(aside, to, ASIDE_CLASS);
   }
+}
+
+/** A place to step aside to: away from the VIP, or off its path when it walks; free of walls and with ground below. */
+function freePlace(vip: CSPlayerPawn, bot: CSPlayerPawn, again: boolean): Vector | undefined {
+  const at = vip.GetAbsOrigin(), from = bot.GetAbsOrigin(), v = vip.GetAbsVelocity();
+  let away = Math.atan2(from.y - at.y, from.x - at.x);
+  if (Math.hypot(v.x, v.y) > 50) {
+    const path = Math.atan2(v.y, v.x);
+    away = path + (Math.sin(away - path) < 0 ? -1 : 1) * 1.2;
+  }
+  if (again) away += (Math.random() - 0.5) * 3;
+  for (const turn of [0, 0.6, -0.6, 1.2, -1.2, 1.8, -1.8]) {
+    const to = { x: from.x + STEP * Math.cos(away + turn), y: from.y + STEP * Math.sin(away + turn), z: from.z };
+    const wall = Instance.TraceBox({ mins: { x: -16, y: -16, z: 20 }, maxs: { x: 16, y: 16, z: 70 }, start: from, end: to, ignorePlayers: true });
+    if (wall.didHit) continue;
+    const ground = Instance.TraceLine({ start: { ...to, z: to.z + 40 }, end: { ...to, z: to.z - 80 }, ignorePlayers: true });
+    if (ground.didHit) return ground.end;
+  }
+  return undefined;
 }
 
 const flat = (a: Vector, b: Vector): number => Math.hypot(a.x - b.x, a.y - b.y);
@@ -82,10 +113,10 @@ function patrol(): void {
 }
 
 export function roundStart(vip: CSPlayerPawn | undefined): void {
-  lastSeen = undefined; patrolled = undefined; nextLook = 0;
+  lastSeen = undefined; patrolled = undefined; nextLook = 0; nextAside.clear();
   nextPatrol = Instance.GetGameTime() + PATROL_SECONDS;
   patrol();
-  remove(`${WAIT}*`);
+  remove(`${WAIT}*`); remove(`${ASIDE}*`);
   if (vip) { follow(vip); return; }
   noPerson();
   // No VIP (warmup, or no CT): the CTs go where the Ts are. Without its markers the tree fills the console with errors.
@@ -106,7 +137,7 @@ export function think(vip: CSPlayerPawn | undefined, ts: CSPlayerPawn[], cts: CS
   if (!vip) return;
   const now = Instance.GetGameTime();
   follow(vip);
-  holdThePoint(vip, cts);
+  guard(vip, cts);
   if (now < nextLook) return;
   nextLook = now + SEE_EVERY_SECONDS;
   if (ts.some((t) => t.GetTeamNumber() === TEAM_T && sees(t, vip))) {

@@ -54,8 +54,9 @@ round end
   - **A bot is the VIP** (`bt_default.kv3`): CT bots within 400 units of it go to the escape zone, the others go to it. The bot VIP is near
     itself, so it follows the same rule and the tree need not know who it is.
   - **A person is the VIP**, also after taking over a bot (`bt_escort.kv3`): 1.6's "You take the point" and "Cover me". Two bots walk ahead
-    towards the helicopter; one that is more than 450 units in front waits, told so by the script, as a tree can't tell ahead from
-    behind. The others stay about 250 units away, and step aside within 130. Who is out of reach goes to the VIP.
+    towards the helicopter (one, when the bot that was taken over held the other role); one that is more than 450 units in front waits.
+    The others stay about 250 units away. One within 120 steps aside. A tree can't tell ahead from behind or find a free place, so the
+    script marks who waits and where to step. Who is out of reach goes to the VIP.
   - The Ts go to where one of them last saw the VIP. Otherwise they move to another of their starts every 15 s, so they don't camp;
     once they have seen the VIP, only to starts nearer to the helicopter than it was, or to the helicopter.
   - Senses, fighting and skill are CS2's own files, loaded by path. The tree format is not documented, so a CS2 update can break it.
@@ -222,8 +223,10 @@ Until 2026-12-23 on the test map `vip_lab` and on the old as_oilrig remake (1 hu
   moving. On the next map `mp_bot_ai_bt` was empty again. Not a measure of balance.
 - On 2026-12-25, after a cleanup: a person who takes over the bot VIP keeps the escorts; 60 bot rounds at 4 times normal speed (4 minutes
   each on Dust II and the Wild copy) without a crash, an error or growing memory, and CS2 closed cleanly with `quit`.
-- The escort of a person, on 2026-12-25 on the Wild copy, a human VIP steered along a bot's route by script with the walking keys, with
-  stops: about one or two bots ahead on average (before: none), none further than about 800 units. Turning back into the escorts, the
-  VIP was stopped in 1 of 42 samples; with the bots that walked to the VIP's own spot, in 54 of 58. Not yet judged by a player.
+- The escort of a person, on 2026-12-25 on the Wild copy: a human VIP steered by script with the walking keys, seven stretches there and
+  back with stops. Share of samples in which a bot touching the VIP stopped it: forward 4 % (17 of 419, two runs), turning back 18 % (39 of
+  212, 32 of them one jam). With the bots that walked to the VIP's own spot: 26 % and 59 % (one run). The nearest bot of a standing VIP was 82
+  to 286 units away, before 32 to 55. With `mp_solid_teammates 2`, CS2's setting in casual: never stopped (0 of 287). One or two bots ahead
+  on average. Taking over a bot VIP: at least one goes ahead. No fights in this test, and not yet judged by a player.
 - The CS2 crashes of 2026-12-24 and 25 were not the mode's. The test scripts ran under Git Bash's `timeout`, which ends CS2 from outside;
   CS2 then crashes while it shuts down (`client.dll`, clearing its game coordinator data). Repeated on plain Dust II without the mode.
