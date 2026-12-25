@@ -13,8 +13,8 @@ The mode should run on many maps. **The first map is not decided.** In order:
    - An escape away from where the Ts start, with room and open sky for the helicopter.
    - CS2-quality art.
    - An author who can be asked for permission.
-2. **Settle how it is published**: the author's permission for a combined map, or an item holding only the mode. Test that the
-   second works with a Workshop map, and solve the clash of sound event files (mode.md, "Still open").
+2. **Settle how it is published**: the author's permission for a combined map, or an item holding only the mode. The second is known to
+   work for CS2's own maps (OrelStealth's items). Test it with a Workshop map, and solve the clash of sound event files (mode.md, "Still open").
 3. **Attach the mode to that map**: entity file and settings in `maps/<map name>/`.
 4. **Play it with people.** Bots play the objective, but say nothing about balance. Watch the share of CT wins (aim: 45-55 %), the round time (start at 2:30),
    the Ts' starts and the place of the escape.
@@ -29,7 +29,7 @@ The mode should run on many maps. **The first map is not decided.** In order:
 | Wrecked (Workshop 3433040330), bomb | The mode works. Picked for its look; its escape was in the Ts' start. Dropped |
 | Agency (Workshop 3339983232), hostage | Seen in game, mode not attached. The Ts' side is all indoors; the only open sky is the CTs' terrace, so the sides would have to swap |
 | Insertion2 (Workshop 3236615060), hostage | Seen in game, mode not attached. Its rescue zone is a lot with two parked helicopters; its CTs pick their insertion point, which the mode would replace |
-| Wild (Workshop 3300443462), hostage | The mode works (2026-12-24: escape by command, two and a half bot rounds). Helicopter in the Ts' cliff-top clearing, Ts moved to ten of the map's own deathmatch starts in the middle, CTs in their caves about 4900 units away. Awaits the owner's verdict |
+| Wild (Workshop 3300443462), hostage | The mode works (bot matches with escapes on foot, 2026-12-24 and 25). Helicopter in the Ts' cliff-top clearing, Ts moved to ten of the map's own deathmatch starts in the middle, CTs in their caves about 4900 units away. Awaits the owner's verdict |
 | Matinee (Workshop 3643838992), hostage | Seen in game, mode not attached. The Ts' side is indoors, no place for the helicopter |
 | Raid (Workshop 3494981432), hostage | Seen in game, mode not attached. The Ts start in a garage beside a yard; the author calls parts of its art uneven |
 

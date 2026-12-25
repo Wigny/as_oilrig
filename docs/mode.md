@@ -51,8 +51,8 @@ round end
   a freeze time of 15 s has it down before anyone arrives. Its clips are marked as looping in the model, so the script plays them once.
 - **Bots** play the objective (`bots.ts` and `addon/scripts/ai/assassination/bt_default.kv3`). As in Valve's Rush, the script sets
   `mp_bot_ai_bt`, and the tree walks to named entities: three markers that the script moves.
-  - CT bots within 400 units of the VIP go to `assassination_bot_goal`: the escape zone when the VIP is a bot, the VIP when it is a
-    person. The others go to the VIP. A bot VIP is near itself, so it follows the same rule and the tree need not know who it is.
+  - CT bots within 400 units of the VIP go to `assassination_bot_goal`: the escape zone when the VIP is a bot, the VIP when a
+    person plays it, also after taking over a bot. The others go to the VIP. A bot VIP is near itself, so it follows the same rule and the tree need not know who it is.
   - The Ts go to where one of them last saw the VIP. Otherwise they move to another of their starts every 15 s, so they don't camp;
     once they have seen the VIP, only to starts nearer to the helicopter than it was, or to the helicopter.
   - Senses, fighting and skill are CS2's own files, loaded by path. The tree format is not documented, so a CS2 update can break it.
@@ -129,7 +129,7 @@ also needs a `func_buyzone` with `TeamNum` 2, spelled so: with `teamnum` beside 
 The Ts' bots patrol the starts named `vip_t_spawn`, or all of the map's T starts when none has that name.
 
 **Still open**
-- **Bots.** Whether a published Workshop item carries the behaviour file (`.kv3`, not compiled) is not tested.
+- **Bots.** Not tested in a published item: the behaviour file (`.kv3`, not compiled). Another item (3289507717) does carry such files.
 - **Sound events.** CS2 loads one `soundevents_addon.vsndevts` per addon, and many maps ship their own. In a combined addon
   `npm run deploy` adds the mode's events to the map's file (as text) and keeps the map's own. An item holding only the
   mode has no such way: the script can't load a second file (see the API findings), and CS2's stock helicopter events
@@ -140,7 +140,7 @@ The Ts' bots patrol the starts named `vip_t_spawn`, or all of the map's T starts
 **What a player needs in CS2** (units): standing 72, crouched 54, step 18, jump reach about 128, running 250 a second.
 A moving light that the script switches must be server-side: CS2 lights are client-side by default and ignore inputs.
 
-## API findings (probed 2026-12-18, `script/src/probe.ts`, cheat commands `probe_*`)
+## API findings (probed 2026-12-18, `script/src/probe.ts`, `npm run probe`, cheat commands `probe_*`)
 
 Re-run after a CS2 update that touches cs_script.
 

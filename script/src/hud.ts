@@ -14,7 +14,6 @@ export const TOKEN = {
   vipNotEscaped: '#SFUI_Notice_VIP_Not_Escaped',
   ctsWin: '#SFUI_Notice_CTs_Win',
   tsWin: '#SFUI_Notice_Terrorists_Win',
-  draw: '#SFUI_Notice_Round_Draw',
   zoneHintCt: '#Cstrike_TitlesTXT_Hint_ct_vip_zone',
   zoneHintT: '#Cstrike_TitlesTXT_Hint_terrorist_vip_zone',
 } as const;

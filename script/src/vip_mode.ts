@@ -23,9 +23,9 @@ let roundEndsAt: number | null = null;    // game time this round runs out, once
 let clockFixed = false;                   // the engine's clock was found at 0 too early this round
 let escapeOutputs: number[] = [];
 let pendingBanner: { title: string; body: string; team: number } | null = null;
+const zoneHinted = new Set<number>();     // slots shown the escape-zone hint this round
 // The VIP can't buy (1.6 rule). CS2 has no per-player buy block, so the VIP's money is held for the round:
 // taken when the VIP is chosen, given back when the round ends (docs/decisions.md).
-const zoneHinted = new Set<number>();
 let heldMoney: { slot: number; amount: number } | null = null;
 // Weapons the VIP dropped, closed to pickup (the weapon's own CanBePickedUp, via ToggleCanBePickedUp) until the VIP
 // has stayed out of reach for a while (a drop throws the gun ~100 units ahead, right where the VIP is walking), so
@@ -74,25 +74,19 @@ function isLive(): boolean {
 type Outcome = 'escaped' | 'assassinated' | 'vip_left' | 'ct_eliminated' | 't_eliminated' | 'timeout';
 
 // Banner text is CS2's own localized tokens. Eliminations get no banner: the stock win panel already names them.
-const OUTCOME_TEXT: Record<Exclude<Outcome, 'timeout'>, { title: string; body: string; team: number }> = {
+const OUTCOME_TEXT: Record<Outcome, { title: string; body: string; team: number }> = {
   escaped:       { title: hud.TOKEN.vipEscaped, body: hud.TOKEN.ctsWin, team: TEAM_CT },
   assassinated:  { title: hud.TOKEN.vipAssassinated, body: hud.TOKEN.tsWin, team: TEAM_T },
   vip_left:      { title: hud.TOKEN.vipNotEscaped, body: hud.TOKEN.tsWin, team: TEAM_T },
+  timeout:       { title: hud.TOKEN.vipNotEscaped, body: hud.TOKEN.tsWin, team: TEAM_T },   // 1.6: not escaping in time is a T win
   ct_eliminated: { title: '', body: '', team: TEAM_T },
   t_eliminated:  { title: '', body: '', team: TEAM_CT },
 };
 
 function endRound(outcome: Outcome): void {
   if (roundOver) return;
-  let winner: number;
-  let text: { title: string; body: string; team: number };
-  if (outcome === 'timeout') {
-    winner = TEAM_T;   // 1.6: the VIP not escaping in time is a T win
-    text = { title: hud.TOKEN.vipNotEscaped, body: hud.TOKEN.tsWin, team: winner };
-  } else {
-    text = OUTCOME_TEXT[outcome];
-    winner = text.team;
-  }
+  const text = OUTCOME_TEXT[outcome];
+  const winner = text.team;
   roundOver = true;
   pendingBanner = text.title ? text : null;
   log(`round end: ${outcome} winner=${winner}`);
@@ -212,7 +206,7 @@ function connectEscape(): void {
 }
 
 // ---- events --------------------------------------------------------------------------------------------------------
-Instance.OnActivate(() => { precacheModel(); bots.useTree(); bots.roundStart(undefined, false); log('vip_mode: activated'); });
+Instance.OnActivate(() => { precacheModel(); bots.useTree(); bots.roundStart(undefined); log('vip_mode: activated'); });
 
 // Fires before every round's cleanup and respawns (also on mp_restartgame, which has no round end).
 // The VIP role ends here, so last round's VIP respawns as a normal CT (not re-equipped, spawn pistol kept),
@@ -239,7 +233,7 @@ Instance.OnRoundStart(() => {
   zoneHinted.clear();
   if (GameRules.IsWarmupPeriod()) {
     Console.SetConvar('mp_ignore_round_win_conditions', false);
-    bots.roundStart(undefined, false);
+    bots.roundStart(undefined);
     return;
   }
   Console.SetConvar('mp_ignore_round_win_conditions', true);
@@ -257,7 +251,7 @@ Instance.OnRoundStart(() => {
     log('no CT alive: no VIP this round');
   }
   announceRoles();
-  bots.roundStart(vipPawn(), vip?.IsBot() ?? false);
+  bots.roundStart(vipPawn());
   Instance.SetNextThink(Instance.GetGameTime() + THINK_SECONDS);
 });
 
@@ -284,8 +278,6 @@ Instance.OnRoundEnd(({ winningTeam, reason }) => {
   if (!roundOver) log(`round ended outside the mode: winner=${winningTeam} reason=${reason}`);
   roundOver = true;
   releaseVipMoney();
-  const p = vipPawn();
-  if (p) p.Unglow();
   hud.setVip(undefined);
   if (pendingBanner) hud.showBanner(pendingBanner.title, pendingBanner.body, pendingBanner.team);
 });

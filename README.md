@@ -24,7 +24,7 @@ Files are grouped by what they are for:
 
 | Folder | Contents |
 |---|---|
-| `script/` | The mode in TypeScript. `src/vip_mode.ts` is the entry; `rules.ts` holds the rules, `constants.ts` the entity names, `weapons.ts` what the VIP may hold, `hud.ts`, `helicopter.ts` and `bots.ts` their parts; `probe.ts` tests the script API. `tools/` copies Valve's typings and deploys to CS2 |
+| `script/` | The mode in TypeScript. `src/vip_mode.ts` is the entry; `rules.ts` holds the rules, `constants.ts` the entity names, `weapons.ts` what the VIP may hold, `hud.ts`, `helicopter.ts` and `bots.ts` their parts; `probe.ts` tests the script API and is not part of the mode (`npm run probe`). `tools/` copies Valve's typings and deploys to CS2 |
 | `addon/` | Files CS2 loads, in the folders CS2 expects: `panorama/` (HUD), `models/assassination/` and `materials/assassination/` (VIP agent, helicopter textures), `scripts/ai/assassination/` (bot behaviour), `soundevents/` |
 | `art/` | Source of our own art: `helicopter.py`, the Blender script that makes the helicopter, its textures and its flight |
 | `maps/de_dust2/` | The mode's entities and settings for testing on Dust II (below). Nothing of Dust II itself |

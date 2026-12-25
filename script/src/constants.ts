@@ -1,6 +1,4 @@
 export const TAG = 'ASSASSINATION';
-export const TEAM_NONE = 0;
-export const TEAM_SPECTATOR = 1;
 export const TEAM_T = 2;
 export const TEAM_CT = 3;
 

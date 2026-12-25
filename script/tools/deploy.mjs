@@ -4,23 +4,21 @@
 //     and sound events are compiled
 //   - bot behaviour (*.kv3), which CS2 reads as text: also copied into the game folder
 //   - 1.6's radio call "Protect the VIP, team", copied from the local CS 1.6 (Valve's recording: never committed)
-//   node tools/deploy.mjs [name ...]      (default: every dist/*.js; addon files always)
+//   node tools/deploy.mjs [name ...]      (default: vip_mode; addon files always)
 // Each dist/<name>.js becomes content/csgo_addons/<addon>/maps/scripts/assassination/<name>.js, which a point_script
 // entity references as cs_script "maps/scripts/assassination/<name>.vjs".
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { relative } from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { join, dirname, basename } from 'node:path';
+import { basename, dirname, join, relative } from 'node:path';
 import { ADDON, compiler, cs2, gameBin, root } from './cs2.mjs';
 
 const contentRoot = join(cs2, 'content/csgo_addons', ADDON);
 const destDir = join(contentRoot, 'maps/scripts/assassination');
 const compiledDir = join(cs2, 'game/csgo_addons', ADDON, 'maps/scripts/assassination');
 
-const wanted = process.argv.slice(2);
-const files = readdirSync(join(root, 'dist')).filter((f) => f.endsWith('.js'))
-  .filter((f) => wanted.length === 0 || wanted.includes(basename(f, '.js')));
-if (files.length === 0) { console.error('nothing to deploy: run npm run build first'); process.exit(1); }
+const wanted = process.argv.length > 2 ? process.argv.slice(2) : ['vip_mode'];
+const files = wanted.map((n) => `${n}.js`);
+if (!files.every((f) => existsSync(join(root, 'dist', f)))) { console.error('nothing to deploy: run npm run build first'); process.exit(1); }
 
 mkdirSync(destDir, { recursive: true });
 const targets = files.map((f) => { const d = join(destDir, f); copyFileSync(join(root, 'dist', f), d); return d; });

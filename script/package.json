@@ -6,9 +6,10 @@
   "scripts": {
     "typings": "node tools/copy-typings.mjs",
     "check": "tsc --noEmit",
-    "build": "esbuild src/vip_mode.ts src/probe.ts --bundle --format=esm --platform=neutral --target=es2022 --external:cs_script/point_script --outdir=dist",
+    "build": "esbuild src/vip_mode.ts --bundle --format=esm --platform=neutral --target=es2022 --external:cs_script/point_script --outdir=dist",
     "all": "npm run typings && npm run check && npm run build && npm run deploy",
     "deploy": "node tools/deploy.mjs",
+    "probe": "npm run build -- src/probe.ts && node tools/deploy.mjs probe",
     "test-map": "node tools/test-map.mjs"
   },
   "devDependencies": {

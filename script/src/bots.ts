@@ -15,7 +15,6 @@ const SEE_EVERY_SECONDS = 0.5;
 const LOST_AFTER_SECONDS = 6;   // then the Ts search on, on the VIP's way to the helicopter
 const PATROL_SECONDS = 15;      // how long the Ts stay around one place, so they never camp
 
-let vipIsBot = false;
 let lastSeen: Vector | undefined;
 let patrolled: Entity | undefined;
 let nextLook = 0;
@@ -29,11 +28,13 @@ function marker(name: string, at: Vector, classname = 'info_target'): void {
   else Entities.Spawn([{ classname, origin: at, targetname: name }]);
 }
 
-/** A person decides where to go, so the CTs near a human VIP stay with them. A bot VIP goes to the helicopter. */
+/** A person decides where to go, so the CTs near a human VIP stay with them. A bot VIP goes to the helicopter,
+ * until a person takes it over. */
 function follow(vip: CSPlayerPawn): void {
   const at = vip.GetAbsOrigin();
+  const byBot = vip.GetPlayerController()?.IsBot() ?? false;
   marker(VIP, at, VIP_CLASS);
-  marker(GOAL, (vipIsBot && Entities.FindByName(ENT.escape)[0]?.GetAbsOrigin()) || at);
+  marker(GOAL, (byBot && Entities.FindByName(ENT.escape)[0]?.GetAbsOrigin()) || at);
 }
 
 const flat = (a: Vector, b: Vector): number => Math.hypot(a.x - b.x, a.y - b.y);
@@ -57,8 +58,7 @@ function patrol(): void {
   if (patrolled) marker(HUNT, patrolled.GetAbsOrigin());
 }
 
-export function roundStart(vip: CSPlayerPawn | undefined, isBot: boolean): void {
-  vipIsBot = isBot;
+export function roundStart(vip: CSPlayerPawn | undefined): void {
   lastSeen = undefined; patrolled = undefined; nextLook = 0;
   nextPatrol = Instance.GetGameTime() + PATROL_SECONDS;
   patrol();

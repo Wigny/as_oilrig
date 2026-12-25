@@ -1,4 +1,5 @@
-// Risk probes for the VIP mode (milestone 3 pre-check). Not shipped in the final map.
+// Tests of what the script API can do (docs/mode.md, "API findings"). Not part of the mode: `npm run probe` deploys it, for a
+// point_script of its own on a test map.
 // Every probe is a cheat command (sv_cheats 1) that prints "PROBE <name> ..." lines.
 import {
   Instance, Console, GameRules, Entities, CustomHudLayout, CSRadarPoint, CSRoundEndReason, CSPlayerPawn, CSDamageTypes, CSTeamMoneyReason, CSGrenadeType,
