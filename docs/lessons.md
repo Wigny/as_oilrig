@@ -34,6 +34,8 @@ failed, so that it is not tried the same way again. The short rules are in [CLAU
   Wrecked for its oil rig look after opening only that one, and the owner had to ask why.
 - **Made tests look stronger than they were.** Standing the VIP near the escape by command proves the win, not the route.
 - **Broke its own route tests.** Bots came back and blocked them, or a run started inside a prop. Check the start state first.
+- **Caused the crashes it reported.** Three CS2 crashes were listed as unexplained; its own time limit on the test scripts had ended CS2.
+  Check what the test did to the game before blaming the game or the mode, and never start CS2 under `timeout`.
 
 ## What was tried and dropped
 

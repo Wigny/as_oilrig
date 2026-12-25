@@ -217,5 +217,7 @@ Until 2026-12-23 on the test map `vip_lab` and on the old as_oilrig remake (1 hu
   end by escape on foot, assassination or elimination. In 24 round starts on Dust II and the matches after them no VIP got stuck.
   Escorts were mostly about 200 units from the VIP, and CT bots came to a human VIP. With the VIP hidden for a whole round the Ts kept
   moving. On the next map `mp_bot_ai_bt` was empty again. Not a measure of balance.
-- CS2 crashed twice on 2026-12-25 with the mode running, once while loading Wild and once in play, at the same place in its own
-  `client.dll` as on 2026-12-24 on a map without the mode. The cause is not known. Three runs after that did not crash.
+- On 2026-12-25, after a cleanup: a person who takes over the bot VIP keeps the escorts; 60 bot rounds at 4 times normal speed (4 minutes
+  each on Dust II and the Wild copy) without a crash, an error or growing memory, and CS2 closed cleanly with `quit`.
+- The CS2 crashes of 2026-12-24 and 25 were not the mode's. The test scripts ran under Git Bash's `timeout`, which ends CS2 from outside;
+  CS2 then crashes while it shuts down (`client.dll`, clearing its game coordinator data). Repeated on plain Dust II without the mode.
