@@ -66,36 +66,61 @@
 								},
 								{ type = "subtree" file = "scripts/ai/modules/bt_attack.kv3" name = "Attack" },
 								{ type = "subtree" file = "scripts/ai/modules/bt_face_damage_inflictor.kv3" name = "FaceDamage" },
-								// Walks are cut into half-second pieces: a bot doesn't look for enemies again until its current action ends.
-								// The VIP: straight to the helicopter. It is the CT without money: the mode holds the VIP's
+								// A walk ends when the bot arrives, notices an enemy, or after a moment, to follow a marker that has moved.
+								// CTs near the VIP go where it is going, the others go to the VIP. The VIP is near itself, so the same rule leads it.
+								// Its escorts must not wait for it: a bot doesn't push through waiting teammates, and nobody would move.
 								{
 									type = "condition_is_equal"
 									source = "TeamName"
 									destination = "'CT'"
 									child =
 									{
-										type = "condition_is_equal"
-										source = "AccountBalance"
-										destination = 0
+										type = "decorator_sensor"
+										entity_type_filter = "CLASSNAME"
+										class_name = "info_target_server_only"
+										output = "Vip"
+										priority = 0
 										child =
 										{
-											type = "parallel"
-											succeed_after_first = 1
-											children =
-											[
+											type = "decorator_picker_nearby"
+											input = "Vip"
+											cutoff_distance = 400
+											child =
+											{
+												type = "condition_is_empty"
+												input = "Vip"
+												negated = 1
+												child =
 												{
-													type = "action_move_to"
-													destination = "vip_escape"
-													movement_type = "BT_ACTION_MOVETO_RUN"
-													route_type = "BT_ACTION_MOVETO_FASTEST_ROUTE"
-													arrival_epsilon = 20
-												},
-												{ type = "action_wait" wait_time_min = 0.4 wait_time_max = 0.6 },
-											]
+													type = "parallel"
+													succeed_after_first = 1
+													children =
+													[
+														{
+															type = "action_move_to"
+															destination = "assassination_bot_goal"
+															movement_type = "BT_ACTION_MOVETO_RUN"
+															route_type = "BT_ACTION_MOVETO_FASTEST_ROUTE"
+															threat = "NearestThreatMemory"
+															arrival_epsilon = 20
+														},
+														{
+															type = "decorator_wait_success"
+															timeout = 60
+															child =
+															{
+																type = "condition_is_empty"
+																input = "ShortTermAttackMemory"
+																negated = 1
+															}
+														},
+														{ type = "action_wait" wait_time_min = 1 wait_time_max = 1.5 },
+													]
+												}
+											}
 										}
 									}
 								},
-								// The other CTs: stay with the VIP
 								{
 									type = "condition_is_equal"
 									source = "TeamName"
@@ -108,13 +133,23 @@
 										[
 											{
 												type = "action_move_to"
-												destination = "assassination_bot_escort"
+												destination = "assassination_bot_vip"
 												movement_type = "BT_ACTION_MOVETO_RUN"
 												route_type = "BT_ACTION_MOVETO_FASTEST_ROUTE"
 												threat = "NearestThreatMemory"
 												arrival_epsilon = 150
 											},
-											{ type = "action_wait" wait_time_min = 0.4 wait_time_max = 0.6 },
+											{
+												type = "decorator_wait_success"
+												timeout = 60
+												child =
+												{
+													type = "condition_is_empty"
+													input = "ShortTermAttackMemory"
+													negated = 1
+												}
+											},
+											{ type = "action_wait" wait_time_min = 1 wait_time_max = 1.5 },
 										]
 									}
 								},
@@ -132,7 +167,17 @@
 											threat = "NearestThreatMemory"
 											arrival_epsilon = 100
 										},
-										{ type = "action_wait" wait_time_min = 0.4 wait_time_max = 0.6 },
+										{
+											type = "decorator_wait_success"
+											timeout = 60
+											child =
+											{
+												type = "condition_is_empty"
+												input = "ShortTermAttackMemory"
+												negated = 1
+											}
+										},
+										{ type = "action_wait" wait_time_min = 1 wait_time_max = 1.5 },
 									]
 								},
 							]

@@ -1,50 +1,71 @@
-// Bots play the objective (docs/mode.md, "Bots"): the VIP goes to the helicopter, the CTs stay with it, the Ts go to
-// where one of them last saw it, or to the helicopter when they lost it. The behaviour itself is addon/scripts/ai/assassination/bt_default.kv3; a behaviour
-// tree can walk to a named entity, so this file only keeps two markers in place.
+// Bots play the objective (docs/mode.md, "Bots"): a bot VIP goes to the helicopter, the CTs stay with the VIP, the Ts go to
+// where one of them last saw it, and otherwise keep moving between their starts. The behaviour itself is
+// addon/scripts/ai/assassination/bt_default.kv3; a behaviour tree can walk to a named entity, so this file only keeps
+// three markers in place.
 import { Console, Entities, Instance, type CSPlayerPawn, type Entity, type Vector } from 'cs_script/point_script';
 import { ENT, TEAM_T } from './constants';
 
 const TREE = 'scripts/ai/assassination/bt_default.kv3';
-const ESCORT = 'assassination_bot_escort';
-const HUNT = 'assassination_bot_hunt';
+const VIP = 'assassination_bot_vip';     // on the VIP
+const GOAL = 'assassination_bot_goal';   // where the CTs near the VIP go
+const HUNT = 'assassination_bot_hunt';   // where the Ts go
+// The tree finds the VIP's marker by its class, so no other marker may have it.
+const VIP_CLASS = 'info_target_server_only';
 const SEE_EVERY_SECONDS = 0.5;
-const LOST_AFTER_SECONDS = 6;   // then the Ts cut the VIP off at the helicopter
-const PATROL_UNTIL_SECONDS = 40;   // nobody has seen the VIP by then: to the helicopter as well
-const PATROL_SECONDS = 15;      // before anyone has seen the VIP: how long the Ts stay around one of their starts
+const LOST_AFTER_SECONDS = 6;   // then the Ts search on, on the VIP's way to the helicopter
+const PATROL_SECONDS = 15;      // how long the Ts stay around one place, so they never camp
 
-let seenAt: number | null = null;
+let vipIsBot = false;
+let lastSeen: Vector | undefined;
+let patrolled: Entity | undefined;
 let nextLook = 0;
 let nextPatrol = 0;
-let patrolEnds = 0;
 
 export function useTree(): void { Console.SetConvar('mp_bot_ai_bt', TREE); }
 
-function marker(name: string, at: Vector): void {
+function marker(name: string, at: Vector, classname = 'info_target'): void {
   const found: Entity | undefined = Entities.FindByName(name)[0];
   if (found) found.Teleport({ position: at });
-  else Entities.Spawn([{ classname: 'info_target', origin: at, targetname: name }]);
+  else Entities.Spawn([{ classname, origin: at, targetname: name }]);
 }
 
-/** The escort marker is fixed to the VIP and moves with it. */
+/** A person decides where to go, so the CTs near a human VIP stay with them. A bot VIP goes to the helicopter. */
 function follow(vip: CSPlayerPawn): void {
-  Entities.FindByName(ESCORT)[0]?.SetParent(undefined);
-  marker(ESCORT, vip.GetAbsOrigin());
-  Entities.FindByName(ESCORT)[0]?.SetParent(vip);
+  const at = vip.GetAbsOrigin();
+  marker(VIP, at, VIP_CLASS);
+  marker(GOAL, (vipIsBot && Entities.FindByName(ENT.escape)[0]?.GetAbsOrigin()) || at);
 }
 
+const flat = (a: Vector, b: Vector): number => Math.hypot(a.x - b.x, a.y - b.y);
+
+/**
+ * To another of the Ts' starts. Once the VIP has been seen: only those nearer to the helicopter than it was, and the
+ * helicopter itself. The Ts know no more than what one of them saw.
+ */
 function patrol(): void {
-  const starts = Entities.FindByClass('info_player_terrorist').filter((e) => e.GetEntityName() === 'vip_t_spawn');
-  const pool = starts.length > 0 ? starts : Entities.FindByClass('info_player_terrorist');
-  const start = pool[Math.floor(Math.random() * pool.length)];
-  if (start) marker(HUNT, start.GetAbsOrigin());
+  const all = Entities.FindByClass('info_player_terrorist');
+  const own = all.filter((e) => e.GetEntityName() === 'vip_t_spawn');
+  let places = own.length > 0 ? own : all;
+  const escape = Entities.FindByName(ENT.escape)[0];
+  if (lastSeen && escape) {
+    const goal = escape.GetAbsOrigin(), left = flat(lastSeen, goal);
+    places = [...places.filter((e) => flat(e.GetAbsOrigin(), goal) < left), escape];
+  }
+  const fresh = places.filter((e) => e !== patrolled);
+  const pool = fresh.length > 0 ? fresh : places;
+  patrolled = pool[Math.floor(Math.random() * pool.length)];
+  if (patrolled) marker(HUNT, patrolled.GetAbsOrigin());
 }
 
-export function roundStart(vip: CSPlayerPawn | undefined): void {
-  seenAt = null; nextLook = 0;
+export function roundStart(vip: CSPlayerPawn | undefined, isBot: boolean): void {
+  vipIsBot = isBot;
+  lastSeen = undefined; patrolled = undefined; nextLook = 0;
   nextPatrol = Instance.GetGameTime() + PATROL_SECONDS;
-  patrolEnds = Instance.GetGameTime() + PATROL_UNTIL_SECONDS;
   patrol();
-  if (vip) follow(vip);
+  if (vip) { follow(vip); return; }
+  // No VIP (warmup, or no CT): the CTs go where the Ts are. Without its markers the tree fills the console with errors.
+  const at = Entities.FindByName(HUNT)[0]?.GetAbsOrigin();
+  if (at) { marker(VIP, at, VIP_CLASS); marker(GOAL, at); }
 }
 
 function sees(t: CSPlayerPawn, vip: CSPlayerPawn): boolean {
@@ -59,12 +80,15 @@ function sees(t: CSPlayerPawn, vip: CSPlayerPawn): boolean {
 export function think(vip: CSPlayerPawn | undefined, ts: CSPlayerPawn[]): void {
   if (!vip) return;
   const now = Instance.GetGameTime();
+  follow(vip);
   if (now < nextLook) return;
   nextLook = now + SEE_EVERY_SECONDS;
-  if (ts.some((t) => t.GetTeamNumber() === TEAM_T && sees(t, vip))) { seenAt = now; marker(HUNT, vip.GetAbsOrigin()); }
-  else if (seenAt === null && now < patrolEnds) { if (now >= nextPatrol) { nextPatrol = now + PATROL_SECONDS; patrol(); } }
-  else if (seenAt === null || now - seenAt > LOST_AFTER_SECONDS) {
-    const escape = Entities.FindByName(ENT.escape)[0];
-    if (escape) marker(HUNT, escape.GetAbsOrigin());
+  if (ts.some((t) => t.GetTeamNumber() === TEAM_T && sees(t, vip))) {
+    lastSeen = vip.GetAbsOrigin();
+    nextPatrol = now + LOST_AFTER_SECONDS;
+    marker(HUNT, lastSeen);
+  } else if (now >= nextPatrol) {
+    nextPatrol = now + PATROL_SECONDS;
+    patrol();
   }
 }

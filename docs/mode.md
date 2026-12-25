@@ -49,12 +49,13 @@ round end
   (decisions.md, 2026-12-22).
 - **Helicopter** (`helicopter.ts`): plays `landing` at round start and `takeoff` on the escape. The landing takes 11.4 s, so
   a freeze time of 15 s has it down before anyone arrives. Its clips are marked as looping in the model, so the script plays them once.
-- **Bots** play the objective (`bots.ts` and `addon/scripts/ai/assassination/bt_default.kv3`). A bot VIP runs to `vip_escape`, the
-  other CT bots stay with the VIP, bot or human. The Ts wait around their starts, go to where one of them last saw the VIP, and to the
-  helicopter when they lose it for 6 s or have not seen it 40 s into the round. As in Valve's Rush, the script sets
-  `mp_bot_ai_bt`, and the tree walks to named entities; the script moves two markers, `assassination_bot_escort` and
-  `assassination_bot_hunt`. One tree serves all bots: it reads `TeamName`, and knows the VIP as the CT with no money, so a bot
-  VIP's kill rewards are held too. Senses, fighting and skill are CS2's own files, loaded by path, so a CS2 update can change them.
+- **Bots** play the objective (`bots.ts` and `addon/scripts/ai/assassination/bt_default.kv3`). As in Valve's Rush, the script sets
+  `mp_bot_ai_bt`, and the tree walks to named entities: three markers that the script moves.
+  - CT bots within 400 units of the VIP go to `assassination_bot_goal`: the escape zone when the VIP is a bot, the VIP when it is a
+    person. The others go to the VIP. A bot VIP is near itself, so it follows the same rule and the tree need not know who it is.
+  - The Ts go to where one of them last saw the VIP. Otherwise they move to another of their starts every 15 s, so they don't camp;
+    once they have seen the VIP, only to starts nearer to the helicopter than it was, or to the helicopter.
+  - Senses, fighting and skill are CS2's own files, loaded by path. The tree format is not documented, so a CS2 update can break it.
 - **Console.** None for players or servers. `vip_status` (cheat command, test servers) prints the mode's state.
 
 ## HUD
@@ -105,6 +106,8 @@ two Workshop maps, one bomb map and one hostage map.
 
 The helicopter model has no collision. Where players can reach it, add invisible boxes round its body.
 
+`maps/de_dust2/` is a working example without the helicopter (README, "Trying it").
+
 **2. The map's settings**, `cfg/maps/<map>.cfg`, named as `custom_cfg` in `addoninfo.txt`:
 
 ```
@@ -121,7 +124,7 @@ CS2 runs the file when the map loads. Running it again by hand loads the entitie
 
 **3. Where the Ts start.** They should stand between the VIP and the escape, not on it. Add `info_player_terrorist` entities to the
 entity file with `priority` -5: lower numbers are used first, so the map's own starts are left alone and unused. Each new place
-also needs a `func_buyzone` with `teamnum` 2.
+also needs a `func_buyzone` with `TeamNum` 2, spelled so: with `teamnum` beside an empty `TeamNum`, CS2 keeps the empty one.
 
 The Ts' bots patrol the starts named `vip_t_spawn`, or all of the map's T starts when none has that name.
 
@@ -153,7 +156,7 @@ Re-run after a CS2 update that touches cs_script.
 | Team money | `AddTeamMoney(team, NONE, n)` prints a neutral line; stock reasons print stock text |
 | Custom convars | Don't exist (`GetConvarNumber('vip_test')` → unknown) |
 | A second sound event file | `Instance.Precache` takes `.vmdl`, `.vpcf`, `.vsnd`; it refuses `.vsndevts`, `.vrman`, `.vdata`, and a particle or model drops a reference to one (2026-12-24) |
-| Bot goals | No script call steers a bot. A behaviour tree can: `action_move_to` takes a named entity, `condition_is_equal` reads `TeamName` and `AccountBalance`. A bot looks for enemies again only when its action ends, so walks are cut into half-second pieces. `action_buy` fails when nothing is bought. `condition_distance_less` takes no entity name (2026-12-24) |
+| Bot goals | No script call steers a bot. A behaviour tree can: `action_move_to` takes a named entity, `condition_is_equal` reads `TeamName`, `decorator_sensor` finds entities by class and `decorator_picker_nearby` keeps the near ones. A bot looks for enemies again only when its action ends, so a walk runs beside a `decorator_wait_success` that ends it when an enemy is noticed. `action_buy` fails when nothing is bought. A bot doesn't push through teammates that stand still: escorts that waited for the VIP blocked it for good (2026-12-24) |
 | Save data | `SetSaveData` keeps a string across rounds in a session |
 | Messages | `game_text`, `env_hudhint` show nothing (and `Entities.Spawn` refuses them) → HUD via `custom_hud_layout` |
 | Damage hook | `OnModifyPlayerDamage` sees damage type flags and can change damage |
@@ -210,6 +213,9 @@ Until 2026-12-23 on the test map `vip_lab` and on the old as_oilrig remake (1 hu
   text, not listened to).
 - Not yet: the whole walk to the escape on an attached map, matches with several people, the HUD running in more languages (the
   texts' lengths are checked in all 29).
-- Bots with the objective, on 2026-12-24 on the Wild copy, at 4 times normal speed: 13 rounds of 5v5, 11 escapes on foot and 2
-  assassinations, the VIP never stuck. In 12 more round starts the VIP set off each time, with $800, $8000 and $16000. CT bots
-  came to a human VIP. On the next map (Dust II) `mp_bot_ai_bt` was empty again. Not a measure of balance.
+- Bots with the objective, on 2026-12-24 and 25, on the Wild copy and on Dust II from a fresh clone, 5v5 at 4 times normal speed: rounds
+  end by escape on foot, assassination or elimination. In 24 round starts on Dust II and the matches after them no VIP got stuck.
+  Escorts were mostly about 200 units from the VIP, and CT bots came to a human VIP. With the VIP hidden for a whole round the Ts kept
+  moving. On the next map `mp_bot_ai_bt` was empty again. Not a measure of balance.
+- CS2 crashed twice on 2026-12-25 with the mode running, once while loading Wild and once in play, at the same place in its own
+  `client.dll` as on 2026-12-24 on a map without the mode. The cause is not known. Three runs after that did not crash.

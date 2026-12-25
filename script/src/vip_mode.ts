@@ -179,16 +179,6 @@ function holdVipMoney(c: CSPlayerController): void {
   log(`holding ${amount} of the VIP's money; now ${c.GetMoneySpendableNow()}`);
 }
 
-/** Bots know the VIP as the CT without money (bots.ts), so what a bot VIP earns by a kill is held as well. */
-function holdBotVipEarnings(): void {
-  const c = vipController();
-  if (!heldMoney || !c?.IsBot()) return;
-  const earned = c.GetMoneySpendableNow();
-  if (earned <= 0) return;
-  c.AddMoneySpendableNow(-earned);
-  heldMoney.amount += earned;
-}
-
 function releaseVipMoney(): void {
   if (!heldMoney) return;
   const c = Instance.GetPlayerController(heldMoney.slot);
@@ -222,7 +212,7 @@ function connectEscape(): void {
 }
 
 // ---- events --------------------------------------------------------------------------------------------------------
-Instance.OnActivate(() => { precacheModel(); bots.useTree(); log('vip_mode: activated'); });
+Instance.OnActivate(() => { precacheModel(); bots.useTree(); bots.roundStart(undefined, false); log('vip_mode: activated'); });
 
 // Fires before every round's cleanup and respawns (also on mp_restartgame, which has no round end).
 // The VIP role ends here, so last round's VIP respawns as a normal CT (not re-equipped, spawn pistol kept),
@@ -249,6 +239,7 @@ Instance.OnRoundStart(() => {
   zoneHinted.clear();
   if (GameRules.IsWarmupPeriod()) {
     Console.SetConvar('mp_ignore_round_win_conditions', false);
+    bots.roundStart(undefined, false);
     return;
   }
   Console.SetConvar('mp_ignore_round_win_conditions', true);
@@ -266,7 +257,7 @@ Instance.OnRoundStart(() => {
     log('no CT alive: no VIP this round');
   }
   announceRoles();
-  bots.roundStart(vipPawn());
+  bots.roundStart(vipPawn(), vip?.IsBot() ?? false);
   Instance.SetNextThink(Instance.GetGameTime() + THINK_SECONDS);
 });
 
@@ -370,7 +361,6 @@ function roundTimeIsUp(): boolean {
 Instance.SetThink(() => {
   if (isLive() && !GameRules.IsFreezePeriod()) {
     callProtectVip();
-    holdBotVipEarnings();
     bots.think(vipPawn(), controllersOf(TEAM_T).flatMap((c) => livingPawn(c) ?? []));
     if (roundTimeIsUp()) endRound('timeout');
   }

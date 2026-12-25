@@ -71,6 +71,8 @@ call. The last state with the map, unfinished rooms included, is commit `e14caed
   buys per team cleanly. Balance comes from the map and from where the Ts start.
 - **The VIP's money is held for the round** (owner, 2026-12-18): CS2 can't block buying per player.
 - **The VIP can't pick up weapons** (owner, 2026-12-19), done with the weapon's own pickup toggle.
+- **Dust II is the test place of a fresh clone** (2026-12-24), because everyone has it and nothing of it needs copying. It is not the
+  first map.
 - **Bots play the objective** (owner, 2026-12-24, after Rush's example). This replaces "no custom bot VIP" of 2026-12-19, which rested
   on the belief that one tree for all bots can't give them different goals; it can. A human CT is still VIP first.
 - **HUD text is CS2's own translated strings** (owner, 2026-12-19): addons can't ship translations.

@@ -8,7 +8,8 @@
     "check": "tsc --noEmit",
     "build": "esbuild src/vip_mode.ts src/probe.ts --bundle --format=esm --platform=neutral --target=es2022 --external:cs_script/point_script --outdir=dist",
     "all": "npm run typings && npm run check && npm run build && npm run deploy",
-    "deploy": "node tools/deploy.mjs"
+    "deploy": "node tools/deploy.mjs",
+    "test-map": "node tools/test-map.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.25.0",

@@ -9,25 +9,10 @@
 // entity references as cs_script "maps/scripts/assassination/<name>.vjs".
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { relative } from 'node:path';
-import { execFileSync, execSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { join, dirname, basename } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { ADDON, compiler, cs2, gameBin, root } from './cs2.mjs';
 
-const ADDON = process.env.CS2_ADDON ?? 'assassination_dev';
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-
-function steamPath() {
-  try {
-    const out = execSync('reg query "HKCU\\Software\\Valve\\Steam" /v SteamPath', { encoding: 'utf8' });
-    const m = out.match(/SteamPath\s+REG_SZ\s+(.+)/);
-    if (m) return m[1].trim();
-  } catch { /* fall through */ }
-  return 'C:/Program Files (x86)/Steam';
-}
-
-const cs2 = process.env.CS2_PATH ?? join(steamPath(), 'steamapps/common/Counter-Strike Global Offensive');
-const gameBin = join(cs2, 'game/bin/win64');
-const compiler = join(gameBin, 'resourcecompiler.exe');
 const contentRoot = join(cs2, 'content/csgo_addons', ADDON);
 const destDir = join(contentRoot, 'maps/scripts/assassination');
 const compiledDir = join(cs2, 'game/csgo_addons', ADDON, 'maps/scripts/assassination');
