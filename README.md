@@ -94,8 +94,8 @@ escapes at the Ts' usual start, and the Ts start in the middle.
    ```
 
    Run `exec` once per map load: a second time would load the entities twice.
-5. Pick a team. Nine bots join and play the objective. **As the only person on the CTs you are the VIP** from the next round on:
-   reach the zone marked on the radar. On the Ts, or as a spectator, a bot is the VIP.
+5. Pick a team. Nine bots join and play the objective. **Each round a random CT, person or bot, is the VIP.** As the VIP, reach the
+   zone marked on the radar; as another CT, guard them; as a T, kill them.
 
 `vip_status` in the console prints the mode's state. After changing the script, `npm run build` and `npm run deploy` update a running game.
 

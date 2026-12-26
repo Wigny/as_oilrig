@@ -136,14 +136,12 @@ async function dressVip(p: CSPlayerPawn): Promise<void> {
 }
 
 /**
- * Random CT, avoiding last round's VIP when someone else can take the role. Humans come first:
- * a bot is VIP only when no human CT is.
+ * Random CT, avoiding last round's VIP when someone else can take the role.
+ * A person and a bot have the same chance.
  */
 function pickVip(): CSPlayerController | undefined {
-  const alive = controllersOf(TEAM_CT).filter((c) => livingPawn(c));
-  if (alive.length === 0) return undefined;
-  const humans = alive.filter((c) => !c.IsBot());
-  const cts = humans.length > 0 ? humans : alive;
+  const cts = controllersOf(TEAM_CT).filter((c) => livingPawn(c));
+  if (cts.length === 0) return undefined;
   const fresh = cts.filter((c) => c.GetPlayerSlot() !== previousVipSlot);
   const pool = fresh.length > 0 ? fresh : cts;
   return pool[Math.floor(Math.random() * pool.length)];

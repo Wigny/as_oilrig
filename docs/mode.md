@@ -9,7 +9,7 @@ Stock rules (round time, freeze time, friendly fire, ...) stay the server's or t
 
 | Rule | Value |
 |---|---|
-| VIP | 1 random living CT per round, a human first (a bot only when no human is on CT), not last round's VIP when another CT can take it. No VIP in warmup |
+| VIP | 1 random living CT per round, person or bot alike, not last round's VIP when another CT can take it. No VIP in warmup |
 | VIP kit | 100 HP, 200 armor + helmet, knife + USP-S with 2 spare magazines (the API counts magazines and can't exceed the default) |
 | VIP limits | Can't buy (money held), can't pick up weapons |
 | VIP look | `models/assassination/vip/vip.vmdl`, a CS2 agent reworked for the 1.6 VIP's outfit (in `addon/`); last round's VIP goes back to the default CT model |
@@ -196,7 +196,7 @@ VIP's purchases. cs_script has neither.
 
 Until 2026-12-23 on the test map `vip_lab` and on the old as_oilrig remake (1 human + bots, listen server):
 
-- Passed: VIP pick (human first, bot when no human CT, none when no CT); the kit; escape → CT win with the money; VIP
+- Passed: VIP pick (then human first, a rule dropped on 2026-12-26; bot when no human CT, none when no CT); the kit; escape → CT win with the money; VIP
   death by enemy, fall, `hurtme`, `kill` → T win; last T dead → CT win; timeout → T win; VIP kicked or switching team
   → T win; money hold (bought nothing, stake back on escape, death and match restart, no double hand-back from round
   0); VIP pickup dropped and not re-picked, reopened after leaving; bot takeover (escape and death both end the
@@ -230,5 +230,6 @@ Until 2026-12-23 on the test map `vip_lab` and on the old as_oilrig remake (1 hu
   times: twice a bot went ahead, all kept 70 units or more away. No fights in this test, and not yet judged by a player.
 - The escort of a bot VIP, with fights, on Wild: no escort within 600 units in 0 and 1 % of the samples (two runs of a minute). The VIP
   escaped in 23 of 32 rounds, with the design before it in 19 of 34: no difference that this many rounds could show.
+- The VIP pick with one person and five bots on CT, 16 rounds on Wild (2026-12-26): the person 3 times, each bot 1 to 4, never twice in a row.
 - The CS2 crashes of 2026-12-24 and 25 were not the mode's. The test scripts ran under Git Bash's `timeout`, which ends CS2 from outside;
   CS2 then crashes while it shuts down (`client.dll`, clearing its game coordinator data). Repeated on plain Dust II without the mode.
