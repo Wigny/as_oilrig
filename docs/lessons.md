@@ -36,6 +36,8 @@ failed, so that it is not tried the same way again. The short rules are in [CLAU
 - **Broke its own route tests.** Bots came back and blocked them, or a run started inside a prop. Check the start state first.
 - **Measured the wrong thing.** Bots that stood on the VIP counted as good escorts, because only their distance was measured. The owner saw at
   once that they were in the way. The first measure of the fix was one lucky run, and was pushed before it was repeated.
+- **Shipped a workaround without saying so.** The trees told our markers apart by borrowed entity classes, though the rule asks for proof
+  that no clean way exists. The owner had to ask. The clean way was there: the script decides, the bots walk to named places, as in Rush.
 - **Caused the crashes it reported.** Three CS2 crashes were listed as unexplained; its own time limit on the test scripts had ended CS2.
   Check what the test did to the game before blaming the game or the mode, and never start CS2 under `timeout`.
 

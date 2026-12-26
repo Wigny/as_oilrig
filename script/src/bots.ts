@@ -6,20 +6,13 @@ import { Console, Entities, Instance, type CSPlayerPawn, type Entity, type Vecto
 import { ENT, TEAM_T } from './constants';
 
 const TREE = 'scripts/ai/assassination/bt_default.kv3';
-const VIP = 'assassination_bot_vip';     // on the VIP
-const PERSON = 'assassination_bot_person'; // on the VIP too, while a person plays it
-const GOAL = 'assassination_bot_goal';   // the helicopter
-const HUNT = 'assassination_bot_hunt';   // where the Ts go
-const WAIT = 'assassination_bot_wait_';   // on each CT bot that is far enough ahead of a person who is the VIP
-const ASIDE = 'assassination_bot_aside_'; // where a CT bot that is in the way of a person who is the VIP goes
-// The trees find these four by class, so nothing else may have it.
-const VIP_CLASS = 'info_target_server_only';
-const PERSON_CLASS = 'info_target_instructor_hint';
-const WAIT_CLASS = 'info_target_choreo';
-const ASIDE_CLASS = 'info_target';
-const NAMED_CLASS = 'info_teleport_destination';   // for the markers that are only walked to by name
-const AHEAD_MIN = 450, AHEAD_MAX = 900;
-const IN_THE_WAY = 120, STEP = 200, TRY_ANOTHER_SECONDS = 1;
+const POINT = 'assassination_bot_point';   // where the CTs that lead go
+const COVER = 'assassination_bot_cover';   // where the other CTs go
+const HUNT = 'assassination_bot_hunt';     // where the Ts go
+const AHEAD = 500, CATCH_UP = 400;   // the lead waits this far ahead of a person who is the VIP, until the person is this near
+const BEHIND = 200, TRAIL = 60;      // cover stays this far back on the VIP's own path; how many steps of it are kept
+const IN_THE_WAY = 120, STEP = 250;  // a bot nearer than this moves this far off
+const ASIDE_SECONDS = 1;
 const SEE_EVERY_SECONDS = 0.5;
 const LOST_AFTER_SECONDS = 6;   // then the Ts search on, on the VIP's way to the helicopter
 const PATROL_SECONDS = 15;      // how long the Ts stay around one place, so they never camp
@@ -28,59 +21,64 @@ let lastSeen: Vector | undefined;
 let patrolled: Entity | undefined;
 let nextLook = 0;
 let nextPatrol = 0;
-const nextAside = new Map<number, number>();   // by slot: when to choose another place, in case it could not get there
+let leadWaits: Vector | undefined;   // where the lead waits now
+let trail: Vector[] = [];            // the VIP's path, newest last
+let asideUntil = 0;
+let turnedBack = false;              // the VIP walks back along its own path
 
 export function useTree(): void { Console.SetConvar('mp_bot_ai_bt', TREE); }
 
-function marker(name: string, at: Vector, classname = NAMED_CLASS): void {
+function marker(name: string, at: Vector): void {
   const found: Entity | undefined = Entities.FindByName(name)[0];
   if (found) found.Teleport({ position: at });
-  else Entities.Spawn([{ classname, origin: at, targetname: name }]);
+  else Entities.Spawn([{ classname: 'info_target', origin: at, targetname: name }]);
 }
 
-/** A bot VIP and its escorts go to the helicopter. A person decides where to go, so there the CTs guard them (bt_escort.kv3). */
-function follow(vip: CSPlayerPawn): void {
-  const at = vip.GetAbsOrigin();
-  marker(VIP, at, VIP_CLASS);
-  marker(GOAL, Entities.FindByName(ENT.escape)[0]?.GetAbsOrigin() ?? at);
-  if (vip.GetPlayerController()?.IsBot() === false) marker(PERSON, at, PERSON_CLASS);
-  else noPerson();
-}
+const flat = (a: Vector, b: Vector): number => Math.hypot(a.x - b.x, a.y - b.y);
+const apart = (a: Vector, b: Vector): number => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 
-const remove = (name: string): void => { for (const e of Entities.FindByName(name)) e.Remove(); };
-const noPerson = (): void => remove(PERSON);
-
-/** What a tree can't tell by itself: which bots are ahead of the VIP and should wait for it, and where one in its way can step aside. */
+/**
+ * Where the CTs go. With a bot VIP all of them, the VIP too, go to the escape. A person decides where to go: the lead walks
+ * ahead towards the escape and waits, the others cover from behind and get out of the way.
+ */
 function guard(vip: CSPlayerPawn, cts: CSPlayerPawn[]): void {
-  const goal = Entities.FindByName(ENT.escape)[0]?.GetAbsOrigin();
-  if (!goal || vip.GetPlayerController()?.IsBot() !== false) return;
-  const at = vip.GetAbsOrigin();
-  for (const c of cts) {
-    const player = c.GetPlayerController();
-    if (c === vip || !player?.IsBot()) continue;
-    const here = c.GetAbsOrigin(), apart = Math.hypot(here.x - at.x, here.y - at.y, here.z - at.z);
-    const name = WAIT + player.GetPlayerSlot();
-    if (apart > AHEAD_MIN && apart < AHEAD_MAX && flat(here, goal) < flat(at, goal)) marker(name, here, WAIT_CLASS);
-    else remove(name);
-    const aside = ASIDE + player.GetPlayerSlot();
-    if (apart > IN_THE_WAY) { remove(aside); nextAside.delete(player.GetPlayerSlot()); continue; }
-    const now = Instance.GetGameTime(), due = nextAside.get(player.GetPlayerSlot());
-    if (due !== undefined && now < due) continue;
-    nextAside.set(player.GetPlayerSlot(), now + TRY_ANOTHER_SECONDS);
-    const to = freePlace(vip, c, due !== undefined);
-    if (to) marker(aside, to, ASIDE_CLASS);
+  const at = vip.GetAbsOrigin(), goal = Entities.FindByName(ENT.escape)[0]?.GetAbsOrigin() ?? at;
+  if (vip.GetPlayerController()?.IsBot() !== false) { marker(POINT, goal); marker(COVER, goal); return; }
+
+  const bots = cts.filter((c) => c !== vip && c.GetPlayerController()?.IsBot());
+  if (leadWaits && apart(leadWaits, at) < CATCH_UP) leadWaits = undefined;
+  leadWaits ??= bots.map((c) => c.GetAbsOrigin())
+    .find((p) => apart(p, at) > AHEAD && apart(p, at) < 2 * AHEAD && flat(p, goal) < flat(at, goal));
+
+  const last = trail[trail.length - 1];
+  if (!last || apart(last, at) > 20) {
+    // Walking back along its own path unwinds it, so the place retreats before the VIP.
+    const back = trail.findIndex((p, i) => i < trail.length - 3 && apart(p, at) < 40);
+    turnedBack = back >= 0;
+    if (turnedBack) trail.length = back;
+    trail.push(at);
+    if (trail.length > TRAIL) trail.shift();
   }
+  const behind = [...trail].reverse().find((p) => apart(p, at) > BEHIND) ?? trail[0] ?? at;
+  // A lead that the VIP has walked away from comes back first.
+  marker(POINT, !leadWaits ? goal : apart(leadWaits, at) > 2 * AHEAD ? behind : leadWaits);
+  const now = Instance.GetGameTime();
+  if (turnedBack) { marker(COVER, behind); return; }
+  if (now < asideUntil) return;
+  const inTheWay = bots.find((c) => apart(c.GetAbsOrigin(), at) < IN_THE_WAY);
+  const aside = inTheWay && freePlace(vip, inTheWay);
+  if (aside) asideUntil = now + ASIDE_SECONDS;
+  marker(COVER, aside ?? behind);
 }
 
 /** A place to step aside to: away from the VIP, or off its path when it walks; free of walls and with ground below. */
-function freePlace(vip: CSPlayerPawn, bot: CSPlayerPawn, again: boolean): Vector | undefined {
+function freePlace(vip: CSPlayerPawn, bot: CSPlayerPawn): Vector | undefined {
   const at = vip.GetAbsOrigin(), from = bot.GetAbsOrigin(), v = vip.GetAbsVelocity();
   let away = Math.atan2(from.y - at.y, from.x - at.x);
   if (Math.hypot(v.x, v.y) > 50) {
     const path = Math.atan2(v.y, v.x);
     away = path + (Math.sin(away - path) < 0 ? -1 : 1) * 1.2;
   }
-  if (again) away += (Math.random() - 0.5) * 3;
   for (const turn of [0, 0.6, -0.6, 1.2, -1.2, 1.8, -1.8]) {
     const to = { x: from.x + STEP * Math.cos(away + turn), y: from.y + STEP * Math.sin(away + turn), z: from.z };
     const wall = Instance.TraceBox({ mins: { x: -16, y: -16, z: 20 }, maxs: { x: 16, y: 16, z: 70 }, start: from, end: to, ignorePlayers: true });
@@ -90,8 +88,6 @@ function freePlace(vip: CSPlayerPawn, bot: CSPlayerPawn, again: boolean): Vector
   }
   return undefined;
 }
-
-const flat = (a: Vector, b: Vector): number => Math.hypot(a.x - b.x, a.y - b.y);
 
 /**
  * To another of the Ts' starts. Once the VIP has been seen: only those nearer to the helicopter than it was, and the
@@ -113,15 +109,14 @@ function patrol(): void {
 }
 
 export function roundStart(vip: CSPlayerPawn | undefined): void {
-  lastSeen = undefined; patrolled = undefined; nextLook = 0; nextAside.clear();
+  lastSeen = undefined; patrolled = undefined; nextLook = 0;
+  leadWaits = undefined; trail = []; asideUntil = 0; turnedBack = false;
   nextPatrol = Instance.GetGameTime() + PATROL_SECONDS;
   patrol();
-  remove(`${WAIT}*`); remove(`${ASIDE}*`);
-  if (vip) { follow(vip); return; }
-  noPerson();
+  if (vip) { guard(vip, []); return; }
   // No VIP (warmup, or no CT): the CTs go where the Ts are. Without its markers the tree fills the console with errors.
   const at = Entities.FindByName(HUNT)[0]?.GetAbsOrigin();
-  if (at) { marker(VIP, at, VIP_CLASS); marker(GOAL, at); }
+  if (at) for (const name of [POINT, COVER]) marker(name, at);
 }
 
 function sees(t: CSPlayerPawn, vip: CSPlayerPawn): boolean {
@@ -136,7 +131,6 @@ function sees(t: CSPlayerPawn, vip: CSPlayerPawn): boolean {
 export function think(vip: CSPlayerPawn | undefined, ts: CSPlayerPawn[], cts: CSPlayerPawn[]): void {
   if (!vip) return;
   const now = Instance.GetGameTime();
-  follow(vip);
   guard(vip, cts);
   if (now < nextLook) return;
   nextLook = now + SEE_EVERY_SECONDS;

@@ -6,7 +6,7 @@
 	config = "scripts/ai/rush/bt_config.kv3"
 	root =
 	{
-		// Two CT bots take the point for a person who is the VIP; the other CTs cover (bt_escort.kv3)
+		// Two CT bots take the point, the other CTs cover
 		type = "decorator_token_service"
 		domain = "'AssassinationRoles'"
 		output_token_name = "Role"
@@ -79,71 +79,12 @@
 									},
 									{ type = "subtree" file = "scripts/ai/modules/bt_attack.kv3" name = "Attack" },
 									{ type = "subtree" file = "scripts/ai/modules/bt_face_damage_inflictor.kv3" name = "FaceDamage" },
-									{
-										type = "condition_is_equal"
-										source = "TeamName"
-										destination = "'CT'"
-										child = { type = "subtree" file = "scripts/ai/assassination/bt_escort.kv3" name = "Escort" }
-									},
 									// A walk ends when the bot arrives, notices an enemy, or after a moment, to follow a marker that has moved.
-									// CTs near the VIP go where it is going, the others go to the VIP. The VIP is near itself, so the same rule leads it.
-									// Its escorts must not wait for it: a bot doesn't push through waiting teammates, and nobody would move.
+									// CTs: to the place the script has chosen for the bot's role. A bot that is the VIP has a role too: then both places are the escape.
 									{
 										type = "condition_is_equal"
-										source = "TeamName"
-										destination = "'CT'"
-										child =
-										{
-											type = "decorator_sensor"
-											entity_type_filter = "CLASSNAME"
-											class_name = "info_target_server_only"
-											output = "Vip"
-											priority = 0
-											child =
-											{
-												type = "decorator_picker_nearby"
-												input = "Vip"
-												cutoff_distance = 400
-												child =
-												{
-													type = "condition_is_empty"
-													input = "Vip"
-													negated = 1
-													child =
-													{
-														type = "parallel"
-														succeed_after_first = 1
-														children =
-														[
-															{
-																type = "action_move_to"
-																destination = "assassination_bot_goal"
-																movement_type = "BT_ACTION_MOVETO_RUN"
-																route_type = "BT_ACTION_MOVETO_FASTEST_ROUTE"
-																threat = "NearestThreatMemory"
-																arrival_epsilon = 20
-															},
-															{
-																type = "decorator_wait_success"
-																timeout = 60
-																child =
-																{
-																	type = "condition_is_empty"
-																	input = "ShortTermAttackMemory"
-																	negated = 1
-																}
-															},
-															{ type = "action_wait" wait_time_min = 1 wait_time_max = 1.5 },
-														]
-													}
-												}
-											}
-										}
-									},
-									{
-										type = "condition_is_equal"
-										source = "TeamName"
-										destination = "'CT'"
+										source = "Role"
+										destination = "'point'"
 										child =
 										{
 											type = "parallel"
@@ -151,24 +92,60 @@
 											children =
 											[
 												{
-													type = "action_move_to"
-													destination = "assassination_bot_vip"
-													movement_type = "BT_ACTION_MOVETO_RUN"
-													route_type = "BT_ACTION_MOVETO_FASTEST_ROUTE"
-													threat = "NearestThreatMemory"
-													arrival_epsilon = 150
+													type = "sequencer"
+													children =
+													[
+														{
+															type = "action_move_to"
+															destination = "assassination_bot_point"
+															movement_type = "BT_ACTION_MOVETO_RUN"
+															route_type = "BT_ACTION_MOVETO_FASTEST_ROUTE"
+															threat = "NearestThreatMemory"
+															arrival_epsilon = 40
+														},
+														{ type = "subtree" file = "scripts/ai/modules/bt_look_around.kv3" name = "LookAround" },
+													]
 												},
 												{
 													type = "decorator_wait_success"
 													timeout = 60
-													child =
-													{
-														type = "condition_is_empty"
-														input = "ShortTermAttackMemory"
-														negated = 1
-													}
+													child = { type = "condition_is_empty" input = "ShortTermAttackMemory" negated = 1 }
 												},
 												{ type = "action_wait" wait_time_min = 1 wait_time_max = 1.5 },
+											]
+										}
+									},
+									{
+										type = "condition_is_equal"
+										source = "Role"
+										destination = "'cover'"
+										child =
+										{
+											type = "parallel"
+											succeed_after_first = 1
+											children =
+											[
+												{
+													type = "sequencer"
+													children =
+													[
+														{
+															type = "action_move_to"
+															destination = "assassination_bot_cover"
+															movement_type = "BT_ACTION_MOVETO_RUN"
+															route_type = "BT_ACTION_MOVETO_FASTEST_ROUTE"
+															threat = "NearestThreatMemory"
+															arrival_epsilon = 80
+														},
+														{ type = "subtree" file = "scripts/ai/modules/bt_look_around.kv3" name = "LookAround" },
+													]
+												},
+												{
+													type = "decorator_wait_success"
+													timeout = 60
+													child = { type = "condition_is_empty" input = "ShortTermAttackMemory" negated = 1 }
+												},
+												{ type = "action_wait" wait_time_min = 0.4 wait_time_max = 0.6 },
 											]
 										}
 									},
