@@ -31,24 +31,4 @@
 			[ 300.0, 0.0, 0.0, 0.0, 2.0, 3.0 ],
 		]
 	}
-	assassination.radio_vip = 
-	{
-		type = "csgo_mega"
-		volume = 0.6
-		pitch = 1.0
-		mixgroup = "VO"
-		occlusion_frequency_scale = 0.0
-		use_distance_unfiltered_stereo_mapping_curve = true
-		vsnd_files_track_01 = "sounds/assassination/radio_vip.vsnd"
-		distance_volume_mapping_curve = 
-		[
-			[ 0.0, 1.0, 0.0, 0.0, 2.0, 3.0 ],
-			[ 300.0, 1.0, 0.0, 0.0, 2.0, 3.0 ],
-		]
-		distance_unfiltered_stereo_mapping_curve = 
-		[
-			[ 0.0, 1.0, 0.0, 0.0, 2.0, 3.0 ],
-			[ 300.0, 1.0, 0.0, 0.0, 2.0, 3.0 ],
-		]
-	}
 }

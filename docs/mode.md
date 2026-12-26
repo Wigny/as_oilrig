@@ -49,11 +49,17 @@ round end
   (decisions.md, 2026-12-22).
 - **Helicopter** (`helicopter.ts`): plays `landing` at round start and `takeoff` on the escape. The landing takes 11.4 s, so
   a freeze time of 15 s has it down before anyone arrives. Its clips are marked as looping in the model, so the script plays them once.
+  It comes down and goes up straight over the pad and flies sideways only above 1200 units, so walls around the pad don't matter.
+- **The VIP flies off with it.** From the escape to the next round the script moves the VIP each tick (`Move`) to a seat in the cabin, by the
+  open door: a person sees the flight from there. The seat is an entity spawned with `parentname` and `parentAttachmentName`, the only way
+  found that follows the clip. A player can't be parented to it: that threw them under the map, into the next round too.
 - **Bots** play the objective (`bots.ts` and `addon/scripts/ai/assassination/bt_default.kv3`). As in Valve's Rush, the script sets
   `mp_bot_ai_bt`, and the tree walks the bots to named markers. The script decides where the markers are; the tree senses nothing of ours.
-  - **CTs:** two have the role "point", the others "cover", each with its own marker. A bot VIP has a role like any CT, so while a bot is
-    the VIP both markers are on the escape zone, and all go there together.
-  - **A person is the VIP**, also after taking over a bot: 1.6's "You take the point" and "Cover me". The point marker is on the
+  - **CTs:** two have the role "point", the others "cover", each with its own marker.
+  - **A bot is the VIP:** it has its own marker. It lets the lead go first (4 s), walks to the escape zone, and stops while no CT is within
+    700 units, or while a person among the CTs is farther than that. It goes on when they are within 450, or after 5 s. The tree knows
+    the VIP by its money: the mode holds it, so its `AccountBalance` is 0. A CT that has spent its last dollar walks with the VIP too.
+  - **The escort** is the same for a person and a bot, also after a person takes over the bot: 1.6's "You take the point" and "Cover me". The point marker is on the
     helicopter, until one of the bots is 500 units ahead: then it stays there until the VIP is near. The cover marker is 200 units back on the
     VIP's own path, and retreats along it when the VIP turns back. When a bot is within 120 units of the VIP, it moves for a second to a
     free place beside it, found with traces. Teammates stay as solid as the server has them (`mp_solid_teammates` is not touched).
@@ -83,14 +89,6 @@ round end
   `false` ignores its first `true`.
 - The escape zone shows on the radar (`radar_element` `vip_escape_radar`).
 
-## Radio call
-
-As the freeze time ends the script fires `StartSoundOnSingleClient` (value: the player's slot) on `radio_vip` for every human
-CT, 1.5 s late: CS2 has a random CT say "Let's go" at that moment (longest line 1.5 s), and the two overlapped. CS2 itself
-plays the Ts' "Let's go" and, after `TerminateRound`, the "Counter-terrorists win" / "Terrorists win" announcer. No VIP, no call.
-
-The recording is CS 1.6's `cstrike/sound/radio/vip.wav`, Valve's: CS2 ships no VIP call. Deploy copies it from the local install.
-
 ## Attaching the mode to a map
 
 The mode's entities live in their own small map file, loaded on top of the untouched map. Tried on 2026-12-23 on private copies of
@@ -104,9 +102,8 @@ two Workshop maps, one bomb map and one hostage map.
 | `assassination_hud` | `custom_hud_layout` | yes | `layout` = `panorama/layout/custom_game/assassination_hud.vxml`, `observable` 1 |
 | `vip_escape` | `trigger_multiple` | yes | `spawnflags` 1 (players), `wait` 0.1. The escape zone |
 | `vip_escape_radar` | `radar_element` | no | In the middle of the zone, `element_type` 0, `element_color` 6 |
-| `helicopter` | `prop_dynamic` | no | `models/mcp_n/assassination_helicopter/assassination_helicopter.vmdl`, idle clip `idle` looping, `AnimateOnServer` 1. It needs flat ground of about 600 x 650 units and open sky |
+| `helicopter` | `prop_dynamic` | no | `models/mcp_n/assassination_helicopter/assassination_helicopter.vmdl`, idle clip `idle` looping, `AnimateOnServer` 1. It needs flat ground of about 600 x 650 units and open sky straight above |
 | `helicopter_rotor` | `point_soundevent` | no | `assassination.rotor`, parented to the helicopter's `root` attachment |
-| `radio_vip` | `point_soundevent` | no | `assassination.radio_vip`, not started on spawn. Without it the radio call is silent |
 
 The helicopter model has no collision. Where players can reach it, add invisible boxes round its body.
 
@@ -160,7 +157,7 @@ Re-run after a CS2 update that touches cs_script.
 | Team money | `AddTeamMoney(team, NONE, n)` prints a neutral line; stock reasons print stock text |
 | Custom convars | Don't exist (`GetConvarNumber('vip_test')` → unknown) |
 | A second sound event file | `Instance.Precache` takes `.vmdl`, `.vpcf`, `.vsnd`; it refuses `.vsndevts`, `.vrman`, `.vdata`, and a particle or model drops a reference to one (2026-12-24) |
-| Bot goals | No script call steers a bot. A behaviour tree can: `action_move_to` takes a named entity, `condition_is_equal` reads `TeamName`, `decorator_sensor` finds entities by class and `decorator_picker_nearby` keeps the near ones. A bot looks for enemies again only when its action ends, so a walk runs beside a `decorator_wait_success` that ends it when an enemy is noticed. `action_buy` fails when nothing is bought. A bot doesn't push through teammates that stand still: escorts that waited for the VIP blocked it for good (2026-12-24). `decorator_token_service` gives bots lasting roles. Radio calls (`coverme`, `followme`) move bots only while no tree is set; `takepoint` and `holdpos` did nothing visible even then (2026-12-25) |
+| Bot goals | No script call steers a bot. A behaviour tree can: `action_move_to` takes a named entity, `condition_is_equal` reads `TeamName` and `AccountBalance`, `decorator_sensor` finds entities by class and `decorator_picker_nearby` keeps the near ones. A bot looks for enemies again only when its action ends, so a walk runs beside a `decorator_wait_success` that ends it when an enemy is noticed. `action_buy` fails when nothing is bought. A bot doesn't push through teammates that stand still: escorts that waited for the VIP blocked it for good (2026-12-24). `decorator_token_service` gives bots lasting roles. `condition_distance_less` takes only what a bot has sensed, not a named entity: with a name it is never true (2026-12-26). Radio calls (`coverme`, `followme`) move bots only while no tree is set; `takepoint` and `holdpos` did nothing visible even then (2026-12-25) |
 | Save data | `SetSaveData` keeps a string across rounds in a session |
 | Messages | `game_text`, `env_hudhint` show nothing (and `Entities.Spawn` refuses them) → HUD via `custom_hud_layout` |
 | Damage hook | `OnModifyPlayerDamage` sees damage type flags and can change damage |
@@ -231,5 +228,10 @@ Until 2026-12-23 on the test map `vip_lab` and on the old as_oilrig remake (1 hu
 - The escort of a bot VIP, with fights, on Wild: no escort within 600 units in 0 and 1 % of the samples (two runs of a minute). The VIP
   escaped in 23 of 32 rounds, with the design before it in 19 of 34: no difference that this many rounds could show.
 - The VIP pick with one person and five bots on CT, 16 rounds on Wild (2026-12-26): the person 3 times, each bot 1 to 4, never twice in a row.
+- On 2026-12-26, on Wild after the owner's play test. Boarding as a person: seen in pictures from the seat, normal start in the next round.
+  Landing and takeoff: seen in pictures, and a box of rotor size touched nothing once it was off the ground. The bot VIP, watched for one
+  round without fights: it waited, the lead went first, and it arrived with escorts 70 to 130 units away.
+- What the bot VIP's waiting costs (bot matches): Wild 5 escapes in 10 rounds, one timeout; Dust II 8 in 27, one timeout. When it wanted half of
+  the CTs near it: Wild 2 in 6, Dust II 4 in 23. Before it waited at all: Wild 23 in 32, Dust II 8 in 21. A lead only 250 units ahead was worse (4 in 37).
 - The CS2 crashes of 2026-12-24 and 25 were not the mode's. The test scripts ran under Git Bash's `timeout`, which ends CS2 from outside;
   CS2 then crashes while it shuts down (`client.dll`, clearing its game coordinator data). Repeated on plain Dust II without the mode.

@@ -80,7 +80,50 @@
 									{ type = "subtree" file = "scripts/ai/modules/bt_attack.kv3" name = "Attack" },
 									{ type = "subtree" file = "scripts/ai/modules/bt_face_damage_inflictor.kv3" name = "FaceDamage" },
 									// A walk ends when the bot arrives, notices an enemy, or after a moment, to follow a marker that has moved.
-									// CTs: to the place the script has chosen for the bot's role. A bot that is the VIP has a role too: then both places are the escape.
+									// The bot VIP: the CT whose money the mode holds, so it has none (vip_mode.ts). Another CT that has spent its last dollar
+									// would walk along with the VIP, no harm.
+									{
+										type = "condition_is_equal"
+										source = "Role"
+										destination = "'hunter'"
+										negated = 1
+										child =
+										{
+											type = "condition_is_equal"
+											source = "AccountBalance"
+											destination = 0
+											child =
+											{
+												type = "parallel"
+												succeed_after_first = 1
+												children =
+												[
+													{
+														type = "sequencer"
+														children =
+														[
+															{
+																type = "action_move_to"
+																destination = "assassination_bot_vip_goal"
+																movement_type = "BT_ACTION_MOVETO_RUN"
+																route_type = "BT_ACTION_MOVETO_FASTEST_ROUTE"
+																threat = "NearestThreatMemory"
+																arrival_epsilon = 40
+															},
+															{ type = "subtree" file = "scripts/ai/modules/bt_look_around.kv3" name = "LookAround" },
+														]
+													},
+													{
+														type = "decorator_wait_success"
+														timeout = 60
+														child = { type = "condition_is_empty" input = "ShortTermAttackMemory" negated = 1 }
+													},
+													{ type = "action_wait" wait_time_min = 0.8 wait_time_max = 1 },
+												]
+											}
+										}
+									},
+									// The other CTs: to the place the script has chosen for the bot's role
 									{
 										type = "condition_is_equal"
 										source = "Role"

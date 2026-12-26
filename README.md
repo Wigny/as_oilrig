@@ -3,7 +3,7 @@
 The **Assassination (VIP) mode** of Counter-Strike 1.6, rebuilt for Counter-Strike 2 in `cs_script`. One CT is the VIP
 and must reach the rescue helicopter; the Terrorists must kill the VIP first.
 
-The mode is meant to run on many maps. It is a script, a HUD, a VIP agent, a helicopter and two sounds, attached to a map
+The mode is meant to run on many maps. It is a script, a HUD, a VIP agent, a helicopter and its sound, attached to a map
 by a small file of entities, so the map itself is not edited.
 
 **Status:** in development, not published. The mode works in game. The first map is not chosen yet: see
@@ -53,7 +53,6 @@ repeats only the last step.
 |---|---|
 | `CS2_ADDON` | To deploy into another addon. If it has its own `soundevents_addon.vsndevts`, that must be there as text: deploy adds the mode's events to it |
 | `CS2_PATH` | CS2 is not in Steam's main library |
-| `HL_PATH` | Half-Life is not beside CS2. The radio call "Protect the VIP, team" is copied from the installed CS 1.6 (Valve's recording, not in this repository); without it the mode runs silently |
 
 ## Trying it
 
@@ -99,8 +98,7 @@ escapes at the Ts' usual start, and the Ts start in the middle.
 
 `vip_status` in the console prints the mode's state. After changing the script, `npm run build` and `npm run deploy` update a running game.
 
-What a clone lacks: the helicopter's model (built apart, next paragraph; the test place has no helicopter) and, without CS 1.6 installed,
-the radio call. To attach the mode to another map, see [docs/mode.md](docs/mode.md#attaching-the-mode-to-a-map).
+What a clone lacks: the helicopter's model (built apart, next paragraph; the test place has no helicopter). To attach the mode to another map, see [docs/mode.md](docs/mode.md#attaching-the-mode-to-a-map).
 
 **The helicopter** is built apart, with Blender 5.3 and [cs2-map-mcp](https://github.com/Rmgs123/cs2-map-mcp): set its addon to
 `assassination_dev`, copy `art/helicopter.py` under its `my/` folder and run `actor_build` with the name

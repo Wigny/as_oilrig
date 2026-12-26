@@ -49,7 +49,7 @@ The owner chose the second (2026-12-23), with maps judged by how they fit the mo
 
 **Removed:** the map's generators, measurements, textures, signs, sky, sea, grading, prefab, radar, map icon, screenshots, map
 documents, area sounds and the elevator script. **Kept:** the script, HUD, VIP agent, helicopter, its rotor sound and the radio
-call. The last state with the map, unfinished rooms included, is commit `e14caed` on `main`.
+call (since dropped). The last state with the map, unfinished rooms included, is commit `e14caed` on `main`.
 
 ## Working rules (owner)
 
@@ -76,12 +76,13 @@ call. The last state with the map, unfinished rooms included, is commit `e14caed
 - **Bots play the objective** (owner, 2026-12-24, after Rush's example). This replaces "no custom bot VIP" of 2026-12-19, which rested
   on the belief that one tree for all bots can't give them different goals; it can. The VIP is any CT,
   person or bot alike, so a person also plays the escort (owner, 2026-12-26; until then a human CT came first). Around a person the CTs
-  take the point and cover, and stay out of the way (owner, 2026-12-25).
+  take the point and cover, and stay out of the way (owner, 2026-12-25). A bot VIP waits for its escort and leaves with the
+  helicopter (owner, 2026-12-26).
 - **HUD text is CS2's own translated strings** (owner, 2026-12-19): addons can't ship translations.
 - **The HUD looks like Valve's Rush** (owner, 2026-12-22): its left tab, message box and centre panel. Its room pictures are left
   out: this mode has no rooms to show. The tab's icon is CS2's running figure (`rescue`).
-- **1.6's "Protect the VIP, team" is back** (owner, 2026-12-22): each CT hears it 1.5 s after the freeze time ends, once CS2's
-  own "Let's go" from a teammate is over. The Ts' call and the round-end announcer are CS2's own, so none is added.
+- **No "Protect the VIP" radio call** (owner, 2026-12-26, after playing with it): 1.6's recording right after CS2's own "Let's go" doesn't fit
+  the game. It had been brought back on 2026-12-22. With it go Valve's recording and the need for an installed CS 1.6.
 - **Structure follows Valve's Rush script** (2026-12-18); every round end comes from an event, with no "VIP vanished" guess.
 - **Round clock guard** (2026-12-22). After everyone goes to spectator and one player rejoins, the engine's clock reads 0
   until both teams have a player, and every round ended at once. The mode then runs on its own time. Tested in game.
@@ -102,4 +103,4 @@ call. The last state with the map, unfinished rooms included, is commit `e14caed
 - **The helicopter belongs to the mode** (owner, 2026-12-24): it lands and takes off with the round, and marks the escape on any map. It is our own
   model of a Wessex type: CS2's only helicopter is an intro-film model without collision.
 - **The elevator script is gone** (2026-12-24): it served one lift on the old map.
-- **Only two sound events remain** (2026-12-24), without parent events, so there is less to clash with a map's own.
+- **Only one sound event remains**, the rotor (2026-12-26; two since 2026-12-24), without parent events, so there is less to clash with a map's own.

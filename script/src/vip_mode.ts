@@ -33,9 +33,7 @@ let heldMoney: { slot: number; amount: number } | null = null;
 const closedWeapons = new Map<CSWeaponBase, number | null>();
 const REACH = 160;
 const REOPEN_AFTER_SECONDS = 2;
-const RADIO_DELAY = 1.5; // CS2 has a CT say "let's go" as the freeze time ends; its longest such line lasts 1.5 s
 let modelPrecache: CSPrecache | undefined;
-let radioCalled = false;                  // this round's "Protect the VIP, team" has gone out
 
 // ---- helpers -------------------------------------------------------------------------------------------------------
 const controllersOf = (team: number) => Instance.GetAllPlayerControllers().filter((c) => c.IsConnected() && c.GetTeamNumber() === team);
@@ -94,7 +92,7 @@ function endRound(outcome: Outcome): void {
   const reason = winner === TEAM_CT ? CSRoundEndReason.CTS_WIN : CSRoundEndReason.TERRORISTS_WIN;
   GameRules.AddTeamScore(winner, 1);
   GameRules.AddTeamMoney(winner, CSTeamMoneyReason.NONE, RULES.winMoney);
-  if (outcome === 'escaped') { vipController()?.AddMoneySpendableNow(RULES.vipEscapeBonus); helicopter.takeOff(); }
+  if (outcome === 'escaped') { vipController()?.AddMoneySpendableNow(RULES.vipEscapeBonus); helicopter.takeOff(vipPawn()); }
   GameRules.TerminateRound(reason, Console.GetConvarNumber('mp_round_restart_delay') ?? 7);
   if (pendingBanner) hud.showBanner(text.title, text.body, text.team);
 }
@@ -152,23 +150,14 @@ function announceRoles(): void {
   hud.setVip(vip ? { slot: vip.GetPlayerSlot(), name: vip.GetPlayerName() } : undefined);
 }
 
-/** 1.6's radio call to the CTs as the freeze time ends. The Ts' call and the round's result are CS2's own voices. */
-function callProtectVip(): void {
-  if (radioCalled) return;
-  radioCalled = true;
-  if (vipSlot === null) return;
-  for (const c of controllersOf(TEAM_CT)) {
-    if (c.IsBot() || !c.IsConnected()) continue;
-    Instance.EntFireAtName({ name: ENT.radioVip, input: 'StartSoundOnSingleClient', value: c.GetPlayerSlot(), delay: RADIO_DELAY });
-  }
-  log('radio: protect the VIP');
-}
-
-function holdVipMoney(c: CSPlayerController): void {
-  const amount = c.GetMoneySpendableNow();
-  heldMoney = { slot: c.GetPlayerSlot(), amount };
-  if (amount > 0) c.AddMoneySpendableNow(-amount);
-  log(`holding ${amount} of the VIP's money; now ${c.GetMoneySpendableNow()}`);
+/** Also what the VIP earns during the round (kills). Having no money is how a bot knows that it is the VIP (bt_default.kv3). */
+function holdVipMoney(): void {
+  const c = vipController();
+  const amount = c?.GetMoneySpendableNow() ?? 0;
+  if (!c || amount <= 0) return;
+  heldMoney = { slot: c.GetPlayerSlot(), amount: amount + (heldMoney?.amount ?? 0) };
+  c.AddMoneySpendableNow(-amount);
+  log(`holding ${heldMoney.amount} of the VIP's money; now ${c.GetMoneySpendableNow()}`);
 }
 
 function releaseVipMoney(): void {
@@ -211,6 +200,7 @@ Instance.OnActivate(() => { precacheModel(); bots.useTree(); bots.roundStart(und
 // and a held stake goes back before the engine's own money reset.
 Instance.OnBeginRoundRestart(() => {
   releaseVipMoney();
+  helicopter.leave();
   if (vipSlot !== null) previousVipSlot = vipSlot;
   vipSlot = null;
 });
@@ -224,7 +214,6 @@ Instance.OnRoundStart(() => {
   roundOver = false;
   roundEndsAt = null;
   clockFixed = false;
-  radioCalled = false;
   helicopter.land();
   pendingBanner = null;
   hud.resetHud();
@@ -243,7 +232,7 @@ Instance.OnRoundStart(() => {
     vipSlot = vip.GetPlayerSlot();
     const p = livingPawn(vip);
     if (p) equipVip(p);
-    holdVipMoney(vip);
+    holdVipMoney();
     log(`VIP is ${vip.GetPlayerName()} (slot ${vipSlot})`);
   } else {
     log('no CT alive: no VIP this round');
@@ -350,8 +339,8 @@ function roundTimeIsUp(): boolean {
 
 Instance.SetThink(() => {
   if (isLive() && !GameRules.IsFreezePeriod()) {
-    callProtectVip();
     const living = (team: number) => controllersOf(team).flatMap((c) => livingPawn(c) ?? []);
+    holdVipMoney();
     bots.think(vipPawn(), living(TEAM_T), living(TEAM_CT));
     if (roundTimeIsUp()) endRound('timeout');
   }

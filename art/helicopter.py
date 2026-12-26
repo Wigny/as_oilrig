@@ -814,10 +814,12 @@ def preview(out):
         bpy.ops.render.render(write_still=True)
 
 
-# ---- Flight: in from the south-east sea, clear of the crane; away over the sea to the north-east ----
+# ---- Flight: straight down and straight up beside the pad's own column of air, so that any place with open sky will do.
+# It comes and goes sideways only above CLEAR, over whatever stands around the pad. ----
 FPS, ROTOR, TAIL = 30, 30, 72     # degrees a frame: whole turns in every clip, so the clips join without a jump
 CLIPS = {"landing": 360, "idle": 60, "takeoff": 420}
-HOVER, DOWN = 8.5, 11.4           # seconds: over the pad; wheels on the deck
+DOWN = 11.4                       # seconds: wheels on the deck
+CLEAR = 1200                      # height above which it flies sideways
 
 
 def ease(t, a, b):
@@ -828,11 +830,15 @@ def ease(t, a, b):
 def track(clip, t):
     """Where the mast's foot is: x ahead, y left, z up from the parked spot."""
     if clip == "landing":
-        u = max(0.0, 1 - t / HOVER)
-        return Vector((-4600 * u ** 1.9, -2200 * u ** 2.4, 1400 * u ** 1.8 + 90 * (1 - ease(t, HOVER - 0.6, DOWN))))
+        # Over the pad at 5 s, still CLEAR above it; then down, slower and slower, the last 90 at walking pace.
+        far = max(0.0, 1 - t / 5.0)
+        fall = min(1.0, max(0.0, (t - 3.4) / 6.0))
+        fall = fall * fall * (3 - 2 * fall)
+        return Vector((-4200 * far ** 1.8, -900 * far ** 2.2, CLEAR * (1 - fall) + 500 * far ** 1.5 + 90 * (1 - ease(t, 8.6, DOWN))))
     if clip == "takeoff":
-        u = max(0.0, t - 2.2)
-        return Vector((62 * u ** 2 * ease(u, 0, 2.5), -5.5 * u ** 2.9 * ease(u, 0, 4), 120 * ease(t, 0.3, 3.4) + 16 * u ** 1.9))
+        up = CLEAR * ease(t, 0.3, 7.5)
+        u = max(0.0, t - 5.6)
+        return Vector((70 * u ** 2 * ease(u, 0, 2.0), -6 * u ** 2.6 * ease(u, 0, 3), up + 30 * u ** 1.7))
     return Vector((0, 0, 0))
 
 
